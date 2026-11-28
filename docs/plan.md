@@ -60,7 +60,7 @@ The headline: **synthetic validation can score high on data with 20–60% provab
 
 Five experiments, in dependency order. The English ones reuse the baseline's released synthetic data. Only Vietnamese needs new generation. Full procedures: [protocol.md](protocol.md).
 
-1. **E1 — MC recompute (Dec 2 demo).** All 28 configs on MOCHA validation, 6 synthetic sets. Report MC with and without colliding items, with bootstrap CIs.
+1. **E1 — MC recompute (Dec 2 demo).** All 28 configs on MOCHA validation, 6 synthetic sets. r_hum is recomputed and checked against the released file (within 0.01). Report MC with and without colliding items, with bootstrap CIs. For Dec 2, CPU metrics + BERTScore are enough; COMET and BLEURT follow in week 1.
     - **Filter rule:** primary = drop the whole 6-level group of any reference with a collision, which keeps levels balanced. Sensitivity = drop only the duplicated rows.
     - **Sanity gate:** our unfiltered r_syn must match Table 6 within ~0.05 before any claim.
 2. **E2 — Noise-injection curve (core).** Start from the cleanest items. Corrupt 0, 10, …, 60% and plot MC (with CIs) against the noise rate.
@@ -71,7 +71,7 @@ Five experiments, in dependency order. The English ones reuse the baseline's rel
     - Port the 0–5 scale and add Vietnamese operators: a meaning-changing tone mark (ma / má / mà / mả / mã / mạ), a pronoun or kinship-term swap, a broken multi-syllable word.
     - Pilot on 50 references before the full run.
     - Report MC with and without the fidelity filter.
-5. **E5 — Human fidelity audit.** 50 EN references (MOCHA: Qwen zero-shot vs. Llama 3.3 few-shot) + 50 VI references × 6 levels, 2 raters each.
+5. **E5 — Human fidelity audit.** 50 EN references (MOCHA: 40 Qwen zero-shot for the H1 test, 10 Llama 3.3 few-shot as contrast) + 50 VI references × 6 levels, 2 raters each (D and Triet).
     - **Blind rubric labeling:** the rater sees the reference and one damaged text, without the requested level, and assigns a level 0–5.
     - Output: a requested × perceived confusion matrix and Krippendorff's α.
 
@@ -87,15 +87,18 @@ Everything fits on 1 Colab Pro account, several free Colab accounts and free-tie
 | --- | --- | --- |
 | English/Czech data | Baseline's released synthetic sets for MOCHA (validation), CUS-QA and RoSE; MOCHA human scores from the original release | CPU |
 | Vietnamese human data | SEAHORSE XL-Sum subset (2,497 articles), excluding `model=reference` rows. h = mean of Q4 (attribution) and Q5 (main ideas); each question also reported separately | CPU |
-| VI generator 1 | Qwen3-30B-A3B, 4-bit AWQ, through vLLM | Colab Pro L4 |
-| VI generator 2 | A Vietnamese-tuned 7–8B model (SeaLLM or Vistral) | Free Colab T4 |
-| VI generator 3 | Gemini (pinned, dated version), all 6 levels in one call per reference: ~1,000 calls | Gemini free tier |
+| VI generator 1 | `Qwen3-30B-A3B-Instruct-2507` (non-thinking), 4-bit AWQ, vLLM offline batching | Colab Pro L4 |
+| VI generator 2 | A Vietnamese-tuned 7–8B model (SeaLLM or Vistral), `transformers` 4-bit (not vLLM on a T4) | Free Colab T4 |
+| VI generator 3 | Gemini 3.5 Flash-Lite, pinned by name, all 6 levels in one call per reference: ~1,000 calls | Gemini free tier |
 | Metrics | Baseline's 7 families adapted for Vietnamese, plus BERTScore with PhoBERT. No MetricX or xCOMET: they are MT metrics | Colab Pro + free T4s |
-| LLM judges | Qwen3-30B on all texts; Gemini on a 200-reference subsample (~720 calls) plus a 500-article SEAHORSE sample (~200 calls) | L4 / Gemini |
+| LLM judges | Qwen3-30B-A3B-Instruct-2507 on all texts; Gemini 3.5 Flash-Lite on a 200-reference subsample (~720 calls) plus a 500-article SEAHORSE sample (~200 calls) | L4 / Gemini |
 
-- **Colab Pro budget:** ~100 compute units/month (approximate). L4 burns ~5 units/hour (~20 h/month), A100 ~11–13 (~8 h). Prefer L4.
+- **Budget:** $0 by default. The free path covers everything; pay only if a free quota stalls a run.
+- **Colab Pro:** ~100 compute units/month. An L4 burns about 1.7 units/hour (≈58 L4-hours a month; check the rate shown in your own Colab). Colab Pro **stops running when the browser closes**: there are no unattended overnight jobs. Run supervised batched sessions with Drive checkpoints. Colab Pro+ (~$50, background execution) is optional, not planned.
+- **Gemini:** Google reroutes the 2.5 models on Dec 1, 2026, so pin a 3.x name and never call a 2.5 name. Free-tier quotas are per Google Cloud project and reportedly ~20 requests/day for 3.x Flash but ~500 for 3.5 Flash-Lite, hence Flash-Lite. Check live limits in AI Studio; each member's own project has its own quota. Paid fallback: a few dollars.
+- **Qwen speed trap:** the original hybrid Qwen3 checkpoint thinks by default and runs many times slower. Use the Instruct-2507 release and batch in vLLM; then judging ~24k items takes hours, not days.
 - **Chat assistant subscriptions** (Claude, Codex) are for coding help only, never the data pipeline (they are not APIs).
-- **Pin everything:** HF revision hashes, the vLLM version, greedy decoding, the sacrebleu signatures, the `evaluate` hashes from the baseline, and one lockfile.
+- **Pin everything:** HF revision hashes, the vLLM version, greedy decoding, the sacrebleu signatures, the `evaluate` hashes from the baseline. Use three locked environments (`eval-torch`, `eval-bleurt`, `infer-vllm`), because COMET, BLEURT and vLLM need conflicting libraries.
 
 **Writing tooling:** one git repo holds `paper/` (ACL template) and `slides/` (Beamer, Metropolis theme), both built locally with `latexmk` (LuaLaTeX, for Vietnamese text). Supporting documents are Markdown in `docs/`.
 
@@ -111,11 +114,13 @@ Everything fits on 1 Colab Pro account, several free Colab accounts and free-tie
 | Dec 10 – Dec 16 | Annotation guidelines and calibration | D |
 | **Dec 16** | Freeze: protocol committed as pre-registration | C, all |
 | Dec 17 – Dec 23 | E4 Vietnamese generation | A, C |
-| Dec 17 – Dec 30 | E5 English audit labeling | D + second rater |
-| Dec 24 – Jan 6 | VI metric scoring and LLM judges (unattended GPU runs over the holidays) | A |
-| Dec 31 – Jan 6 | E5 Vietnamese audit labeling | D + second rater |
+| Dec 17 – Dec 30 | E5 English audit labeling | D + Triet |
+| Dec 17 – Dec 30 | Draft Intro and Related Work | D |
+| Dec 24 – Jan 6 | VI metric scoring and LLM judges (supervised batched Colab sessions with Drive checkpoints) | A |
+| Dec 31 – Jan 6 | E5 Vietnamese audit labeling | D + Triet |
+| by Jan 6 | Draft Method and English results | B |
 | Jan 7 – Jan 13 | Analysis; results freeze; arXiv decision | B, C |
-| Jan 14 – Jan 27 | Writing: owners draft their sections | All |
+| Jan 14 – Jan 27 | Writing: remaining sections, revision of the early drafts | All |
 | Jan 28 – Jan 31 | Buffer; **paper complete Jan 31** | All |
 
 ## Roles
@@ -142,11 +147,16 @@ The biggest risk to a Rank A outcome is that reviewers see this as a critique of
 | "Just deduplicate it" | Duplicates look like a trivial artifact | E5 must show non-duplicate fidelity errors, like the level-0 "paraphrase" that turns "property" into "car" |
 | Recompute doesn't match the paper | Unfiltered r_syn off Table 6 by more than ~0.05 | Stop. Debug the configs and backbones before making any claim |
 | MC barely moves after filtering | E1 shows a small shift | Still the headline: MC can't see label noise. E2 then carries the paper |
-| Qwen3-30B doesn't fit on L4 | OOM in vLLM | Fall back to Qwen3-14B, or use Gemini for that generator |
-| Gemini free-tier limits tighten | 429 errors, daily caps | Shrink the judge subsample to 100 references; pay for Flash-class if needed |
+| Qwen3-30B doesn't fit on L4 | OOM in vLLM (4-bit uses ~19–22 GB of 24) | Cap the context length; fall back to Qwen3-14B, or use Gemini for that generator |
+| Qwen runs far too slowly | Long outputs with thinking text | Use the Instruct-2507 (non-thinking) release and vLLM offline batching |
+| Gemini 2.5 reroute (Dec 1, 2026) | Calls to a 2.5 name silently hit another model | Pin 3.5 Flash-Lite by name now; log the model string per call |
+| Gemini free-tier limits tighten | 429 errors, daily caps | Spread calls over members' own projects; shrink the judge subsample to 100 references; pay a few dollars if needed |
+| Colab disconnects mid-run | Session ends when the browser closes or idles | Supervised sessions only; checkpoint every few hundred items to Drive; resume from the last checkpoint |
+| H2 comes out inconclusive | Wide CIs after filtering removes up to ~59% of references | Report as inconclusive (never as "MC moved"); E2 carries the claim |
+| VI fidelity filter removes almost nothing | Pilot shows < 5% of references flagged | Report H6 as not testable by filtering; rely on E5's Vietnamese audit |
 | SEAHORSE is too easy to rank | 2022-era mT5 systems are all clearly separated | Report it as a limitation. Optionally add ~100 modern-LLM summaries rated in-house |
 | Scooped by the baseline authors | A new arXiv paper from them | arXiv preprint by mid-January; decide at the results freeze |
-| Holiday slippage | Dec 24–30 output near zero | Schedule only unattended GPU runs that week |
+| Holiday slippage | Dec 24–30 output near zero | Plan only short supervised GPU sessions that week, each resumable from Drive checkpoints |
 
 **Technical gotchas:**
 
@@ -203,3 +213,20 @@ All decisions were made on Nov 28 in a planning session. Reopen one only with a 
 | Writing | Owners draft, agents polish, AI use disclosed | Agents draft |
 | Tooling | LaTeX + latexmk locally; Markdown docs in `docs/`; one git repo | Hosted editors, Claude Docs |
 | Pre-registration | `docs/protocol.md` committed at the Dec 16 freeze | Full OSF |
+
+**Audit changes (Nov 28, after an external review; each checked before adoption):**
+
+| Change | Reason | Replaces |
+| --- | --- | --- |
+| English audit 40 Qwen + 10 Llama | H1 power 32–72% at 25 refs vs 52–92% at 40 (own simulation) | 25 + 25 |
+| Stratified r_syn: constant-score references count as 0 | Dropping them inflates sparse metrics (BLEU-4, ROUGE-4) | Exclude and count |
+| H2 has three outcomes; family-level MC descriptive only | A wide CI is not evidence that MC moved; 7-point MC moves 0.036 per swap | Pass/fail; fallback headline on any fail |
+| VI fidelity filter adds "level equals reference"; < 5% removed → H6 not testable | Summaries rarely collide, so collisions alone may filter nothing | Collisions only |
+| Qwen3-30B-A3B-Instruct-2507, vLLM offline batching | Hybrid Qwen3 thinks by default and is many times slower | Qwen3-30B-A3B |
+| Gemini 3.5 Flash-Lite pinned | 2.5 rerouted Dec 1, 2026; free 3.x Flash ~20 requests/day | Unpinned Gemini |
+| Vietnamese 7B via `transformers` on T4 | vLLM is unreliable on T4 | vLLM |
+| Supervised GPU sessions + Drive checkpoints | Colab Pro stops when the browser closes | "Unattended holiday runs" |
+| L4 ≈ 1.7 units/hour (≈58 h/month) | Corrected figure | ~5 units/hour (~20 h) |
+| Three locked environments | COMET, BLEURT and vLLM conflict | One lockfile |
+| Second rater = Triet; drafting starts Dec 17 | A runs GPU jobs in the labeling weeks; a 2-week writing window is too tight | Unnamed rater; writing from Jan 14 |
+| Budget $0 by default | Free path covers everything; paid Gemini is a few dollars if needed | Undecided |

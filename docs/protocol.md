@@ -1,6 +1,6 @@
 # Protocol
 
-Last updated: 2026-11-28. Companion to [plan.md](plan.md).
+Last updated: 2026-11-28 (audited after an external review; changes listed in the decision log of [plan.md](plan.md)). Companion to [plan.md](plan.md).
 
 ## Purpose and status
 
@@ -30,8 +30,8 @@ r_{\text{hum}}^{(k)} &= \rho\big(m_k(y),\,h(y)\big) \text{ over all human-scored
 \end{aligned}
 $$
 
-- **Stratified r_syn:** R′ = references where m_k is not constant across their 6 items. The excluded count is always reported **[default]**.
-- **Family-level MC:** average r_syn and r_hum within each family, then take ρ over the 7 family pairs.
+- **Stratified r_syn:** R′ = **all** references. When m_k gives the same score to all 6 items of a reference (common for BLEU-4 and ROUGE-4 on short answers), that reference contributes ρ = 0, not a dropped value. Dropping them would score sparse metrics only on the references where they work and inflate their stratified r_syn. The share of constant-score references per config is reported as its own result.
+- **Family-level MC:** average r_syn and r_hum within each family, then take ρ over the 7 family pairs. With only 7 points, one adjacent rank swap changes it by 0.036, so family-level MC is **descriptive only** and never carries a hypothesis test.
 - **Collision:** a reference has a collision if 2 or more of its 6 texts are byte-identical (primary). The secondary definition compares texts after Unicode NFC, lowercasing and whitespace collapse.
 - **Clean reference:** a reference with no collision under the primary definition.
 - **Fidelity:** the share of items whose rater-perceived level equals the requested level. Within-one fidelity (|perceived − requested| ≤ 1) is secondary.
@@ -42,8 +42,8 @@ Three hypotheses are confirmatory and carry the paper's claims; the rest are exp
 
 | ID | Hypothesis | Type | Decision rule |
 | --- | --- | --- | --- |
-| H1 | LLM damage labels are often unfaithful: fidelity is below 80% for the noisiest English set (Qwen 3 zero-shot) | Confirmatory | Upper bound of the 95% CI of fidelity < 0.80 **[default threshold]** |
-| H2 | MC is insensitive to natural label noise: removing colliding references barely changes MOCHA MC | Confirmatory | For each of the 6 sets, the 90% CI of ΔMC (filtered − all) lies inside ±0.10 (equivalence test at α = 0.05) **[default margin]** |
+| H1 | LLM damage labels are often unfaithful: fidelity is below 80% for the noisiest English set (Qwen 3 zero-shot, 40 audited references) | Confirmatory | One-sided upper confidence bound of fidelity < 0.80, at the Holm-adjusted level **[default threshold]** |
+| H2 | MC is insensitive to natural label noise: removing colliding references barely changes MOCHA MC (28-config MC) | Confirmatory | Three outcomes per set, see below. H2 holds if every set is *equivalent* **[default margin ±0.10]** |
 | H3 | MC is insensitive to injected noise: under duplicate-style corruption, MC stays near its clean value while r_syn falls | Confirmatory | Up to 30% injected noise, the median MC stays within ±0.10 of its 0% value, and mean r_syn decreases (95% CI of the slope < 0) |
 | H4 | The baseline's MOCHA ranking of generators is not statistically supported | Exploratory | Count of generator pairs whose MC 95% CIs overlap |
 | H5 | Pooled and stratified r_syn rank metrics differently | Exploratory | ρ(pooled, stratified) across the 28 configs, with CI |
@@ -51,7 +51,15 @@ Three hypotheses are confirmatory and carry the paper's claims; the rest are exp
 | H7 | Judges favour texts from their own model family (circularity) | Exploratory | r_syn of each judge on same-family vs. other-family generators |
 | H8 | Surface metrics miss Vietnamese tone-mark damage | Exploratory | r_syn of each family restricted to items made with the tone-mark operator |
 
-**If H2 fails** (MC moves by more than 0.10): the headline becomes "label noise changes MC, and nobody checks it". The paper stays publishable, and E2 then quantifies how much noise it takes.
+**H2 outcomes, decided per set from the 90% CI of ΔMC (filtered − all):**
+
+| Outcome | Rule | What we may claim |
+| --- | --- | --- |
+| Equivalent | The whole CI lies inside ±0.10 | MC did not move beyond the margin for this set |
+| Different | The CI excludes 0 **and** the point estimate lies outside ±0.10 | Label noise changed MC for this set |
+| Inconclusive | Anything else (e.g. a wide CI that crosses the margin) | Nothing about direction; report the CI and the reduced n |
+
+The headline follows the pattern across the 6 sets: all equivalent → "MC can't see label noise"; any different → "label noise changes MC, and nobody checks it"; mostly inconclusive → the claim rests on E2, where noise is controlled and n is not reduced. **An inconclusive set is never reported as "MC moved".** Filtering removes up to ~59% of references in the Qwen sets, so wide CIs there are expected.
 
 ## Data and sampling rules
 
@@ -76,7 +84,7 @@ All random choices use the global seed 20261202 **[default]**, with a fixed deri
 
 **E5 audit samples:**
 
-- English: 25 references drawn at random from Qwen 3 zero-shot and 25 from Llama 3.3 few-shot (MOCHA validation), regardless of collision status, so the audit estimates the natural fidelity rate.
+- English: 40 references drawn at random from Qwen 3 zero-shot (the H1 test set) and 10 from Llama 3.3 few-shot as a contrast (MOCHA validation), regardless of collision status, so the audit estimates the natural fidelity rate. With 25 Qwen references, simulated power for H1 was only 32–72% when true fidelity is 70%; 40 references raise it to 52–92% (the range reflects how much fidelity varies between references).
 - Vietnamese: 50 references from the E4 zero-shot sets, split 17 / 17 / 16 across the three generators **[default]**.
 
 ## Metrics, judges and text processing
@@ -100,15 +108,16 @@ English and Czech use the baseline's 28 configurations unchanged. Vietnamese ada
 | BERTScore | mBERT default; XLM-R large; PhoBERT-base; PhoBERT-large | PhoBERT input is word-segmented first (VnCoreNLP) |
 | BLEURT | BLEURT-20, BLEURT-20-D12 | Multilingual checkpoints only |
 | COMET | wmt22-da, wmt20-da, cometinho, wmt20-qe | QE gets the article truncated to 512 tokens as source |
-| LLM judge | Qwen3-30B-A3B; Gemini (pinned version) | See below |
+| LLM judge | Qwen3-30B-A3B-Instruct-2507; Gemini 3.5 Flash-Lite (pinned) | See below |
 
 **Text normalization (Vietnamese):** apply Unicode NFC and one tone-placement convention (e.g. "hòa" and "hoà" become one form) to references, synthetic texts and SEAHORSE summaries before any metric or collision check. Otherwise metrics see spurious damage that is only an encoding difference.
 
 **LLM judge rules:**
 
 - **Prompt:** reference-based. The judge sees the reference and one candidate and rates on a 1–5 rubric how well the candidate preserves the reference's meaning. The same prompt scores both the synthetic items and the SEAHORSE summaries. The final prompt text is frozen at G2.
-- **Decoding:** temperature 0 and a JSON output of `{"id", "score"}`.
-- **Batching:** Qwen scores one item per call. Gemini scores 10 per call, drawn so that no batch holds two items of the same reference, which avoids judging levels side by side **[default]**.
+- **Decoding:** temperature 0 (Qwen) and a JSON output of `{"id", "score"}`. Gemini 3.x removed some sampling parameters, so it uses its defaults with the lowest `thinking_level`; record the exact request settings.
+- **Qwen setup:** use `Qwen3-30B-A3B-Instruct-2507`, the non-thinking release. The original hybrid Qwen3 checkpoint has thinking mode on by default, which multiplies output length and runtime. Run it through vLLM's offline batched API with a capped context length, not one HTTP call per item.
+- **Batching:** Qwen scores one item per prompt, many prompts per vLLM batch. Gemini scores 10 per call, drawn so that no batch holds two items of the same reference, which avoids judging levels side by side **[default]**.
 - **Parse failures:** retry once, then record as missing. Report the missing rate per judge and drop references with a missing item from that judge's r_syn.
 
 ## E1: MC recompute with and without collisions
@@ -179,11 +188,11 @@ The prompt asks the model to tag each output with the operator it used, so H8 ca
 
 1. **Prompts:** zero-shot (definitions only) and few-shot (definitions + 2 worked examples written by C, not taken from the 500 sampled references). One call per reference returns all 6 levels as JSON.
 2. **Generators:**
-    - Qwen3-30B-A3B (AWQ, vLLM, Colab Pro L4).
-    - A Vietnamese 7–8B model, SeaLLM or Vistral, chosen in the pilot by parse rate and fluency (free Colab T4).
-    - Gemini, pinned dated version, on the free tier (about 1,000 calls).
-    - Decoding for all three: temperature 0, max 1,024 new tokens, model revisions pinned.
-3. **Pilot (50 references, week 2):** go if at least 90% of outputs parse into 6 non-empty texts **[default]**. C and D also read 10 references per generator and flag misunderstood levels. One prompt revision is allowed; then the prompts freeze at G2.
+    - `Qwen3-30B-A3B-Instruct-2507` (4-bit AWQ, vLLM offline batching, Colab Pro L4).
+    - A Vietnamese 7–8B model, SeaLLM or Vistral, chosen in the pilot by parse rate and fluency. It runs on a free Colab T4 with Hugging Face `transformers` and 4-bit weights, not vLLM: the T4 lacks FlashAttention-2 and vLLM's quantized paths are unreliable there.
+    - Gemini 3.5 Flash-Lite, pinned by exact model name. The 2.5 models are rerouted by Google on Dec 1, 2026, so never call a 2.5 name. Free-tier quotas are per Google Cloud project; check each member's live limits in AI Studio before the run.
+    - Decoding: temperature 0 where the API allows it, max 1,024 new tokens, model revisions pinned.
+3. **Pilot (50 references, week 2):** go if at least 90% of outputs parse into 6 non-empty texts **[default]**. Also measure the Vietnamese collision rate and the share of items whose text equals the reference; these decide whether the fidelity filter in step 6 removes anything. C and D read 10 references per generator and flag misunderstood levels. One prompt revision is allowed; then the prompts freeze at G2.
 4. **Full run (week 3):** 500 references × 3 generators × 2 modes = 18k texts. A failed parse is retried once at temperature 0.3 **[default]**; if it fails again, the reference is dropped from that set and counted.
 5. **Scoring:**
     - All Vietnamese metric configs on all 18k texts and on the SEAHORSE summaries.
@@ -192,7 +201,7 @@ The prompt asks the model to tag each output with the operator it used, so H8 ca
 6. **MC:**
     - All configs except Gemini, on all 500 references.
     - Every config including Gemini, on the 200-reference subsample.
-    - Both with and without the fidelity filter, which removes colliding references **[default: same rule as E1; no automatic verifier]**.
+    - Both with and without the fidelity filter. The filter removes a reference if (a) two of its levels collide, as in E1, or (b) any level 1–5 text is identical to the reference after normalization (damage was requested but none was made) **[default]**. Summaries are longer than MOCHA answers, so collisions alone may remove almost nothing; if the pilot shows that (a) and (b) together remove under 5% of references, report H6 as "filter has nothing to act on" rather than as evidence of transfer, and lean on E5's Vietnamese audit.
 7. **H7:** a 3 × 2 table of r_syn by generator × judge; compare same-family cells (Qwen–Qwen, Gemini–Gemini) with the rest.
 8. **H8:** r_syn per family restricted to items tagged with the tone-mark operator.
 9. **Outputs:** `data/processed/vi_synthetic/<generator>_<mode>.jsonl`, `results/e4/scores/`, `results/e4/mc.csv`, `results/e4/circularity.csv`.
@@ -204,7 +213,7 @@ Owner D. Guidelines in week 2, English labeling Dec 17–30, Vietnamese Dec 31�
 1. **Rubric:** the 0–5 level definitions in English and Vietnamese, with 2 examples per level taken from outside the audit sample.
 2. **Items:** 50 English references × 6 = 300 items and 50 Vietnamese × 6 = 300 items. Each item is shown alone with its reference. Items are shuffled across the whole pool, so two items of the same reference are never adjacent **[default]**.
 3. **Blinding:** item IDs are opaque hashes. The requested level, the generator and the collision status are hidden from raters.
-4. **Raters:** 2 team members label all 600 items. C does not rate, because C wrote the Vietnamese prompts and operators **[default]**.
+4. **Raters:** D and Triet (B) label all 600 items. C does not rate, because C wrote the Vietnamese prompts and operators. A does not rate, because A runs every GPU job during the labeling weeks **[default]**. Expect about 14 hours per rater (660 items including calibration, at ~75 seconds each).
 5. **Calibration:** both raters first label 10 extra references (60 items) together, discuss the disagreements, and then freeze the rubric. Calibration labels are discarded.
 6. **Labeling tool:** a shared sheet or Label Studio with item ID, reference, candidate, perceived level (0–5), an "unsure" flag and a note.
 7. **Analysis:**
@@ -225,8 +234,8 @@ We report confidence intervals for every number, and claims rest on the three co
     - resample synthetic references with replacement (all 6 items move together);
     - independently resample the human-side units (MOCHA: unique question–context groups; SEAHORSE: articles; RoSE and CUS-QA: their source documents);
     - use the same resample for all configs and for the all / filtered variants, so MC and ΔMC CIs account for the dependence between configs.
-- **H1:** one-sided; fidelity's 95% CI upper bound must be below 0.80.
-- **H2:** equivalence (two one-sided tests) with margin ±0.10, i.e. the 90% CI of ΔMC lies inside the margin. The claim needs all 6 sets to pass (intersection–union), so no further correction applies.
+- **H1:** one-sided test. The upper confidence bound is the (1 − α_Holm) percentile of the cluster bootstrap over references, i.e. the 95th percentile when unadjusted (not the 97.5th of a two-sided interval). H1 passes if that bound is below 0.80.
+- **H2:** equivalence (two one-sided tests) with margin ±0.10 on the 28-config MC, i.e. the 90% CI of ΔMC lies inside the margin. Each set gets one of three outcomes (equivalent, different, inconclusive; see Hypotheses). H2 as a whole needs all 6 sets equivalent (intersection–union), so no further correction applies.
 - **H3:** for p ≤ 0.3, the replicate-median MC stays within ±0.10 of the p = 0 value. The slope of mean r_syn on p, by bootstrap, has a 95% CI below 0.
 - **Multiplicity:** Holm correction across H1–H3. Exploratory analyses (H4–H8) get CIs only, no significance claims, and are labeled exploratory in the paper.
 - **Missing data:** reported per experiment, never imputed. A reference with any missing item is dropped from that set's r_syn.
@@ -239,9 +248,9 @@ Each gate is a go/no-go check on the date shown. A failed gate triggers the list
 | Gate | Date | Pass criteria | If it fails |
 | --- | --- | --- | --- |
 | G0 Team ready | 2026-11-30 | All 4 read the paper and Triet's review; walkthrough done; re-quiz passed | Presenters cover the gaps; reschedule the re-quiz before Dec 2 |
-| G1 Reproduction | 2026-12-01 | E1 collision rates exact; r_hum within 0.01; unfiltered r_syn within 0.05 of Table 6 | Show only collision rates on Dec 2; fix the metric setup in week 1 |
+| G1 Reproduction | 2026-12-01 | E1 collision rates exact; r_hum within 0.01; unfiltered r_syn within 0.05 of Table 6 for the configs finished (CPU metrics + BERTScore is enough for Dec 2) | Show only collision rates and CPU-metric r_syn on Dec 2; finish COMET and BLEURT in week 1 |
 | G2 Freeze | 2026-12-16 | VI pilot passed; prompts, rubric and judge prompt final; this file committed as pre-registration; CUS-QA go/no-go | Shrink E4 to two generators, or drop CUS-QA |
-| G3 Data complete | 2027-01-06 | All E4 texts scored by metrics and judges; E5 labels in; α computed | Cut the Gemini subsample to 100 references; drop few-shot for the Vietnamese 7B |
+| G3 Data complete | 2027-01-06 | All E4 texts scored by metrics and judges; E5 labels in; α computed | Cut the Gemini subsample to 100 references; drop few-shot for the Vietnamese 7B. GPU jobs run as supervised batched sessions (Colab Pro stops when the browser closes); every job checkpoints to Drive so a disconnect loses minutes, not hours |
 | G4 Results freeze | 2027-01-13 | All tables and figures generated by scripts; no new experiments after this; arXiv decision | Write with what exists; move the rest to future work |
 | G5 Paper complete | 2027-01-31 | Full draft, checklist, AI disclosure, every number traced to a script | Course submission as is; ARR later |
 
@@ -251,8 +260,11 @@ Every number in the paper must trace back to a committed script, a config file a
 
 **Pins:**
 
-- Python 3.11 with one `uv` lockfile.
-- vLLM, transformers, `evaluate` (with the baseline's module hashes), sacrebleu (signatures recorded) and bert-score versions.
+- Python 3.11 with **three** small `uv` environments, each with its own lockfile, because their dependencies conflict:
+    - `eval-torch`: `evaluate` (with the baseline's module hashes), sacrebleu (signatures recorded), bert-score, unbabel-comet, analysis code;
+    - `eval-bleurt`: BLEURT and its TensorFlow stack;
+    - `infer-vllm`: vLLM and the Qwen generator/judge.
+- Scripts exchange data only through files (parquet/JSONL), never imports across environments.
 - A Hugging Face revision hash for every model.
 - The Gemini model string, with request dates logged per call.
 
@@ -286,14 +298,15 @@ Empty until the Dec 16 freeze. Every change to this protocol after the freeze ge
 
 ## Defaults to confirm before the freeze
 
-The planning session did not decide these. Each holds a proposed default; tick it to accept, or change the rule above and note the change in the commit message. The first four shape the paper's claims, so settle them at the Dec 2 debrief.
+The planning session did not decide these. Each holds a proposed default; tick it to accept, or change the rule above and note the change in the commit message. The first group shapes the paper's claims, so settle it at the Dec 2 debrief.
 
 **Shape the claims (decide first):**
 
 - [ ] H2 and H3 equivalence margin of ±0.10 on MC
 - [ ] H1 fidelity threshold of 0.80
 - [ ] E2 primary set = Llama 3.3 few-shot (cleanest)
-- [ ] Fidelity filter in E4 = the collision rule only, with no automatic NLI or entity verifier
+- [ ] H2's three-outcome rule (equivalent / different / inconclusive) and its headline mapping
+- [ ] Fidelity filter in E4 = collisions + "level text equals the reference", no NLI or entity verifier; under 5% removed → H6 reported as not testable
 
 **Vietnamese design:**
 
@@ -308,15 +321,17 @@ The planning session did not decide these. Each holds a proposed default; tick i
 
 - [ ] Gemini batches never mix two items of the same reference
 - [ ] Gemini judges a 500-article SEAHORSE sample; Qwen judges all of SEAHORSE
+- [ ] Gemini model = 3.5 Flash-Lite on the free tier; switch to paid (a few dollars) only if quotas stall the run
 
 **Annotation:**
 
-- [ ] Raters = D plus one of A or B; C does not rate (name the second rater)
+- [ ] Raters = D and Triet; A and C do not rate
+- [ ] English audit split 40 Qwen zero-shot + 10 Llama 3.3 few-shot
 - [ ] Vietnamese audit split 17 / 17 / 16 across generators, zero-shot only
 - [ ] Adjudication pass if Krippendorff's α < 0.4
 
 **Housekeeping:**
 
 - [ ] Global seed 20261202; bootstrap B = 1,000
-- [ ] Stratified r_syn excludes references with constant metric scores (count reported)
+- [ ] Stratified r_syn scores constant-score references as 0 (share reported per config)
 - [ ] Release our data and labels under CC-BY-4.0
