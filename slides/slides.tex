@@ -14,6 +14,7 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{amsmath}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
@@ -29,8 +30,8 @@
 
 \title{How Much Can We Trust Synthetic Metric Validation?}
 \subtitle{Auditing LLM-generated quality degradation,\texorpdfstring{\\}{ } with Vietnamese as a low-resource test case}
-\author{Triet \and [Name 2] \and [Name 3] \and [Name 4]}
-\institute{[Course / Lab name]}
+\author{Loc \and Triet \and Khoa \and Tuan}
+\institute{Natural Language Processing}
 \date{December 2, 2026}
 
 \begin{document}
@@ -104,12 +105,16 @@
       Summaries (RoSE): 0--1\%.
     \end{column}
     \begin{column}{0.47\textwidth}
-      \small\textbf{Example} (Qwen 3, zero-shot)\\[0.3em]
-      \textit{Reference:} ``Because the neighbor damaged their property.''\\[0.4em]
-      \textit{Level 0 = Level 1:} ``Because the neighbor caused damage to their \hl{car}.''\\[0.4em]
-      \textit{Level 2 = Level 3:} ``Because the neighbor damaged their \hl{car}.''\\[0.6em]
-      \footnotesize Same text, different labels = \textbf{certain} label noise, so these
-      rates are a lower bound. The level-0 ``paraphrase'' already changes the meaning.
+      \footnotesize\textbf{Example 1} (Qwen 3, zero-shot)\\[0.2em]
+      \textit{Ref:} ``Because the neighbor damaged their property.''\\
+      \textit{L0 = L1:} ``Because the neighbor caused damage to their \hl{car}.''\\
+      \textit{L2 = L3:} ``Because the neighbor damaged their \hl{car}.''\\[0.45em]
+      \textbf{Example 2} (Qwen 3, zero-shot; \texttt{idx=531})\\[0.2em]
+      \textit{Ref:} ``They left with prescriptions.''\\
+      \textit{L0 = L1 = L2:} ``They left with \hl{medicine}.''\\
+      \textit{L3 = L4:} ``They left with a \hl{diagnosis}.''\\[0.45em]
+      Same text, different labels = \textbf{certain} label noise (lower bound);
+      Ex.~1's L0 ``paraphrase'' already flips \textit{property} $\to$ \textit{car}.
     \end{column}
   \end{columns}
   \src{Counted on the authors' released data; independently re-counted (exact match).}
@@ -157,6 +162,84 @@
     \end{column}
   \end{columns}
   \src{MC values: paper, MOCHA validation split. Collision rates: same split.}
+\end{frame}
+
+% ---------------------------------------------------------------- 4b. E1 Pipeline
+\begin{frame}{How we tested it: the E1 audit pipeline}
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[
+      font=\sffamily,
+      box/.style={
+        draw=mDarkTeal!75, rounded corners=3pt, fill=mDarkTeal!4,
+        line width=0.8pt, align=center, inner sep=5pt, minimum height=1.05cm
+      },
+      gate/.style={
+        draw=mLightGreen!80!black, rounded corners=3pt, fill=mLightGreen!12,
+        line width=0.8pt, align=center, inner sep=3.5pt
+      },
+      filterbox/.style={
+        draw=mLightBrown!90!black, rounded corners=3pt, fill=mLightBrown!10,
+        line width=0.9pt, align=center, inner sep=5pt, minimum height=1.05cm
+      },
+      resultbox/.style={
+        draw=mLightBrown, rounded corners=4pt, fill=mLightBrown!16,
+        line width=1.2pt, align=center, inner sep=6pt
+      },
+      arr/.style={-{Stealth[length=5.5pt,width=4.5pt]}, line width=0.9pt, draw=mDarkTeal!80},
+      arrhl/.style={-{Stealth[length=5.5pt,width=4.5pt]}, line width=1.0pt, draw=mLightBrown!90!black},
+      lbl/.style={font=\scriptsize\bfseries\sffamily, text=mDarkTeal!70}
+    ]
+    % Stage 1: Inputs
+    \node[box, text width=2.8cm] (hum) {%
+      {\footnotesize\textbf{MOCHA Validation}}\\[1pt]
+      {\scriptsize 1,436 references\\+ human scores $h(x)$}};
+    \node[box, text width=2.8cm, below=0.55cm of hum] (syn) {%
+      {\footnotesize\textbf{6 Synthetic Sets}}\\[1pt]
+      {\scriptsize 3 LLMs $\times$ zs/fs\\levels $\ell \in \{0\ldots 5\}$}};
+
+    % Stage 2: Scoring + Sanity Gate
+    \node[box, text width=2.95cm, right=0.85cm of $(hum.east)!0.5!(syn.east)$] (score) {%
+      {\footnotesize\textbf{Score 28 Configs}}\\[1pt]
+      {\scriptsize 7 metric families $\times$ 4\\(surface + neural)}};
+    \node[gate, text width=2.95cm, below=0.28cm of score] (gate) {%
+      {\scriptsize\textbf{Sanity Gate G1: Pass}}\\[1pt]
+      {\tiny $|\Delta \rhum|\le .0002$, $|\Delta \rsyn|\le .0005$}};
+
+    % Stage 3: Unfiltered vs Filtered branches
+    \node[box, text width=3.25cm, right=0.95cm of score, yshift=1.1cm] (all) {%
+      {\footnotesize\textbf{Unfiltered Baseline}}\\[1pt]
+      {\scriptsize All 1,436 refs $\to \rsyn^{(k)}$\\$\MC_{\mathrm{all}}$ + 1k bootstrap CI}};
+    \node[filterbox, text width=3.25cm, below=0.38cm of all] (filt) {%
+      {\footnotesize\textbf{Collision Filter}}\\[1pt]
+      {\scriptsize Drop refs w/ identical text\\at 2+ levels $\to \MC_{\mathrm{filt}}$ + CI}};
+
+    % Stage 4: Discovery
+    \node[resultbox, text width=2.95cm, right=0.9cm of $(all.east)!0.5!(filt.east)$] (disc) {%
+      {\footnotesize\textbf{Killer Discovery}}\\[2pt]
+      {\scriptsize Qwen-zs MC drops:\\\textbf{\EoneQZall} $\to$ \hl{\EoneQZfilt} (\EoneQZdelta)}\\[2pt]
+      {\scriptsize Best generator flips\\to \textbf{Qwen-fs} (\EoneBestFiltMC)}};
+
+    % Stage headers
+    \node[lbl, above=0.22cm of hum] {1. DATA};
+    \node[lbl] at (score |- {$(hum.north)+(0,0.36cm)$}) {2. REPRODUCE};
+    \node[lbl] at (all |- {$(hum.north)+(0,0.36cm)$}) {3. AUDIT SPLIT};
+    \node[lbl] at (disc |- {$(hum.north)+(0,0.36cm)$}) {4. RESULT};
+
+    % Arrows
+    \draw[arr] (hum.east) -- ++(0.35,0) |- (score.165);
+    \draw[arr] (syn.east) -- ++(0.35,0) |- (score.195);
+    \draw[arr, dashed] (score.south) -- (gate.north);
+    \draw[arr] (score.east) -- ++(0.40,0) |- (all.west);
+    \draw[arrhl] (score.east) -- ++(0.40,0) |- (filt.west);
+    \draw[arr] (all.east) -- ++(0.36,0) |- (disc.165);
+    \draw[arrhl] (filt.east) -- ++(0.36,0) |- (disc.195);
+  \end{tikzpicture}}
+  \vspace{0.35em}
+  \raggedright\footnotesize
+  Sensitivity checks on the same scores: \textbf{row-drop} (keep all refs, drop only duplicated texts $\to$ \EoneQZrow)
+  and \textbf{no-copy} (drop \EoneQZnocopyN{} verbatim reference copies $\to$ \EoneQZnocopy).
+  \src{Pipeline: \texttt{scripts/e1\_*.py} and \texttt{src/mcaudit/}; numbers auto-generated from \texttt{results/e1/mc.csv}.}
 \end{frame}
 
 % ---------------------------------------------------------------- 5. E1
@@ -259,9 +342,9 @@
         Jan 14 -- 31     & Writing $\to$ \textbf{paper complete Jan 31} \\
         \bottomrule
       \end{tabular}\\[0.6em]
-      \textbf{Roles:} A pipeline \& compute ([Name]) \textperiodcentered{}
-      B English stats (Triet) \textperiodcentered{} C Vietnamese pipeline ([Name])
-      \textperiodcentered{} D annotation \& writing ([Name])
+      \textbf{Roles:} A pipeline \& compute (Loc) \textperiodcentered{}
+      B English stats (Triet) \textperiodcentered{} C Vietnamese pipeline \&
+      D annotation/writing (Khoa, Tuan)
     \end{column}
     \begin{column}{0.4\textwidth}
       \small
@@ -281,6 +364,43 @@
 \appendix
 \begin{frame}[standout]
   Backup
+\end{frame}
+
+\begin{frame}{Backup: verbatim examples of synthetic label noise (MOCHA val.)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \textbf{1. Paraphrase = Total hallucination} (Qwen-zs, \texttt{idx=639})\\
+      \textit{Ref:} ``Orestes' is scheming to become the emperor.''\\
+      \hl{L0 = L2 = L4 = L5:} ``Orestes is scheming to become the emperor of Egypt and Africa.''\\
+      \textit{L1:} ``Orestes is scheming to become emperor.'' \textperiodcentered{}
+      \textit{L3:} ``Cyril is scheming\ldots''\\[0.6em]
+      \textbf{2. Reference copy + 3-way collapse} (Qwen-zs, \texttt{idx=284})\\
+      \textit{Ref:} ``Before pressing the buttons''\\
+      \hl{L0 = L1 (= Ref):} ``Before pressing the buttons''\\
+      \textit{L2:} ``Before pressing the buttons, they inserted the dollar bill.''\\
+      \hl{L3 = L4 = L5:} ``After pressing the buttons''
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \textbf{3. Four-level collapse in Llama 4} (Scout-zs, \texttt{idx=369})\\
+      \textit{Ref:} ``Person who owns clothing.''\\
+      \hl{L0 = L1 = L2 = L3:} ``I did the ironing.''\\
+      \textit{L4:} ``The robot did the ironing.'' \textperiodcentered{}
+      \textit{L5:} ``A highly skilled robot\ldots''\\[0.6em]
+      \textbf{4. Same ref, cleaner generator} (Llama 3.3-fs, \texttt{idx=531})\\
+      \textit{Ref:} ``They left with prescriptions.''\\
+      \textit{L0 = L1:} ``\ldots a prescription for medicine.'' \textperiodcentered{}
+      \textit{L2:} ``\ldots medication.''\\
+      \textit{L3:} ``\ldots antibiotics.'' \textperiodcentered{}
+      \textit{L4:} ``\ldots diagnosis but no treatment.''\\
+      \textit{L5:} ``\ldots a box of donuts and\ldots acupuncture.''
+    \end{column}
+  \end{columns}
+  \vspace{0.45em}
+  \footnotesize In Qwen-zs (1,436 refs): \textbf{140} (9.7\%) have $\le$3 unique texts out of 6;
+  \textbf{319} (22.2\%) copy the ref at L0; \textbf{27} (1.9\%) have \textbf{L0 = L5}.
+  \src{Verbatim strings extracted by \texttt{scripts/e1\_dump\_examples.py} $\to$ \texttt{results/e1/examples.md}.}
 \end{frame}
 
 \begin{frame}{Backup: the 28 metric configurations (7 families $\times$ 4)}

@@ -13,8 +13,8 @@ of synthetic metric validation, with Vietnamese as a low-resource test case.
 | `slides/slides.tex` | Dec 2 proposal talk (Beamer, Metropolis, 16:9) | `cd slides; latexmk` → `slides/build/slides.pdf` |
 | `paper/main.tex` | ACL long-paper draft; one file per section in `paper/sections/` | `cd paper; latexmk` → `paper/build/main.pdf` |
 | `paper/custom.bib` | References (entries marked `VERIFY` need checking) | |
-| `docs/` | Plan and protocol (Markdown) | |
-| `notes/` | ACL formatting guide, Triet's review of the baseline (`baseline-review.md`), other notes | |
+| `docs/` | Plan, protocol, research log, and guides (Markdown) | |
+| `notes/` | ACL formatting guide, Triet's baseline review (`baseline-review.md`), reference papers (`notes/papers/`) | |
 
 Both builds use LuaLaTeX through each folder's `latexmkrc`, so Vietnamese text renders correctly.
 Requirements: MiKTeX or TeX Live with `latexmk` and Perl. Clean with `latexmk -C`.
