@@ -44,7 +44,7 @@ Three hypotheses are confirmatory and carry the paper's claims; the rest are exp
 | --- | --- | --- | --- |
 | H1 | LLM damage labels are often unfaithful: fidelity is below 80% for the noisiest English set (Qwen 3 zero-shot, 40 audited references) | Confirmatory | One-sided upper confidence bound of fidelity < 0.80, at the Holm-adjusted level **[default threshold]** |
 | H2 | MC is insensitive to natural label noise: removing colliding references barely changes MOCHA MC (28-config MC) | Confirmatory | Three outcomes per set, see below. H2 holds if every set is *equivalent* **[default margin ±0.10]** |
-| H3 | MC is insensitive to injected noise: under duplicate-style corruption, MC stays near its clean value while r_syn falls | Confirmatory | Up to 30% injected noise, the median MC stays within ±0.10 of its 0% value, and mean r_syn decreases (95% CI of the slope < 0) |
+| H3 | MC is sensitive to injected noise: duplicate-style corruption moves MC away from its clean value (revised Nov 28 after E1, before any E2 data) | Confirmatory | At p = 0.3, the 95% band of ΔMC (noisy − clean) across replicates excludes 0 and the median \|ΔMC\| exceeds 0.10. Direction is reported, not assumed |
 | H4 | The baseline's MOCHA ranking of generators is not statistically supported | Exploratory | Count of generator pairs whose MC 95% CIs overlap |
 | H5 | Pooled and stratified r_syn rank metrics differently | Exploratory | ρ(pooled, stratified) across the 28 configs, with CI |
 | H6 | The pattern transfers to Vietnamese summarization | Exploratory | Sign and size of ΔMC with and without the fidelity filter, vs. English |
@@ -60,6 +60,8 @@ Three hypotheses are confirmatory and carry the paper's claims; the rest are exp
 | Inconclusive | Anything else (e.g. a wide CI that crosses the margin) | Nothing about direction; report the CI and the reduced n |
 
 The headline follows the pattern across the 6 sets: all equivalent → "MC can't see label noise"; any different → "label noise changes MC, and nobody checks it"; mostly inconclusive → the claim rests on E2, where noise is controlled and n is not reduced. **An inconclusive set is never reported as "MC moved".** Filtering removes up to ~59% of references in the Qwen sets, so wide CIs there are expected.
+
+**H2 status (E1, Nov 28, all 28 configs, B = 1000): not supported.** The H2 rule was committed before E1 ran. Outcomes: 1 *different* (Qwen 3 zero-shot, ΔMC −0.331, 90% CI [−0.398, −0.233]), 2 *equivalent* (both Llama 3.3 sets), 3 *inconclusive* (both Scout sets, Qwen 3 few-shot). The headline follows the pre-registered alternative. Per-set outcomes are in `results/e1/summary.md`. H3 was revised accordingly before E2 has any data.
 
 ## Data and sampling rules
 
@@ -140,19 +142,20 @@ Owner A, checked by B. Due Dec 1 for the slides, finalized in week 1. It answers
 
 ## E2: Controlled noise-injection curve
 
-Owner B, weeks 1–2, CPU only. It answers H3 and tests the optional analytical argument. It reuses E1's cached scores, so no metric is rerun.
+Owner B, weeks 1–2, CPU only. It answers H3 and explains E1 (which noise moves MC, and how). It reuses E1's cached scores, so no metric is rerun.
 
 1. **Base data:** the clean references of each MOCHA set. The primary analysis uses Llama 3.3 few-shot, the cleanest set (82% clean) **[default]**; the other 5 sets are reported as replications.
 2. **Noise rates:** p ∈ {0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6}, the share of references corrupted.
 3. **Corruption types** (applied to the chosen references only):
     - **Duplicate-style (primary):** pick one adjacent level pair (ℓ, ℓ+1), with each pair's probability proportional to how often it collides naturally in that set. Then give the level-ℓ+1 item the level-ℓ text and its scores. This mimics the natural noise and is metric-agnostic.
     - **Label swap (contrast):** swap the labels of two randomly chosen items of the reference. Same texts, wrong order, so its effect can differ by metric.
+    - **Reference copy (optional, added after E1; E1 suggests a small effect):** replace the level-0 text with the reference itself. Needs one extra scoring pass of each reference against itself (1,436 texts × 28 configs, minutes on the GPU). Mimics the 22% verbatim copies in Qwen 3 zero-shot.
 4. **Replicates:** 200 per (type, p), each with its own derived seed.
 5. **Per replicate:** recompute pooled r_syn for all 28 configs, then MC against the fixed r_hum. Also record the mean r_syn and ρ(noisy r_syn vector, clean r_syn vector).
 6. **Report:** median and 2.5–97.5 percentile band of MC per p and type. Plot MC and mean r_syn against p on one figure (main paper figure).
 7. **Outputs:** `results/e2/curve.csv` (set, type, p, replicate, MC, mean r_syn, rank agreement) and `paper/figures/e2_noise_curve.pdf`.
 
-**Reading the result:** a flat MC with falling r_syn under duplicate-style noise supports H3 and the analytical argument. If label swaps move MC while duplicates don't, that shows which kind of noise MC can and cannot see.
+**Reading the result:** E2 is now the mechanism test for E1. Compare the two corruption types: if duplicate-style noise moves MC (H3) while label swaps of the same rate don't, the effect comes from *identical texts* rather than from wrong ordering. A third type, **reference copy**, is lower priority: E1's `mc_nocopy` variant already shows that dropping the 687 verbatim copies in Qwen 3 zero-shot leaves MC almost unchanged (0.853 vs 0.872), so copies are not the main driver. Report the direction of ΔMC for every set, not only the striking one.
 
 ## E3: Protocol on three benchmarks
 
@@ -265,6 +268,8 @@ Every number in the paper must trace back to a committed script, a config file a
     - `eval-bleurt`: BLEURT and its TensorFlow stack;
     - `infer-vllm`: vLLM and the Qwen generator/judge.
 - Scripts exchange data only through files (parquet/JSONL), never imports across environments.
+- **Local GPU (Windows, RTX 5060):** `eval-torch` uses the CUDA 12.8 PyTorch build (required for sm_120). TensorFlow has no GPU on native Windows, so BLEURT runs through the PyTorch port of Google's checkpoints (`lucadiliello/*`, `scripts/e1_score_bleurt_torch.py`) inside `eval-torch`; the TensorFlow runner (`eval-bleurt`) remains for Colab/Linux. Gate G1 checks that the port reproduces the baseline's r_syn.
+- **Caches:** set `UV_CACHE_DIR`, `HF_HOME` and `BLEURT_CACHE` to folders under `.cache/` in the repo (ignored by git) when the system drive is short of space.
 - A Hugging Face revision hash for every model.
 - The Gemini model string, with request dates logged per call.
 

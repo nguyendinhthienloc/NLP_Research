@@ -3,12 +3,12 @@
   \toprule
   Generator (MOCHA val.) & MC (paper) & MC (ours, all) & MC (filtered) & 95\% CI (filtered) & $\Delta$MC & Refs kept \\
   \midrule
-    Qwen 3 30B, zero-shot & .872 & .741 & $-$.165 & [$-$.285, .024] & $-$.906 & 592 \\
-    Qwen 3 30B, few-shot & .726 & .712 & .588 & [.218, .779] & $-$.124 & 578 \\
-    Llama 4 Scout, zero-shot & .211 & $-$.129 & .062 & [$-$.315, .362] & +.191 & 831 \\
-    Llama 4 Scout, few-shot & .302 & $-$.182 & .065 & [$-$.282, .465] & +.247 & 844 \\
-    Llama 3.3 70B, zero-shot & .486 & $-$.106 & $-$.088 & [$-$.288, $-$.006] & +.018 & 1148 \\
-    Llama 3.3 70B, few-shot & .678 & .241 & .441 & [$-$.009, .671] & +.200 & 1181 \\
+    Qwen 3 30B, zero-shot & .872 & .872 & .541 & [.433, .634] & $-$.331 & 592 \\
+    Qwen 3 30B, few-shot & .726 & .731 & .807 & [.683, .879] & +.076 & 578 \\
+    Llama 4 Scout, zero-shot & .211 & .211 & .270 & [.078, .421] & +.060 & 831 \\
+    Llama 4 Scout, few-shot & .302 & .302 & .257 & [.155, .463] & $-$.044 & 844 \\
+    Llama 3.3 70B, zero-shot & .486 & .486 & .499 & [.345, .586] & +.013 & 1148 \\
+    Llama 3.3 70B, few-shot & .678 & .678 & .730 & [.594, .833] & +.051 & 1181 \\
   \bottomrule
 \end{tabular}\\[0.4em]
-{\footnotesize Ours: 16 of 28 configs (BLEU, chrF, ROUGE, METEOR); bootstrap B = 1000. Neural metrics in progress.}
+{\footnotesize Ours: 28 of 28 configs (BLEU, chrF, ROUGE, METEOR, BLEURT, BERTScore, COMET); bootstrap B = 1000.}

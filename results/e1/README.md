@@ -1,25 +1,33 @@
 # E1 status and findings
 
-Status on 2026-11-28: **CPU part done (16 of 28 configs), gate G1 passed.** The 12 neural configs (BERTScore, COMET, BLEURT)
-run on Colab via [docs/e1_colab.md](../../docs/e1_colab.md); then rerun `scripts/e1_analyze.py` and `scripts/e1_slide_table.py`.
+Status on 2026-11-28: **complete. All 28 configs, bootstrap B = 1000, gate G1 passed.**
+CPU metrics: `scripts/e1_score_cpu.py`. BERTScore and COMET: `scripts/e1_score_gpu.py` (local RTX 5060, CUDA 12.8 PyTorch).
+BLEURT: `scripts/e1_score_bleurt_torch.py` (PyTorch port of Google's checkpoints). Analysis: `scripts/e1_analyze.py`;
+slide numbers: `scripts/e1_slide_table.py` → `slides/generated/`.
 
 Files: `summary.md` (main table), `mc.csv` (all MC variants and CIs), `rsyn.csv` (per config and set), `rhum.csv`,
 `gate_rsyn.csv`, `collision_rates.csv`, `collision_pairs.csv`, `collisions.csv`.
 
-## Findings so far
+## Findings
 
-- **F-E1-0 Reproduction.** Our r_hum equals the released `mocha_validation_hf_corrs.json` to 4 decimals for all 16 CPU
-  configs; our unfiltered pooled r_syn matches the paper's Table 6 within 0.0005 (table rounding). Collision rates match
-  the verified table exactly.
-- **F-E1-1 BERTScore labels.** In the paper's Table 6, the BERTScore rows labelled "Limited (L5)" and "Not Limited" carry
-  the r_hum values that the released file stores under the opposite `num_layers` setting. Either the table labels or the
-  released keys are swapped. Recorded in `configs/table6_mocha_validation.csv`; check against our own BERTScore run.
-- **F-E1-2 Level 0 copies the reference.** In Qwen 3 zero-shot (validation), 22.2% of "level 0 paraphrases" are the
-  reference copied verbatim (Scout zero-shot 1.2%, others ≤ 2.8%).
-- **F-E1-3 MC is fragile on surface metrics (preliminary).** With the 16 CPU configs, filtering colliding references
-  moves individual r_syn by at most ~0.06, yet Qwen 3 zero-shot MC drops from 0.741 to −0.165 (ΔMC −0.906, 90% CI
-  [−0.979, −0.703]); the row-drop variant gives 0.091. The 16 configs sit in a narrow r_syn band (≈0.33–0.44 apart from
-  ROUGE-2/4), so small shifts reorder them. The paper's own Table 6 restricted to the same 16 configs gives MC between
-  −0.19 and 0.74. **H2 is not decided until all 28 configs are in.**
-- **F-E1-4 Constant scores.** ROUGE-4 gives the same score to all 6 levels for 70% of Qwen zero-shot references
+- **F-E1-0 Reproduction.** r_hum matches the released `mocha_validation_hf_corrs.json` within 0.0002 and unfiltered
+  pooled r_syn matches the paper's Table 6 within 0.0005, for all 28 configs; our unfiltered MC equals the paper's.
+  Collision rates match the verified table exactly. The BLEURT PyTorch port reproduces the baseline's TensorFlow BLEURT
+  (r_hum within 0.0002).
+- **F-E1-1 BERTScore labels in the paper.** Table 6's "Limited (L5)" / "Not Limited" BERTScore labels are swapped:
+  our own runs give the released values under the released `num_layers` keys.
+- **F-E1-2 Level 0 copies the reference.** 22.2% of Qwen 3 zero-shot "level 0 paraphrases" are the reference copied
+  verbatim (687 texts across levels); other sets ≤ 2.8%.
+- **F-E1-3 The best result rests partly on noisy items (H2 not supported).** Qwen 3 zero-shot MC 0.872 → 0.541
+  [0.433, 0.634] when collided references are removed; ΔMC −0.331, 90% CI [−0.398, −0.233] → *different*.
+  Row-drop (same references, duplicated texts removed): 0.632 [0.493, 0.765]. Other sets: Llama 3.3 equivalent (both),
+  Scout and Qwen 3 few-shot inconclusive.
+- **F-E1-4 Generator ranking flips.** After filtering, Qwen 3 few-shot (0.807) and Llama 3.3 few-shot (0.730) beat
+  Qwen 3 zero-shot (0.541), the paper's best set.
+- **F-E1-5 Not a copy artefact.** Dropping only verbatim reference copies leaves Qwen 3 zero-shot at 0.853; the drop
+  comes from the other (adjacent-level) duplicates. E2 tests the mechanism.
+- **F-E1-6 MC is imprecise.** 95% bootstrap CIs on MC are 0.18–0.28 wide across the six sets (none reported in the
+  paper). With only the 16 surface-metric configs, MC was far less stable still (e.g. Qwen 3 zero-shot 0.741 → −0.165),
+  because those configs sit in a narrow r_syn band.
+- **F-E1-7 Constant scores.** ROUGE-4 gives all 6 levels the same score for 70% of Qwen 3 zero-shot references
   (ROUGE-2: 31%), confirming that dropping such references would bias stratified r_syn.

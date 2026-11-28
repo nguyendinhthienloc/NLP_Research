@@ -25,13 +25,21 @@ dependencies = [
 
 [project.optional-dependencies]
 gpu = [
-  "torch>=2.4",
+  "torch>=2.7",          # CUDA 12.8 build: needed for RTX 50-series (sm_120)
   "bert-score==0.3.13",
   "unbabel-comet==2.2.4",
+  # PyTorch port of Google's BLEURT checkpoints (TensorFlow has no GPU on native Windows)
+  "bleurt-pytorch @ git+https://github.com/lucadiliello/bleurt-pytorch.git",
 ]
 
 [tool.uv]
 package = false
 
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
 [tool.uv.sources]
 mcaudit = { path = "../../", editable = true }
+torch = { index = "pytorch-cu128" }

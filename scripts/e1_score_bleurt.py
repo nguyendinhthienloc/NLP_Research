@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import sys
 import time
 import urllib.request
@@ -26,7 +27,7 @@ URLS = {
     "bleurt-large-512": f"{BUCKET}/bleurt-large-512.zip",
     "BLEURT-20-D12": f"{BUCKET}-21/BLEURT-20-D12.zip",
 }
-CKPT_DIR = Path.home() / ".cache" / "bleurt"
+CKPT_DIR = Path(os.environ.get("BLEURT_CACHE", Path.home() / ".cache" / "bleurt"))
 
 
 def checkpoint_path(name: str) -> Path:

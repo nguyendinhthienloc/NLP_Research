@@ -40,6 +40,8 @@ def build_set_arrays(syn: pd.DataFrame, scores: dict, keys: list[str]) -> dict[s
             "L": s["level"].to_numpy().reshape(n, 6),
             "clean": ~s.groupby("source_index", sort=True)["collision"].first().to_numpy(),
             "dup": s["duplicated_item"].to_numpy().reshape(n, 6),
+            # exploratory mechanism check: items that copy the reference verbatim
+            "copy": (s["prediction"] == s["reference"]).to_numpy().reshape(n, 6),
         }
         assert not np.isnan(S).any(), f"missing scores in {stem}"
     return out
@@ -84,6 +86,7 @@ def main() -> int:
             "all": stats.r_syn_pooled(d["S"], d["L"]),
             "filtered": stats.r_syn_pooled(d["S"][d["clean"]], d["L"][d["clean"]]),
             "rowdrop": stats.r_syn_pooled(d["S"], d["L"], ~d["dup"]),
+            "nocopy": stats.r_syn_pooled(d["S"], d["L"], ~d["copy"]),
         }
         strat, const_share = stats.r_syn_stratified(d["S"], d["L"])
         for i, k in enumerate(keys):
@@ -124,6 +127,8 @@ def main() -> int:
             "delta": dpoint, "delta_ci95_lo": stats.percentile_ci(delta, 0.95)[0], "delta_ci95_hi": stats.percentile_ci(delta, 0.95)[1],
             "delta_ci90_lo": stats.percentile_ci(delta, 0.90)[0], "delta_ci90_hi": stats.percentile_ci(delta, 0.90)[1],
             "h2_outcome": stats.h2_outcome(stats.percentile_ci(delta, 0.90), dpoint, cfg["h2_margin"]),
+            "mc_nocopy": stats.meta_correlation(v["nocopy"], r_hum),
+            "copy_items": int(d["copy"].sum()),
             "mc_stratified": stats.meta_correlation(d["strat"], r_hum),
             "mc_family_level": stats.meta_correlation(fam_syn, fam_hum) if len(fam_set) >= 3 else float("nan"),
             "B": B,

@@ -8,7 +8,11 @@ Run:    python scripts/e1_score_gpu.py [--families bertscore comet] [--limit N] 
 """
 from __future__ import annotations
 
+# Windows: torch must load before pyarrow/pandas, or c10.dll fails to initialise (WinError 1114).
+import torch  # noqa: F401,I001  (keep first)
+
 import argparse
+import os
 import sys
 import time
 
@@ -41,7 +45,8 @@ def comet(refs, preds, srcs, kw, batch):
 
     model = load_from_checkpoint(download_model(COMET_HUB[kw["model_name"]]))
     data = [{"src": s, "mt": p, "ref": r} for s, p, r in zip(srcs, preds, refs)]
-    out = model.predict(data, batch_size=batch, gpus=1, progress_bar=True)
+    extra = {"num_workers": 0} if os.name == "nt" else {}  # Windows: no DataLoader worker processes
+    out = model.predict(data, batch_size=batch, gpus=1, progress_bar=False, **extra)
     return list(out.scores), COMET_HUB[kw["model_name"]]
 
 

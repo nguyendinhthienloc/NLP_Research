@@ -6,11 +6,14 @@ data/interim/e1/scores/manifest.csv   config key -> file name, rows, created, ru
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import subprocess
+import time
 
 import pandas as pd
 
@@ -37,16 +40,37 @@ def git_commit() -> str:
         return "unknown"
 
 
+@contextlib.contextmanager
+def _manifest_lock(timeout: float = 120.0):
+    """Cross-process lock so parallel runners (GPU + BLEURT) never overwrite each other's manifest rows."""
+    lock = SCORES_DIR / "manifest.lock"
+    start = time.time()
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            if time.time() - start > timeout:
+                raise TimeoutError(f"manifest lock held for >{timeout}s: delete {lock} if no runner is active")
+            time.sleep(0.2)
+    try:
+        yield
+    finally:
+        os.close(fd)
+        os.remove(lock)
+
+
 def save_scores(key: str, ids: list[str], scores: list[float], runner: str) -> None:
     SCORES_DIR.mkdir(parents=True, exist_ok=True)
     name = score_file(key)
     pd.DataFrame({"text_id": ids, "score": scores}).to_parquet(SCORES_DIR / name, index=False)
     row = pd.DataFrame([{"key": key, "file": name, "rows": len(ids), "runner": runner,
                          "created": dt.datetime.now().isoformat(timespec="seconds"), "commit": git_commit()}])
-    if MANIFEST.exists():
-        old = pd.read_csv(MANIFEST)
-        row = pd.concat([old[old["key"] != key], row], ignore_index=True)
-    row.to_csv(MANIFEST, index=False)
+    with _manifest_lock():
+        if MANIFEST.exists():
+            old = pd.read_csv(MANIFEST)
+            row = pd.concat([old[old["key"] != key], row], ignore_index=True)
+        row.to_csv(MANIFEST, index=False)
 
 
 def done_keys() -> set[str]:

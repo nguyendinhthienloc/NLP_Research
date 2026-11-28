@@ -4,7 +4,7 @@ Last updated: 2026-11-28. Exact definitions, procedures and the statistics plan 
 
 ## Summary
 
-We will write an 8-page long paper showing that **meta-correlation (MC), the standard check for synthetic metric-validation data, cannot see label noise**, and propose a protocol that can. The paper is complete by Jan 31, 2027 (course end) and goes to the next announced ARR cycle. We aim for main track; Findings is the realistic outcome.
+We will write an 8-page long paper showing that **label noise can drive meta-correlation (MC), the standard check for synthetic metric-validation data, so a high MC alone cannot certify a synthetic test set**, and propose a protocol that can. E1 (Nov 28) supports this: the baseline's best MOCHA result (MC 0.872) falls to 0.541 once its noisy references are removed, and it stops being the best generator (see [E1 results](#e1-results-nov-28)). The paper is complete by Jan 31, 2027 (course end) and goes to the next announced ARR cycle. We aim for main track; Findings is the realistic outcome.
 
 **Positioning: empirical meta-evaluation research, not a new method and not benchmark racing.** We train no model and chase no leaderboard. The contribution is measurements that change how the field validates metrics (the label audit, the noise-injection experiment, the Vietnamese transfer), plus the protocol those findings motivate. Vietnamese is the transfer test case that shows the problem and the fix hold outside English. Reviewers will judge us on one question: does this change how people validate metrics?
 
@@ -23,7 +23,7 @@ Triet's duplicate rates reproduce exactly (independent script, Nov 28). **But th
 | Llama 3.3 70B, zero-shot | 20.1% | 0.486 |
 | Llama 3.3 70B, few-shot | 17.8% | 0.678 |
 
-- **Collision rate does not track MC.** Llama 3.3 is cleanest but Scout has the lowest MC. So we claim "MC can't see label noise", not "noise inflates MC".
+- **Collision rate does not track MC across generators.** Llama 3.3 is cleanest but Scout has the lowest MC, so a generator's noise level does not predict its MC. *Within* a generator, removing the noise can change MC a lot (E1 below).
 - **Filtering moves r_syn unevenly.** Dropping colliding references shifts r_syn by up to ~0.06, in different directions per metric (Qwen zero-shot chrF 0.402 → 0.343; Qwen few-shot BLEU-1 0.219 → 0.282). MC can therefore move.
 - **r_syn is pooled:** one Spearman over all items, mixing reference difficulty with damage sensitivity. This is our third gap.
 - **Most common collision:** level 1 = level 2 (~30% of items). Level 0 equals the reference itself in 15.7% of Qwen zero-shot items (test).
@@ -37,9 +37,33 @@ Triet's duplicate rates reproduce exactly (independent script, Nov 28). **But th
 - The 28 configs are 7 families × 4 (`METRICS_KWARGS` in `src/metrics/hf_metrics.py`): BLEU orders 1–4; chrF char 4/6 × word 0/2; ROUGE-1/2/4/L; METEOR α 0.2/0.9 × γ 0/0.5; BLEURT tiny-128, base-512, large-512, BLEURT-20-D12; BERTScore default backbone, all layers or layer 5; COMET wmt22-da, cometinho, wmt20-da, wmt20-qe.
 - **SEAHORSE Vietnamese:** 13,599 rows. The XL-Sum subset (2,497 articles) joins to GEM references at 100%. About 2,000 articles have 2+ rated systems.
 
+## E1 results (Nov 28)
+
+All 28 configurations on MOCHA validation, bootstrap B = 1000. Full tables: [results/e1/summary.md](../results/e1/summary.md); findings: [results/e1/README.md](../results/e1/README.md).
+
+**Reproduction is exact.** Our r_hum matches the authors' released values within 0.0002 and our r_syn matches the paper's Table 6 within 0.0005 for every configuration, so our unfiltered MC equals the paper's. This includes BLEURT run through its PyTorch port.
+
+| Generator | MC, all items [95% CI] | MC, collided references removed [95% CI] | ΔMC [90% CI] | H2 outcome |
+| --- | --- | --- | --- | --- |
+| Qwen 3 30B, zero-shot | 0.872 [0.735, 0.913] | 0.541 [0.433, 0.634] | −0.331 [−0.398, −0.233] | different |
+| Qwen 3 30B, few-shot | 0.731 [0.635, 0.817] | 0.807 [0.683, 0.879] | +0.076 [−0.044, +0.160] | inconclusive |
+| Llama 3.3 70B, few-shot | 0.678 [0.540, 0.800] | 0.730 [0.594, 0.833] | +0.051 [+0.004, +0.091] | equivalent |
+| Llama 3.3 70B, zero-shot | 0.486 [0.389, 0.584] | 0.499 [0.345, 0.586] | +0.013 [−0.067, +0.031] | equivalent |
+| Llama 4 Scout, zero-shot | 0.211 [0.061, 0.317] | 0.270 [0.078, 0.421] | +0.060 [−0.055, +0.149] | inconclusive |
+| Llama 4 Scout, few-shot | 0.302 [0.192, 0.475] | 0.257 [0.155, 0.463] | −0.044 [−0.137, +0.068] | inconclusive |
+
+What it shows:
+
+- **The paper's best result rests partly on noisy items.** Qwen 3 zero-shot falls from 0.872 to 0.541. Keeping every reference and dropping only the duplicated texts gives 0.632, so this is not only a change in which references remain.
+- **The generator ranking changes.** After filtering, Qwen 3 few-shot (0.807) and Llama 3.3 few-shot (0.730) both beat Qwen 3 zero-shot.
+- **Not a copy artefact.** Dropping the 687 level texts that copy the reference verbatim leaves Qwen 3 zero-shot at 0.853; the adjacent-level duplicates drive the drop.
+- **MC is imprecise.** 95% CIs on MC are 0.18–0.28 wide, and the paper reports none.
+- **H2 is not supported** (1 different, 2 equivalent, 3 inconclusive), so the headline follows the pre-registered alternative. E2 now has to explain *why* the noisiest set moves and the others don't.
+- **Side finding:** the paper's Table 6 swaps the BERTScore "Limited (L5)" / "Not Limited" labels; our runs confirm the released data is labelled correctly.
+
 ## Research questions and contributions
 
-The headline: **synthetic validation can score high on data with 20–60% provably wrong labels, so MC alone cannot certify a synthetic test set.** This holds whether or not filtering moves MC.
+The headline: **label noise can drive MC: the baseline's best MOCHA result rests partly on items with provably wrong labels, so MC alone cannot certify a synthetic test set.** (Revised Nov 28 after E1; the earlier version predicted MC would barely move.)
 
 **Research questions:**
 
@@ -51,7 +75,7 @@ The headline: **synthetic validation can score high on data with 20–60% provab
 **Contributions we promise:**
 
 1. The first audit of label fidelity in LLM-generated metric-validation data: duplicates plus a blind 50-reference human audit.
-2. A noise-injection curve showing what MC can and cannot detect.
+2. A noise-injection curve showing which kinds of label noise move MC, in which direction and by how much (the mechanism behind E1).
 3. A protocol: bootstrap CIs over references, family-level MC (7 points, not 28), and stratified vs. pooled r_syn.
 4. The first synthetic metric-validation study for Vietnamese, with Vietnamese error operators and a generator × judge circularity ablation.
 5. Released prompts, synthetic sets, human audit labels and analysis code under a clear license.
@@ -75,7 +99,7 @@ Five experiments, in dependency order. The English ones reuse the baseline's rel
     - **Blind rubric labeling:** the rater sees the reference and one damaged text, without the requested level, and assigns a level 0–5.
     - Output: a requested × perceived confusion matrix and Krippendorff's α.
 
-**Optional upgrade: analytical argument (Triet, weeks 1–2).** A half-page argument for why MC, a rank statistic over metrics, is blind to noise that hits all metrics equally. Identical texts get identical scores from every metric, so they shrink every r_syn together and leave the metric ranking intact. E2's noise curve then tests the prediction, including where it breaks (the uneven ~0.06 shifts we already see). Keep it only if it holds up; the paper stands without it.
+**Optional upgrade: analytical argument (Triet, weeks 1–2), reframed after E1.** The original argument (noise shrinks every r_syn equally, so MC is untouched) is contradicted by E1. Reframe it as: when configs sit close together in r_syn, small *uneven* shifts from noise reorder them, so MC is unstable; and items that copy the reference favour surface metrics differently from neural ones. E2 tests which of these drives the effect. Keep it only if E2 supports it.
 
 **Pre-registration:** [protocol.md](protocol.md) is committed as the pre-registration at the Dec 16 freeze, before E4's full generation.
 
@@ -146,7 +170,8 @@ The biggest risk to a Rank A outcome is that reviewers see this as a critique of
 | "Low impact: the baseline is an SRW paper" | Advisor or early readers ask who uses this method | Frame the claim around degradation-based validation in general. Apply the audit to one more perturbation dataset (e.g. BabelJudge or DHP data) |
 | "Just deduplicate it" | Duplicates look like a trivial artifact | E5 must show non-duplicate fidelity errors, like the level-0 "paraphrase" that turns "property" into "car" |
 | Recompute doesn't match the paper | Unfiltered r_syn off Table 6 by more than ~0.05 | Stop. Debug the configs and backbones before making any claim |
-| MC barely moves after filtering | E1 shows a small shift | Still the headline: MC can't see label noise. E2 then carries the paper |
+| The E1 effect is one generator's quirk | Only Qwen zero-shot shows a large ΔMC | E2 injects controlled noise into every set; E3 repeats E1 on CUS-QA and RoSE; report all sets, not just the striking one |
+| Reviewers read it as population shift, not noise | Filtering removes ~59% of Qwen references | Report the row-drop variant (same references, only duplicated texts dropped) and E2, where the population is fixed |
 | Qwen3-30B doesn't fit on L4 | OOM in vLLM (4-bit uses ~19–22 GB of 24) | Cap the context length; fall back to Qwen3-14B, or use Gemini for that generator |
 | Qwen runs far too slowly | Long outputs with thinking text | Use the Instruct-2507 (non-thinking) release and vLLM offline batching |
 | Gemini 2.5 reroute (Dec 1, 2026) | Calls to a 2.5 name silently hit another model | Pin 3.5 Flash-Lite by name now; log the model string per call |
@@ -173,8 +198,8 @@ The talk ([slides/slides.tex](../slides/slides.tex)) runs 10 minutes: problem �
 2. The baseline's trick: LLM-damaged texts at levels 0–5, r_syn, r_hum, MC.
 3. The crack: 18–60% of MOCHA items have identical text at different levels.
 4. The paradox: the noisiest generator gets the best MC (0.872).
-5. Why MC can be blind to this noise.
-6. Evidence: E1, MC with vs. without the noisy items, with CIs.
+5. Evidence: E1, MC with vs. without the noisy items, with CIs (exact reproduction first).
+6. What it means: the best result rests on noisy items; MC is statistically fragile; r_syn is pooled.
 7. Four gaps, four contributions. An empirical meta-evaluation paper, not benchmark racing.
 8. Vietnamese as the low-resource test case.
 9. Timeline, roles, target venue, and the question "does Findings count?"
@@ -198,7 +223,7 @@ All decisions were made on Nov 28 in a planning session. Reopen one only with a 
 | --- | --- | --- |
 | Research type | Empirical meta-evaluation; protocol as a recommendation | Method paper |
 | Scope | EN/CS audit + VI summarization | Full plan incl. VI QA ratings and MT |
-| Headline | MC can't see label noise | Label noise inflates MC (contradicted by Scout vs. Llama 3.3) |
+| Headline (revised Nov 28 after E1) | Label noise can drive MC; MC alone cannot certify a synthetic set | "MC can't see label noise" (contradicted by E1 for Qwen zero-shot) |
 | Paper | Long, 8 pages; main track target, Findings realistic | Short paper |
 | Deadline | Complete by Jan 31; next announced ARR cycle | ARR Jan 4, 2027 (too early) |
 | Dec 2 evidence | Full 28-config MC recompute, CPU metrics first | Cheap metrics only |
@@ -230,3 +255,4 @@ All decisions were made on Nov 28 in a planning session. Reopen one only with a 
 | Three locked environments | COMET, BLEURT and vLLM conflict | One lockfile |
 | Second rater = Triet; drafting starts Dec 17 | A runs GPU jobs in the labeling weeks; a 2-week writing window is too tight | Unnamed rater; writing from Jan 14 |
 | Budget $0 by default | Free path covers everything; paid Gemini is a few dollars if needed | Undecided |
+| E1 neural metrics on the local RTX 5060; BLEURT via its PyTorch port | Faster than Colab with no data shuttling; TensorFlow has no GPU on native Windows; gate G1 checks the port | Colab bundle (kept as fallback) |

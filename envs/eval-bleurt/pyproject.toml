@@ -1,0 +1,29 @@
+# Environment 2 of 3 (see docs/protocol.md, Reproducibility): Google's original BLEURT (TensorFlow).
+# Usage from the repo root (caches on D:, see README):
+#   uv sync --project envs/eval-bleurt
+#   uv run --project envs/eval-bleurt python -I scripts/e1_score_bleurt.py
+# Runs on CPU on Windows (TensorFlow has no native Windows GPU support after 2.10).
+[project]
+name = "eval-bleurt"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "mcaudit",
+  "numpy>=1.26,<2.0",
+  "pandas>=2.2",
+  "pyarrow>=16,<19",
+  "pyyaml>=6",
+  "tensorflow==2.15.1",
+  "tensorflow-intel==2.15.1; sys_platform == 'win32'",  # the Windows 'tensorflow' wheel is a stub for this
+  "tensorflow-io-gcs-filesystem==0.31.0",  # last release with Windows wheels
+  "tf-slim>=1.1",
+  "sentencepiece>=0.1.99",
+  "bleurt @ git+https://github.com/google-research/bleurt.git",
+]
+
+[tool.uv]
+package = false
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[tool.uv.sources]
+mcaudit = { path = "../../", editable = true }

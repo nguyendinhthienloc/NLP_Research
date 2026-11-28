@@ -31,3 +31,6 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# model and package caches (kept on D:, C: is nearly full)
+.cache/

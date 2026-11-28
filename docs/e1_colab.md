@@ -1,7 +1,8 @@
 # E1 on Colab: GPU metrics (BERTScore, COMET, BLEURT)
 
-The CPU metrics (BLEU, chrF, ROUGE, METEOR) run locally. The 12 neural configs run on Colab Pro, because the
-local RTX 5060 needs a CUDA 12.8 PyTorch build that isn't installed. Expected time on an L4: well under 3 hours in total.
+**Alternative path.** On Nov 28 the 12 neural configs were run locally on the RTX 5060 instead
+(`scripts/e1_score_gpu.py` + `scripts/e1_score_bleurt_torch.py` in `envs/eval-torch` with the CUDA 12.8 build).
+Use this guide on a machine without a suitable GPU. Expected time on an L4: well under 3 hours in total.
 
 ## 1. Make the bundle (local)
 
