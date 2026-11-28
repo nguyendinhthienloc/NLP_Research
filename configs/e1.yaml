@@ -1,0 +1,29 @@
+# E1: MC recompute with and without collisions (docs/protocol.md, section E1)
+experiment: e1
+split: validation
+seed: 20261203            # derived from the global seed 20261202 (+1 for E1)
+bootstrap_B: 1000
+h2_margin: 0.10
+
+# Gate G1 tolerances (protocol, Gates)
+gate:
+  r_hum_max_abs_diff: 0.01      # our r_hum vs the released mocha_validation_hf_corrs.json
+  r_syn_max_abs_diff: 0.05      # our unfiltered pooled r_syn vs the paper's Table 6
+
+# Verified primary collision rates on MOCHA validation (docs/plan.md, Verified facts). E1 stops if they differ.
+expected_collision_rate:
+  qwen3_30b_zero_shot: 0.588
+  qwen3_30b_few_shot: 0.597
+  llama4scout_zero_shot: 0.421
+  llama4scout_few_shot: 0.412
+  llama70b_zero_shot: 0.201
+  llama70b_few_shot: 0.178
+
+# Paper MOCHA MC (Table 1) for the reproduction check of the MC formula itself
+paper_mc:
+  qwen3_30b_zero_shot: 0.872
+  qwen3_30b_few_shot: 0.726
+  llama4scout_zero_shot: 0.211
+  llama4scout_few_shot: 0.302
+  llama70b_zero_shot: 0.486
+  llama70b_few_shot: 0.678

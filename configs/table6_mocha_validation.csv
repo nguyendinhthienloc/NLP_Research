@@ -1,0 +1,33 @@
+# Transcribed from Table 6 of Eigler, Libovicky & Hurych (ACL 2026 SRW), MOCHA Validation block.
+# hum = r_hum; other columns = r_syn per synthetic set (sign as printed: higher = better).
+# BERTScore: the paper's "Limited (L5)" / "Not Limited" labels pair with the OPPOSITE num_layers key in the
+# released mocha_validation_hf_corrs.json (matched here by the hum value; |diff| <= 0.001). Logged as finding F-E1-1.
+key,hum,llama4scout_few_shot,llama4scout_zero_shot,llama70b_few_shot,llama70b_zero_shot,qwen3_30b_few_shot,qwen3_30b_zero_shot
+"bleu_max_order=1,smooth=True",.362,.319,.387,.255,.333,.218,.411
+"bleu_max_order=2,smooth=True",.345,.338,.408,.266,.350,.208,.393
+"bleu_max_order=3,smooth=True",.312,.334,.402,.254,.349,.195,.386
+"bleu_max_order=4,smooth=True",.277,.320,.389,.238,.345,.183,.381
+"chrf_char_order=4,word_order=0,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",.527,.300,.359,.246,.286,.313,.402
+"chrf_char_order=4,word_order=2,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",.530,.308,.366,.259,.300,.319,.408
+"chrf_char_order=6,word_order=0,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",.543,.309,.367,.259,.296,.324,.404
+"chrf_char_order=6,word_order=2,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",.541,.312,.369,.267,.305,.326,.409
+rouge_rouge_type=rouge1,.539,.293,.341,.235,.279,.299,.428
+rouge_rouge_type=rouge2,.375,.194,.228,.139,.156,.196,.247
+rouge_rouge_type=rouge4,.218,.058,.087,.011,.020,.062,.082
+rouge_rouge_type=rougeL,.540,.295,.342,.238,.282,.299,.429
+"meteor_alpha=0.2,beta=3,gamma=0.0",.542,.286,.337,.230,.285,.267,.423
+"meteor_alpha=0.2,beta=3,gamma=0.5",.527,.284,.334,.231,.278,.270,.398
+"meteor_alpha=0.9,beta=3,gamma=0.0",.533,.317,.362,.270,.294,.357,.419
+"meteor_alpha=0.9,beta=3,gamma=0.5",.516,.299,.340,.256,.275,.329,.375
+"bertscore_lang=cs,model_type=None,rescale_with_baseline=False,num_layers=5",.528,.315,.372,.271,.330,.276,.424
+"bertscore_lang=cs,model_type=None,rescale_with_baseline=False,num_layers=None",.440,.282,.346,.253,.318,.215,.403
+"bertscore_lang=en,model_type=None,rescale_with_baseline=False,num_layers=5",.538,.338,.382,.292,.345,.295,.403
+"bertscore_lang=en,model_type=None,rescale_with_baseline=False,num_layers=None",.423,.277,.333,.245,.318,.223,.392
+comet_model_name=Unbabel/wmt20-comet-da,.620,.311,.350,.310,.356,.318,.471
+comet_model_name=Unbabel/wmt20-comet-qe-da,.015,-.132,-.129,-.036,-.048,-.048,-.229
+comet_model_name=Unbabel/wmt22-comet-da,.595,.318,.359,.333,.367,.313,.455
+comet_model_name=eamt22-cometinho-da,.570,.306,.374,.292,.370,.286,.448
+bleurt_checkpoint=BLEURT-20-D12,.529,.313,.339,.311,.346,.328,.454
+bleurt_checkpoint=bleurt-base-512,.582,.310,.344,.326,.372,.295,.474
+bleurt_checkpoint=bleurt-large-512,.624,.393,.393,.439,.449,.412,.525
+bleurt_checkpoint=bleurt-tiny-128,.576,.375,.430,.340,.424,.344,.482

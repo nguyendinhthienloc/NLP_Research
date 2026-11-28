@@ -178,26 +178,16 @@
 
 % ---------------------------------------------------------------- 6. E1
 \begin{frame}{First evidence: MC with vs.\ without the noisy items}
-  \centering\small
-  \begin{tabular}{@{}lcccc@{}}
-    \toprule
-    Generator (MOCHA val.) & MC (paper) & MC (ours, all) & MC (filtered) & 95\% CI (filtered) \\
-    \midrule
-    Qwen 3 30B, zero-shot    & 0.872 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
-    Qwen 3 30B, few-shot     & 0.726 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
-    Llama 4 Scout, zero-shot & 0.211 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
-    Llama 4 Scout, few-shot  & 0.302 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
-    Llama 3.3 70B, zero-shot & 0.486 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
-    Llama 3.3 70B, few-shot  & 0.678 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.8em}
+  \centering\scriptsize
+  \input{generated/e1_table.tex}
+  \vspace{0.4em}
   \raggedright\footnotesize
   \begin{itemize}
-    \item All 28 configurations recomputed; human-side $\rhum$ reused from the released files.
-    \item Filter: drop every reference whose 6 levels contain a collision (balanced levels).
-    \item Sanity gate: our unfiltered $\rsyn$ within 0.05 of the paper
-          (chrF and BLEU-1 already within 0.003).
+    \item \textbf{Exact reproduction:} our $\rhum$ equals the released values (4 decimals);
+          our $\rsyn$ matches the paper's Table~6 within 0.0005.
+    \item Filter: drop every reference whose 6 levels contain a collision.
+    \item Individual $\rsyn$ move by $\le$0.06, yet MC swings (Qwen zero-shot: .741 $\to$ $-$.165):
+          surface metrics sit in a narrow band, so MC is \hl{fragile}. Final verdict needs all 28 configs.
   \end{itemize}
 \end{frame}
 

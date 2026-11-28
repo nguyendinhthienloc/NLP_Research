@@ -1,0 +1,17 @@
+key,family,r_hum_ours,r_hum_released,abs_diff
+"bleu_max_order=1,smooth=True",bleu,0.36172026617814607,0.36172026617814607,0.0
+"bleu_max_order=2,smooth=True",bleu,0.3450293905565573,0.3450293905565573,0.0
+"bleu_max_order=3,smooth=True",bleu,0.3122927496634878,0.31227756190573275,1.5187757755052989e-05
+"bleu_max_order=4,smooth=True",bleu,0.27678265122935647,0.27678265122935647,0.0
+"chrf_char_order=4,word_order=0,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",chrf,0.5269384678391676,0.5269384678391676,0.0
+"chrf_char_order=4,word_order=2,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",chrf,0.5299364652623092,0.5299364652623093,1.1102230246251565e-16
+"chrf_char_order=6,word_order=0,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",chrf,0.5427005527475787,0.5427005527475787,0.0
+"chrf_char_order=6,word_order=2,beta=2,lowercase=False,whitespace=False,eps_smoothing=False",chrf,0.5411035411588675,0.5411035411588676,1.1102230246251565e-16
+rouge_rouge_type=rouge1,rouge,0.5386486708561308,0.5386486708561308,0.0
+rouge_rouge_type=rouge2,rouge,0.37497203267037305,0.3749720326703731,5.551115123125783e-17
+rouge_rouge_type=rouge4,rouge,0.2179350940873731,0.2179350940873731,0.0
+rouge_rouge_type=rougeL,rouge,0.540056303484755,0.5400563034847551,1.1102230246251565e-16
+"meteor_alpha=0.2,beta=3,gamma=0.0",meteor,0.5421657115378035,0.5421657115378036,1.1102230246251565e-16
+"meteor_alpha=0.2,beta=3,gamma=0.5",meteor,0.5265212862288795,0.5265212862288795,0.0
+"meteor_alpha=0.9,beta=3,gamma=0.0",meteor,0.5325052993134031,0.5325052993134031,0.0
+"meteor_alpha=0.9,beta=3,gamma=0.5",meteor,0.5158831255994514,0.5158831255994515,1.1102230246251565e-16

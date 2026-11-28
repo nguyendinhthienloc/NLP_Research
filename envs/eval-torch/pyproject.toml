@@ -1,0 +1,37 @@
+# Environment 1 of 3 (see docs/protocol.md, Reproducibility): metrics + analysis.
+# Usage from the repo root:  uv sync --project envs/eval-torch
+#                            uv run --project envs/eval-torch python -I scripts/e1_prepare.py
+# GPU metrics (BERTScore, COMET) are the optional "gpu" extra:  uv sync --project envs/eval-torch --extra gpu
+# BLEURT lives in its own environment (eval-bleurt) because of its TensorFlow stack.
+[project]
+name = "eval-torch"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "mcaudit",
+  "numpy>=1.26,<2.0",
+  "pandas>=2.2",
+  "scipy>=1.13",
+  "pyarrow>=16,<19",  # newer pyarrow needs NumPy 2; NumPy stays <2 for unbabel-comet
+  "pyyaml>=6",
+  "evaluate==0.4.3",
+  "datasets>=2.19",
+  "sacrebleu==2.4.3",
+  "rouge-score==0.1.2",
+  "nltk==3.9.1",
+  "absl-py>=2.1",
+  "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+gpu = [
+  "torch>=2.4",
+  "bert-score==0.3.13",
+  "unbabel-comet==2.2.4",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+mcaudit = { path = "../../", editable = true }

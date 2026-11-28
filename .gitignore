@@ -22,6 +22,9 @@ __pycache__/
 *.pyc
 data/raw/
 data/cache/
+# regenerable from data/raw by scripts; GPU score files are also kept in Drive
+data/interim/
+build/
 
 # Editors and OS
 .vscode/
