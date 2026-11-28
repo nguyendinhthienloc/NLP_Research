@@ -1,0 +1,357 @@
+% Dec 2, 2026 proposal talk -- 10 min + Q&A, audience: NLP lecturers.
+% Build: `latexmk` inside slides/ (LuaLaTeX, see latexmkrc). Output: build/slides.pdf
+%
+% Before Dec 2:
+%   1. Fill the \tbd{} cells on the "First evidence" frame with the E1 recompute (Dec 1).
+%   2. Replace the [Name ...] placeholders and the institute line.
+%   3. Rehearse once with a timer: ~1 min per main frame.
+
+\documentclass[11pt,aspectratio=169]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction,sectionpage=none]{metropolis}
+
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Status marker for numbers that do not exist yet. Search for \tbd before presenting.
+\newcommand{\tbd}[1]{\textcolor{mLightBrown}{\textbf{[#1]}}}
+\newcommand{\rsyn}{r_{\mathrm{syn}}}
+\newcommand{\rhum}{r_{\mathrm{hum}}}
+\newcommand{\MC}{\mathrm{MC}}
+\newcommand{\hl}[1]{\textcolor{mLightBrown}{\textbf{#1}}}
+\newcommand{\src}[1]{\par\vfill{\scriptsize\color{gray}#1}}
+
+\title{How Much Can We Trust Synthetic Metric Validation?}
+\subtitle{Auditing LLM-generated quality degradation,\texorpdfstring{\\}{ } with Vietnamese as a low-resource test case}
+\author{Triet \and [Name 2] \and [Name 3] \and [Name 4]}
+\institute{[Course / Lab name]}
+\date{December 2, 2026}
+
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------------- 1. Problem
+\begin{frame}{Validating a metric needs human judgments, and they are scarce}
+  \begin{itemize}
+    \item We trust BLEU, chrF, COMET, BERTScore\ldots{} only because they
+          \textbf{correlate with human judgments} on some benchmark.
+    \item Human judgments are slow, expensive, and \textbf{mostly English}.
+    \item Vietnamese: no large public en--vi MT judgment set; WMT25 has no Vietnamese pair.
+  \end{itemize}
+  \vspace{1em}
+  \begin{alertblock}{The question}
+    Can LLM-generated \emph{synthetic} data replace human judgments for checking
+    whether a metric is trustworthy?
+  \end{alertblock}
+\end{frame}
+
+% ---------------------------------------------------------------- 2. Baseline
+\begin{frame}{The baseline: damage texts on purpose, then compare rankings}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \small An LLM rewrites a reference at \textbf{damage level} $\ell$:
+      \begin{enumerate}\setcounter{enumi}{-1}
+        \item paraphrase
+        \item surface noise
+        \item omission
+        \item minor entity error
+        \item major swap / negation
+        \item fluent but wrong
+      \end{enumerate}
+      The level is the pseudo-label.
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \small For each of 28 metric configurations $k$:
+      \begin{align*}
+        \rsyn^{(k)} &= \rho\big(m_k(x),\, -\ell(x)\big) \\
+        \rhum^{(k)} &= \rho\big(m_k(x),\, h(x)\big) \\
+        \MC &= \rho\big(\{\rsyn^{(k)}\}_{k},\, \{\rhum^{(k)}\}_{k}\big)
+      \end{align*}
+      High MC $\Rightarrow$ synthetic data \emph{ranks metrics like humans do}.\\[0.6em]
+      \textbf{Reported:} QA works (MC up to 0.956, Czech CUS-QA);
+      summarization 0.04--0.83, MT as low as 0.03.
+    \end{column}
+  \end{columns}
+  \src{Eigler, Libovick\'y \& Hurych. \emph{LLM as a Meta-Judge}. ACL 2026 SRW.}
+\end{frame}
+
+% ---------------------------------------------------------------- 3. Crack
+\begin{frame}{The crack: many ``different'' damage levels are the same text}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        Generator (MOCHA val.) & Identical text \\
+                               & at 2+ levels \\
+        \midrule
+        Qwen 3 30B, zero-shot   & \hl{58.8\%} \\
+        Qwen 3 30B, few-shot    & \hl{59.7\%} \\
+        Llama 4 Scout, zero-shot & 42.1\% \\
+        Llama 4 Scout, few-shot  & 41.2\% \\
+        Llama 3.3 70B, zero-shot & 20.1\% \\
+        Llama 3.3 70B, few-shot  & 17.8\% \\
+        \bottomrule
+      \end{tabular}\\[0.5em]
+      \footnotesize Most common: level 1 = level 2 ($\approx$30\%).
+      Summaries (RoSE): 0--1\%.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \small\textbf{Example} (Qwen 3, zero-shot)\\[0.3em]
+      \textit{Reference:} ``Because the neighbor damaged their property.''\\[0.4em]
+      \textit{Level 0 = Level 1:} ``Because the neighbor caused damage to their \hl{car}.''\\[0.4em]
+      \textit{Level 2 = Level 3:} ``Because the neighbor damaged their \hl{car}.''\\[0.6em]
+      \footnotesize Same text, different labels = \textbf{certain} label noise, so these
+      rates are a lower bound. The level-0 ``paraphrase'' already changes the meaning.
+    \end{column}
+  \end{columns}
+  \src{Counted on the authors' released data; independently re-counted (exact match).}
+\end{frame}
+
+% ---------------------------------------------------------------- 4. Paradox
+\begin{frame}{The paradox: the noisiest generator gets the best MC}
+  \begin{columns}[c]
+    \begin{column}{0.6\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=\linewidth, height=0.72\textheight,
+            xlabel={Items with identical text at 2+ levels (\%)},
+            ylabel={MOCHA meta-correlation},
+            xmin=10, xmax=80, ymin=0, ymax=1,
+            label style={font=\footnotesize}, tick label style={font=\footnotesize},
+            grid=major, grid style={gray!20},
+            nodes near coords, point meta=explicit symbolic,
+            every node near coord/.append style={font=\scriptsize, anchor=west, xshift=2pt},
+          ]
+          \addplot[only marks, mark=*, mark size=2.5pt, color=mLightBrown]
+            table[x=x, y=y, meta=label, row sep=\\] {
+              x y label \\
+              58.8 0.872 Qwen-zs \\
+              59.7 0.726 Qwen-fs \\
+              42.1 0.211 Scout-zs \\
+              41.2 0.302 Scout-fs \\
+              20.1 0.486 Llama3.3-zs \\
+              17.8 0.678 Llama3.3-fs \\
+            };
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \begin{itemize}
+        \item Qwen: \hl{$\sim$59\%} noisy items, \hl{best} MC (0.872).
+        \item Collision rate does \textbf{not} track MC:
+              Llama 3.3 is cleanest, Scout scores lowest.
+      \end{itemize}
+      \vspace{0.6em}
+      \begin{alertblock}{Hypothesis}
+        MC cannot see label quality.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \src{MC values: paper, MOCHA validation split. Collision rates: same split.}
+\end{frame}
+
+% ---------------------------------------------------------------- 5. Why
+\begin{frame}{Why MC can be blind to this noise}
+  \begin{enumerate}
+    \item Identical texts get identical scores from \emph{every} metric
+          $\Rightarrow$ every $\rsyn$ shrinks \textbf{together}.
+    \item MC compares the \emph{ranking} of metrics $\Rightarrow$ a shared shrink
+          leaves the ranking, and MC, intact.
+    \item 28 configurations come from 7 families that score almost alike
+          $\Rightarrow$ effective $n \approx 7$, where Spearman needs
+          $\rho \gtrsim 0.79$ for $p<0.05$. \textbf{No CIs reported.}
+    \item $\rsyn$ is \textbf{pooled} over all items $\Rightarrow$ mixes
+          ``easy reference'' with ``detects damage''.
+  \end{enumerate}
+  \vspace{0.6em}
+  \small\textbf{But not perfectly uniform:} dropping colliding items moves $\rsyn$ by up to
+  0.06, in different directions (Qwen zero-shot chrF $0.402\to0.343$;
+  Qwen few-shot BLEU-1 $0.219\to0.282$). MC \emph{can} move, so we must measure it.
+\end{frame}
+
+% ---------------------------------------------------------------- 6. E1
+\begin{frame}{First evidence: MC with vs.\ without the noisy items}
+  \centering\small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Generator (MOCHA val.) & MC (paper) & MC (ours, all) & MC (filtered) & 95\% CI (filtered) \\
+    \midrule
+    Qwen 3 30B, zero-shot    & 0.872 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
+    Qwen 3 30B, few-shot     & 0.726 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
+    Llama 4 Scout, zero-shot & 0.211 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
+    Llama 4 Scout, few-shot  & 0.302 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
+    Llama 3.3 70B, zero-shot & 0.486 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
+    Llama 3.3 70B, few-shot  & 0.678 & \tbd{Dec 1} & \tbd{Dec 1} & \tbd{Dec 1} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.8em}
+  \raggedright\footnotesize
+  \begin{itemize}
+    \item All 28 configurations recomputed; human-side $\rhum$ reused from the released files.
+    \item Filter: drop every reference whose 6 levels contain a collision (balanced levels).
+    \item Sanity gate: our unfiltered $\rsyn$ within 0.05 of the paper
+          (chrF and BLEU-1 already within 0.003).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 7. Contributions
+\begin{frame}{Four gaps, four contributions}
+  \small
+  \begin{tabular}{@{}L{0.25\textwidth}L{0.55\textwidth}l@{}}
+    \toprule
+    Gap & What we do & Exp. \\
+    \midrule
+    Label noise is invisible & Fidelity audit: duplicates + blind human audit (100 refs, 2 raters) & E1, E5 \\
+    MC's sensitivity unknown & Controlled noise injection, 0--60\%: MC vs.\ noise curve & E2 \\
+    Weak statistics & Bootstrap CIs, family-level MC, stratified $\rsyn$ & E3 \\
+    English/Czech only & Vietnamese summarization transfer & E4 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1em}
+  \begin{alertblock}{Headline claim}
+    Synthetic validation can score high on data with 20--60\% provably wrong labels,
+    so MC alone cannot certify a synthetic test set.
+  \end{alertblock}
+  \footnotesize A methodology (meta-evaluation) paper: no model training, no leaderboard.
+\end{frame}
+
+% ---------------------------------------------------------------- 8. Vietnamese
+\begin{frame}{Vietnamese as the low-resource test case}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \small
+      \textbf{Human side:} SEAHORSE, Vietnamese XL-Sum subset\\
+      2,497 articles, $\sim$2,000 with 2+ rated systems;
+      $h(x)$ = mean(attribution, main ideas).\\[0.6em]
+      \textbf{Synthetic side:} 500 references $\times$ 6 levels $\times$ 3 generators
+      (Qwen3-30B, a Vietnamese 7B, Gemini) $\times$ zero/few-shot = 18k texts.\\[0.6em]
+      \textbf{Evaluators:} the baseline's 7 families + PhoBERT BERTScore + 2 LLM judges,
+      crossed with the generators (circularity check).
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small\textbf{Vietnamese-specific damage}
+      \begin{itemize}
+        \item Tone mark that changes meaning:\\
+              \textit{ma / má / mà / mả / mã / mạ}\\
+              {\footnotesize ghost / mother / but / tomb / horse / rice seedling}
+        \item Pronoun or kinship-term swap
+        \item Broken multi-syllable word
+      \end{itemize}
+      \vspace{0.4em}
+      \footnotesize\textbf{Pitfall we found:} the standard ROUGE tokenizer keeps only
+      \texttt{[a-z0-9]} and deletes Vietnamese diacritics.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 9. Plan + ask
+\begin{frame}{Plan, team, and our question for you}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}lL{0.68\linewidth}@{}}
+        \toprule
+        When & What \\
+        \midrule
+        Nov 28 -- Dec 1  & E1 recompute (today's evidence) \\
+        Dec 3 -- 16      & E2 + E3 English; VI rubric and pilot; pre-registration \\
+        Dec 17 -- Jan 6  & VI generation + scoring; human audits \\
+        Jan 7 -- 13      & Analysis \\
+        Jan 14 -- 31     & Writing $\to$ \textbf{paper complete Jan 31} \\
+        \bottomrule
+      \end{tabular}\\[0.6em]
+      \textbf{Roles:} A pipeline \& compute ([Name]) \textperiodcentered{}
+      B English stats (Triet) \textperiodcentered{} C Vietnamese pipeline ([Name])
+      \textperiodcentered{} D annotation \& writing ([Name])
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \small
+      \textbf{Target:} 8-page long paper, next ACL Rolling Review cycle;
+      aim for main track, Findings realistic.\\[0.8em]
+      \begin{alertblock}{We would like your input}
+        \begin{itemize}
+          \item Does \emph{Findings} count as a ranked venue for our program?
+          \item Is the scope right for 8 weeks?
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================================================================ Backup
+\appendix
+\begin{frame}[standout]
+  Backup
+\end{frame}
+
+\begin{frame}{Backup: the 28 metric configurations (7 families $\times$ 4)}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Family & Configurations \\
+    \midrule
+    BLEU      & max order 1, 2, 3, 4 (smoothed, sentence level) \\
+    chrF      & char order 4 / 6 $\times$ word order 0 / 2 \\
+    ROUGE     & ROUGE-1, -2, -4, -L \\
+    METEOR    & $\alpha \in \{0.2, 0.9\} \times \gamma \in \{0, 0.5\}$ \\
+    BERTScore & default backbone, all layers or layer 5 \\
+    BLEURT    & tiny-128, base-512, large-512, BLEURT-20-D12 \\
+    COMET     & wmt22-da, cometinho, wmt20-da, wmt20-qe \\
+    \bottomrule
+  \end{tabular}
+  \src{From the baseline's released code (\texttt{src/metrics/hf\_metrics.py}).}
+\end{frame}
+
+\begin{frame}{Backup: related work and competition}
+  \footnotesize
+  \begin{tabular}{@{}L{0.2\textwidth}L{0.45\textwidth}L{0.25\textwidth}@{}}
+    \toprule
+    Work & What it does & Overlap \\
+    \midrule
+    DHP Benchmark & Hierarchical perturbations; do LLM judges notice them & Judges only, English. Low \\
+    Dual-Perspective Meta-Eval. & Controlled error injection for judge benchmarks & English only. Low \\
+    BabelJudge (2026) & Degradation-based judge tests, en/hi/ar/sw & No human data. Low \\
+    Sage (2025) & Judges LLM judges by consistency, no human labels & No damage levels. Low \\
+    ViJudge (GitHub) & Vietnamese LLM judges vs.\ $\sim$1,500 human ratings & Same language. Medium \\
+    Baseline authors & May extend their own method & Medium: move fast \\
+    \bottomrule
+  \end{tabular}\\[0.6em]
+  No paper found that audits synthetic damage labels, or applies synthetic metric
+  validation to Vietnamese (targeted search, Nov 27--28, 2026).
+\end{frame}
+
+\begin{frame}{Backup: risks and fallbacks}
+  \small
+  \begin{tabular}{@{}L{0.36\textwidth}L{0.56\textwidth}@{}}
+    \toprule
+    Risk & Response \\
+    \midrule
+    ``Low impact: the baseline is a workshop paper'' & Claim is about degradation-based validation in general; audit one more perturbation dataset \\
+    ``Just deduplicate it'' & Human audit must show non-duplicate fidelity errors (e.g.\ property $\to$ car) \\
+    MC barely moves after filtering & Still the headline: MC cannot see label noise; E2 carries it \\
+    Compute (Colab) or API limits & Smaller Qwen, batched + subsampled Gemini judge \\
+    Being scooped & arXiv preprint by mid-January \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{Backup: human fidelity audit design}
+  \small
+  \begin{itemize}
+    \item 50 English (MOCHA: noisiest vs.\ cleanest generator) + 50 Vietnamese references,
+          $\times$ 6 levels, 2 raters each.
+    \item \textbf{Blind rubric labeling:} a rater sees the reference and one damaged text,
+          in random order, without the requested level, and assigns a level 0--5.
+    \item Outputs: requested $\times$ perceived confusion matrix; Krippendorff's $\alpha$.
+    \item Raters are team members: disclosed in the Responsible NLP checklist.
+  \end{itemize}
+\end{frame}
+
+\end{document}

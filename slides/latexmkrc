@@ -1,0 +1,6 @@
+# latexmk config for the Dec 2 slides: run `latexmk` inside slides/
+# LuaLaTeX (pdf_mode 4) gives Metropolis its Fira fonts and handles Vietnamese tone marks.
+$pdf_mode = 4;
+$lualatex = 'lualatex -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1 %O %S';
+$out_dir = 'build';
+@default_files = ('slides.tex');

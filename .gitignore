@@ -1,0 +1,30 @@
+# LaTeX build output (latexmk writes everything here)
+build/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.nav
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.synctex(busy)
+*.run.xml
+*-blx.bib
+
+# Python / data (added when the experiments start)
+__pycache__/
+.venv/
+*.pyc
+data/raw/
+data/cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

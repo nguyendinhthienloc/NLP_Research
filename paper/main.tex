@@ -1,0 +1,52 @@
+% Paper draft. Build: `latexmk` inside paper/ (LuaLaTeX, see latexmkrc). Output: build/main.pdf
+% Based on the official ACL LuaLaTeX template (github.com/acl-org/acl-style-files, commit d5adc82).
+% Each section lives in sections/ and has ONE owner (see the team plan). Owners draft with real
+% numbers; agents may polish language only, and AI assistance is disclosed in the checklist.
+\documentclass[11pt]{article}
+
+% "review" for ARR submission (anonymous); "preprint" for arXiv; "final" for camera-ready.
+\usepackage[review]{acl}
+
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+% LuaLaTeX fonts: Times-like Latin with full Vietnamese coverage.
+\usepackage[english]{babel}
+\babelprovide[import]{vietnamese}
+\babelfont{rm}{TeXGyreTermesX}
+
+\newcommand{\rsyn}{r_{\mathrm{syn}}}
+\newcommand{\rhum}{r_{\mathrm{hum}}}
+\newcommand{\MC}{\mathrm{MC}}
+% Visible draft marker; remove all before submission (grep for \todo).
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{How Much Can We Trust Synthetic Metric Validation?\\
+  Auditing LLM-Generated Quality Degradation, with Vietnamese as a Low-Resource Test Case}
+
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-related-work}
+\input{sections/04-fidelity-audit}
+\input{sections/05-mc-sensitivity}
+\input{sections/06-protocol}
+\input{sections/07-vietnamese}
+\input{sections/08-conclusion}
+\input{sections/09-limitations}
+\input{sections/10-ethics}
+
+\bibliography{custom}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}
