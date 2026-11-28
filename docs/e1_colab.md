@@ -35,6 +35,7 @@ If pip reports that NumPy or other packages changed, use Runtime → Restart ses
 ## 3. Colab: BLEURT (TensorFlow, original implementation)
 
 ```python
+!python -c "import tensorflow" 2>/dev/null || pip install -q tensorflow
 !pip install -q git+https://github.com/google-research/bleurt.git
 !python scripts/e1_score_bleurt.py --limit 200
 !python scripts/e1_score_bleurt.py
