@@ -14,8 +14,7 @@ of synthetic metric validation, with Vietnamese as a low-resource test case.
 | `paper/main.tex` | ACL long-paper draft; one file per section in `paper/sections/` | `cd paper; latexmk` → `paper/build/main.pdf` |
 | `paper/custom.bib` | References (entries marked `VERIFY` need checking) | |
 | `docs/` | Plan and protocol (Markdown) | |
-| `notes/` | ACL formatting guide and other notes | |
-| `Paper-review-and-research-gaps-*.md` | Triet's original review of the baseline | |
+| `notes/` | ACL formatting guide, Triet's review of the baseline (`baseline-review.md`), other notes | |
 
 Both builds use LuaLaTeX through each folder's `latexmkrc`, so Vietnamese text renders correctly.
 Requirements: MiKTeX or TeX Live with `latexmk` and Perl. Clean with `latexmk -C`.

@@ -8,7 +8,7 @@ We will write an 8-page long paper showing that **meta-correlation (MC), the sta
 
 **Positioning: empirical meta-evaluation research, not a new method and not benchmark racing.** We train no model and chase no leaderboard. The contribution is measurements that change how the field validates metrics (the label audit, the noise-injection experiment, the Vietnamese transfer), plus the protocol those findings motivate. Vietnamese is the transfer test case that shows the problem and the fix hold outside English. Reviewers will judge us on one question: does this change how people validate metrics?
 
-**Baseline:** [LLM as a Meta-Judge](https://aclanthology.org/2026.acl-srw.125/) (Eigler, Libovický, Hurych; ACL 2026 SRW) · [code and data](https://github.com/eiglerl/meta-judge). Triet's full review ([Paper-review-and-research-gaps-…md](../Paper-review-and-research-gaps-Reliability-of-NLP-Metrics-Using-Synthetic-Data.md)) is the source for related work.
+**Baseline:** [LLM as a Meta-Judge](https://aclanthology.org/2026.acl-srw.125/) (Eigler, Libovický, Hurych; ACL 2026 SRW) · [code and data](https://github.com/eiglerl/meta-judge). Triet's full review ([baseline review](../notes/baseline-review.md)) is the source for related work.
 
 ## Verified facts
 
