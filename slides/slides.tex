@@ -335,83 +335,85 @@
 
 % ---------------------------------------------------------------- 11. Proposed Method
 \begin{frame}{6. Proposed method: noise-aware \& debiased meta-evaluation}
-  \centering
-  \resizebox{0.92\textwidth}{!}{%
+  \begin{center}
+  \resizebox{0.96\textwidth}{!}{%
   \begin{tikzpicture}[
-      font=\sffamily,
-      inb/.style={
-        draw=mDarkTeal!75, rounded corners=3pt, fill=mDarkTeal!4,
-        line width=0.8pt, align=center, inner sep=3.5pt, minimum height=0.96cm
+      font=\sffamily\scriptsize,
+      boxbase/.style={
+        rounded corners=3pt, align=center, inner sep=4.5pt,
+        font=\sffamily\scriptsize, minimum height=1.25cm
       },
-      compA/.style={
-        draw=mLightGreen!75!black, rounded corners=3pt, fill=mLightGreen!10,
-        line width=0.85pt, align=center, inner sep=3.5pt, minimum height=0.96cm
-      },
-      compB/.style={
-        draw=mDarkTeal!90, rounded corners=3pt, fill=mDarkTeal!9,
-        line width=0.9pt, align=center, inner sep=3.5pt, minimum height=0.98cm
-      },
-      compC/.style={
-        draw=mLightBrown!90!black, rounded corners=3pt, fill=mLightBrown!11,
-        line width=0.95pt, align=center, inner sep=3.5pt, minimum height=0.98cm
-      },
+      inb/.style={boxbase, draw=mDarkTeal!75, fill=mDarkTeal!4, line width=0.8pt},
+      compA/.style={boxbase, draw=mLightGreen!75!black, fill=mLightGreen!10, line width=0.85pt},
+      compB/.style={boxbase, draw=mDarkTeal!90, fill=mDarkTeal!9, line width=0.9pt},
+      compC/.style={boxbase, draw=mLightBrown!90!black, fill=mLightBrown!11, line width=0.95pt},
       outb/.style={
-        draw=mLightBrown, rounded corners=4pt, fill=mLightBrown!18,
-        line width=1.15pt, align=center, inner sep=4.5pt, minimum height=1.55cm
+        rounded corners=4pt, draw=mLightBrown, fill=mLightBrown!16,
+        line width=1.15pt, align=center, inner sep=5.5pt,
+        font=\sffamily\scriptsize, minimum height=1.9cm
       },
       arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.85pt, draw=mDarkTeal!80},
       arrhl/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.95pt, draw=mLightBrown!90!black},
       lbl/.style={font=\scriptsize\bfseries\sffamily, text=mDarkTeal!75}
     ]
     % Column 1: INPUT
-    \node[inb, text width=3.25cm] (syn) {%
-      {\footnotesize\textbf{Synthetic Perturbations}}\\[1pt]
-      {\scriptsize $\{x_\ell\}_{\ell=0}^5$ (MOCHA / RoSE /\\CUS-QA / DHP / SEAHORSE VI)}};
-    \node[inb, text width=3.25cm, below=0.28cm of syn] (hum) {%
-      {\footnotesize\textbf{Real Human Outputs}}\\[1pt]
-      {\scriptsize Gold $h(x)$ + proxy $f(x)$\\(28 setups + LLM judges)}};
+    \node[inb, text width=3.55cm] (syn) {%
+      \textbf{\footnotesize Synthetic Perturbations}\\[2pt]
+      $\{x_\ell\}_{\ell=0}^5$ (MOCHA / RoSE /\\CUS-QA / DHP / SEAHORSE VI)};
+    \node[inb, text width=3.55cm, below=0.45cm of syn] (hum) {%
+      \textbf{\footnotesize Real Human Outputs}\\[2pt]
+      Gold $h(x)$ + proxy $f(x)$\\(28 setups + LLM judges)};
 
     % Column 2: COMPONENT A (Diagnostics & VI Patch)
-    \node[compA, text width=3.65cm, right=0.6cm of syn] (diag) {%
-      {\footnotesize\textbf{A1. Collision \& Drift Detector}}\\[1pt]
-      {\scriptsize Exact-duplicate \& drift audit $\to$\\continuous weights $w_i \in [0,1]$}};
-    \node[compA, text width=3.65cm, below=0.28cm of diag] (vipatch) {%
-      {\footnotesize\textbf{A2. Accent-Aware VI Patch}}\\[1pt]
-      {\scriptsize Unicode-safe VI ROUGE + PhoBERT\\(fixes \texttt{[a-z0-9]} accent stripping)}};
+    \node[compA, text width=3.75cm, right=0.65cm of syn] (diag) {%
+      \textbf{\footnotesize A1. Collision \& Drift Detector}\\[2pt]
+      Exact-duplicate \& drift audit\\$\to$ reliability weights $w_i \in [0,1]$};
+    \node[compA, text width=3.75cm, below=0.45cm of diag] (vipatch) {%
+      \textbf{\footnotesize A2. Accent-Aware VI Patch}\\[2pt]
+      Unicode-safe VI ROUGE + PhoBERT\\(fixes \texttt{[a-z0-9]} accent stripping)};
 
     % Column 3: COMPONENTS B & C (Tier 1 & Tier 2)
-    \node[compB, text width=4.15cm, right=0.6cm of diag] (tier1) {%
-      {\footnotesize\textbf{B. Tier 1 (Zero Extra Labels)}}\\[1pt]
-      {\scriptsize \textbf{RW-MC} \& 7-Family \textbf{Family-MC} + 1k CI\\+ DHP Discern.\ \& Dual-Persp.\ Local Acc.}};
-    \node[compC, text width=4.15cm, below=0.26cm of tier1] (tier2) {%
-      {\footnotesize\textbf{C. Tier 2 (Few-Shot Debiasing)}}\\[1pt]
-      {\scriptsize \textbf{PPI / Control-Variate} on real outputs:\\proxy $f(x)$ + budget $n \in \{20\ldots 200\}$ $\to$ CIs}};
+    \node[compB, text width=4.35cm, right=0.65cm of diag] (tier1) {%
+      \textbf{\footnotesize B. Tier 1 (Zero Extra Labels)}\\[2pt]
+      \textbf{RW-MC} \& 7-Family \textbf{Family-MC} + 1k CI\\
+      + DHP Discern.\ \& Dual-Persp.\ Local Acc.};
+    \node[compC, text width=4.35cm, below=0.45cm of tier1] (tier2) {%
+      \textbf{\footnotesize C. Tier 2 (Few-Shot Debiasing)}\\[2pt]
+      \textbf{PPI / Control-Variate} on real outputs:\\
+      proxy $f(x)$ + budget $n \in \{20\ldots 200\} \to$ CIs};
 
     % Column 4: OUTPUT (generic, zero spoiler numbers)
-    \node[outb, text width=3.35cm, right=0.6cm of $(tier1.east)!0.5!(tier2.east)$] (out) {%
-      {\footnotesize\textbf{Audited \& Debiased}\\[0.5pt]\textbf{Metric Ranking}}\\[2pt]
-      {\scriptsize Compare $\MC_{\mathrm{all}}$, $\MC_{\mathrm{filt}}$, $\mathrm{RW\text{-}MC}$\\[1.5pt]
-      Compute $\Delta\MC$ + 95\% CI\\[1.5pt]
-      Check rank flips \& PPI gains}};
+    \node[outb, text width=3.35cm, right=0.65cm of $(tier1.east)!0.5!(tier2.east)$] (out) {%
+      \textbf{\footnotesize Audited \& Debiased}\\[1pt]
+      \textbf{\footnotesize Metric Ranking}\\[3pt]
+      Compare $\MC_{\mathrm{all}}$, $\MC_{\mathrm{filt}}$, $\mathrm{RW\text{-}MC}$\\[2pt]
+      Compute $\Delta\MC$ + 95\% CI\\[2pt]
+      Check rank flips \& PPI gains};
 
-    % Stage headers
-    \node[lbl, above=0.14cm of syn] {1. INPUT};
-    \node[lbl] at (diag |- {$(syn.north)+(0,0.24cm)$}) {2. COMP.\ A: DIAGNOSTICS};
-    \node[lbl] at (tier1 |- {$(syn.north)+(0,0.24cm)$}) {3. COMP.\ B \& C: ESTIMATORS};
-    \node[lbl] at (out |- {$(syn.north)+(0,0.24cm)$}) {4. OUTPUT};
+    % Stage headers aligned cleanly above the tallest top box
+    \path let \p1=(syn.north), \p2=(diag.north), \p3=(tier1.north) in
+      coordinate (tophdr) at (0, {max(\y1, max(\y2, \y3)) + 0.36cm});
+    \node[lbl] at (syn |- tophdr) {1. INPUT};
+    \node[lbl] at (diag |- tophdr) {2. COMP.\ A: DIAGNOSTICS};
+    \node[lbl] at (tier1 |- tophdr) {3. COMP.\ B \& C: ESTIMATORS};
+    \node[lbl] at (out |- tophdr) {4. OUTPUT};
 
-    % Arrows
+    % Clean non-overlapping arrows
     \draw[arr] (syn.east) -- (diag.west);
-    \draw[arr] (syn.east) -- ++(0.28,0) |- (vipatch.165);
-    \draw[arr] (hum.east) -- ++(0.28,0) |- (vipatch.195);
+    \draw[arr] (syn.east) -- ++(0.24,0) |- (vipatch.162);
+    \draw[arr] (hum.east) -- ++(0.38,0) |- (vipatch.195);
     \draw[arr] (diag.east) -- (tier1.west);
-    \draw[arr] (vipatch.east) -- ++(0.28,0) |- (tier1.200);
-    \draw[arrhl] (vipatch.east) -- ++(0.28,0) |- (tier2.170);
-    \draw[arrhl] (hum.south) -- ++(0,-0.20) -| (tier2.south);
-    \draw[arr] (tier1.east) -- ++(0.28,0) |- (out.160);
-    \draw[arrhl] (tier2.east) -- ++(0.28,0) |- (out.200);
+    \draw[arr] (vipatch.east) -- ++(0.30,0) |- (tier1.200);
+    \draw[arrhl] (vipatch.east) -- ++(0.30,0) |- (tier2.170);
+    % Route Real Human Outputs cleanly underneath all boxes to Tier 2
+    \path let \p1=(hum.south), \p2=(vipatch.south), \p3=(tier2.south) in
+      coordinate (bot) at (0, {min(\y1, min(\y2, \y3)) - 0.34cm});
+    \draw[arrhl] (hum.south) -- (hum.south |- bot) -| (tier2.south);
+    \draw[arr] (tier1.east) -- ++(0.30,0) |- (out.160);
+    \draw[arrhl] (tier2.east) -- ++(0.30,0) |- (out.200);
   \end{tikzpicture}}
-  \vspace{0.15em}
+  \end{center}
+  \vspace{-0.4em}
   \raggedright\scriptsize
   \textbf{80\% Statistical Method} (Comp.\ A weights $w_i$ + Comp.\ B \texttt{RW-MC}/\texttt{Family-MC} + Comp.\ C \textbf{PPI} debiasing)
   \textbf{+ 20\% Practical Tools} (Collision/Drift Detector + Accent-Aware VI ROUGE Patch).
