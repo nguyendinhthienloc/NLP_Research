@@ -114,11 +114,11 @@ They report high $\text{MC}$ on question answering — up to **0.956** on Czech 
 ## Slide 8 — 4b. Shared Methodological Gaps Across Baseline & Related Work (~50 sec)
 > **Slide:** *4b. Shared methodological gaps across baseline & related work*
 
-Across Eigler et al. (2026) and two closely related perturbation benchmarks — **DHP Benchmark** (Findings of NAACL 2025) and **Dual-Perspective** (ACL 2025) — we identified four shared methodological gaps:
-1. **Unverified perturbation noise:** LLM-prompted short-text QA has 17.8% to 76.1% colliding references across MOCHA and CUS-QA (including 27 cases where Level 0 equals Level 5), while rule-based and long-text benchmarks still lack systematic label-fidelity checks.
-2. **Pooling confound & selection bias:** pooled $r_{\text{syn}}$ mixes reference difficulty with damage sensitivity; 28 correlated setups act like roughly 7 families with zero confidence intervals; and naive hard filtering drops up to 60% of items unevenly across generators.
-3. **Anchor dependence & circularity:** prior work relies on synthetic perturbations without checking generator–judge self-bias or debiasing against real system outputs.
-4. **English-only assumptions:** breaks on low-resource Vietnamese due to tone/diacritic flips, kinship swaps, and ROUGE's `[a-z0-9]` accent-stripping tokenizer.
+Across Eigler et al. (2026), **DHP Benchmark** (Findings of NAACL 2025), and **Dual-Perspective** (ACL 2025), we find distinct failure modes:
+1. **Eigler et al. (LLM short-text):** suffers 17.8% to 76.1% colliding references across MOCHA and CUS-QA (including 27 cases where Level 0 equals Level 5), pooled-$r_{\text{syn}}$ confounding, and uneven hard-filtering bias.
+2. **DHP Benchmark (rule-based edits):** avoids exact collisions via programmatic edits, but lacks human-score grounding ($r_{\text{hum}}$ / $\text{MC}$) and statistical confidence intervals.
+3. **Dual-Perspective (global/local):** avoids exact collisions, but relies on an English anchor set with no few-shot human debiasing or confidence intervals.
+4. **Shared low-resource gap:** all three are English/Czech-only — breaking on Vietnamese due to tone/diacritic flips, kinship swaps, and ROUGE's `[a-z0-9]` accent-stripping tokenizer.
 
 We will show how severe this noise problem is on the baseline data before presenting our noise-aware and debiased method.
 
