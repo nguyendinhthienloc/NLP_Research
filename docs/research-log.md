@@ -123,3 +123,13 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale / Alternatives:** Avoids overclaiming collisions on rule-based/long-text Rank A/A* benchmarks while strengthening Tier 1 (eliminating cross-reference pooling confound) and expanding Tier 2 PPI++ to 4 multi-task benchmarks at zero cost.
 - **AI Usage:** AI agent executed CPU pilot scripts, edited `slides/slides.tex` and `slides/script.md`, and compiled `slides/build/slides.pdf` per user request.
 - **Verification:** `latexmk` LuaLaTeX build + visual PDF inspection; Pending human review.
+
+
+### 2026-12-12 — Experiment & Finding: Real SEAHORSE Vietnamese Pilot (N=4,887) & Dual-Perspective label provenance check
+- **What / Artifacts:** Added `scripts/e5_vi_seahorse_pilot.py`, generating `results/e5/seahorse_vi_rouge.csv`, `results/e5/seahorse_vi_ppi.csv`, and `results/e5/seahorse_vi_summary.md` on `mtc/seahorse_dataset_with_articles` (Vietnamese subset: 13,599 raw rows; `N = 4,887` joined non-reference summaries with gold `model=reference` and non-null Q4/Q5 across `2,144` articles). Also verified label provenance of `PKU-ONELab/NLG-DualEval` (`SummEval_Global.json` has exact `{5:300, 4:300, 3:300, 2:300, 1:300}` synthetic counts — not original human labels), so replaced it with original human SummEval (`mteb/summeval`, `N = 1,600`) for Tier 2 PPI++. Updated Slides 4b, 8, 11 accordingly.
+- **Key Verified Findings:**
+  - *SEAHORSE VI Accent-Aware ROUGE vs Default ASCII `[a-z0-9]` (`N = 4,887`):* Default ASCII ROUGE inflates raw scores by +0.197 on ROUGE-1 (`0.523` vs `0.326`) and +0.099 on ROUGE-L (`0.371` vs `0.272`) by chopping accented syllables into ASCII fragments; Accent-Aware VI ROUGE improves `r_hum` on ROUGE-1 (`0.280 -> 0.310`, `+0.030`) and ROUGE-L (`0.270 -> 0.291`, `+0.021`).
+  - *SEAHORSE VI Tier 2 PPI++ (`N = 4,887`, `R = 200`, proxy-human ρ = 0.656):* Strictly beats `human_only` at every budget: at `n = 100`, RMSE drops `0.084 -> 0.065`, MC rises `0.513 -> 0.612`, 95% CI width shrinks `0.362 -> 0.278` (-23%) at `93.3%` coverage.
+  - *Original SummEval Tier 2 PPI++ (`N = 1,600`, `R = 200`, proxy-human ρ = 0.601):* At `n = 100`, RMSE drops `0.081 -> 0.068`, MC rises `0.710 -> 0.772`, 95% CI width shrinks `0.368 -> 0.297` (-19%) at `95.3%` coverage.
+- **AI Usage:** AI agent implemented and ran the real SEAHORSE VI and SummEval CPU pilots and logged results per user request.
+- **Verification:** Script exited 0; decoded double-escaped `\uXXXX` strings verified against real UTF-8 Vietnamese text; Pending human review.
