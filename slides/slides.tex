@@ -22,8 +22,8 @@
 \newcommand{\src}[1]{\par\vfill{\scriptsize\color{gray}#1}}
 \input{generated/e1_numbers.tex}
 
-\title{How Much Can We Trust Synthetic Metric Validation?}
-\subtitle{Auditing LLM-Generated Quality Degradation,\texorpdfstring{\\}{ } with Vietnamese as a Low-Resource Test Case}
+\title{Noise-Aware \& Debiased Meta-Evaluation for Synthetic Metric Validation}
+\subtitle{Auditing Label Collisions, Reliability Weighting, and Few-Shot Debiasing across EN \& VI}
 \author{Loc \and Triet \and Khoa \and Tuan}
 \institute{Natural Language Processing}
 \date{December 2026}
@@ -45,8 +45,9 @@
   \end{itemize}
   \vspace{0.8em}
   \begin{alertblock}{Core question}
-    Can \textbf{LLM} (Large Language Model)-generated \emph{synthetic} mistakes
-    replace human ratings when testing \textbf{NLG} (Natural Language Generation) metrics?
+    Can \textbf{LLM} (Large Language Model)-generated \emph{synthetic} mistakes reliably
+    validate \textbf{NLG} (Natural Language Generation) metrics --- and how can we
+    \textbf{debias} them when label noise strikes?
   \end{alertblock}
 \end{frame}
 
@@ -59,13 +60,13 @@
       rank metrics the same way human scores $h(x)$ do.\\[0.4em]
       \textbf{Scope:}
       \begin{itemize}\setlength\itemsep{1pt}
-        \item \textbf{In:} Auditing existing metrics \& LLM judges on English and Vietnamese.
-        \item \textbf{Out:} Training new metrics or building a model leaderboard.
+        \item \textbf{In:} Auditing \& debiasing synthetic metric validation across English and Vietnamese (metrics \& LLM judges).
+        \item \textbf{Out:} Training new NLG metrics or building a model leaderboard.
       \end{itemize}
       \textbf{Input:} Reference text $r$, LLM-damaged texts $\{x_\ell\}_{\ell=0}^5$,
       28 metric setups, and human scores $h(x)$.\\[0.35em]
-      \textbf{Output:} Metric rankings, \textbf{MC} (Meta-Correlation) with
-      \textbf{CIs} (Confidence Intervals), and label-quality checks.
+      \textbf{Output:} Reliability weights $w_i$, noise-aware $\mathrm{RW\text{-}MC}$ /
+      $\mathrm{Family\text{-}MC}$ + 95\% \textbf{CIs}, and few-shot debiased rankings (\textbf{PPI}).
     \end{column}
     \begin{column}{0.45\textwidth}
       \scriptsize
@@ -143,7 +144,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 6. Primer: Math Metrics
-\begin{frame}{3c. Background: math metrics ($\rsyn$, $\rhum$, $\MC$, $\alpha$)}
+\begin{frame}{3c. Background: math metrics ($\rsyn$, $\rhum$, $\MC$, $\mathrm{PPI}$)}
   \scriptsize
   \begin{tabular}{@{}L{0.21\textwidth}L{0.32\textwidth}L{0.39\textwidth}@{}}
     \toprule
@@ -163,10 +164,10 @@
     Do synthetic labels rank the 28 metrics in the \hl{same order} as humans? \\[0.3em]
     \textbf{$\Delta\MC$ \& 95\% CI} &
     $\MC_{\mathrm{clean}} - \MC_{\mathrm{all}}$ (1,000 resamples) &
-    How much $\MC$ drops after removing noisy items, plus uncertainty \\[0.3em]
-    \textbf{Krippendorff's $\alpha$} &
-    $1 - D_o / D_e$ (chance-corrected) &
-    How often two human raters agree on the 0--5 damage labels \\
+    How much $\MC$ shifts after accounting for noisy items, plus uncertainty \\[0.3em]
+    \textbf{PPI Estimator} &
+    $\hat{\theta}_{\mathrm{PPI}} = \hat{\theta}_{\mathrm{proxy}} + \hat{\Delta}_{\mathrm{hum}}(n)$ &
+    Debiases proxy/synthetic scores using $n$ human labels with valid 95\% CIs \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -187,13 +188,13 @@
       The level $\ell$ is treated as the pseudo-label.
     \end{column}
     \begin{column}{0.55\textwidth}
-      \small For each of 28 metric setups $k$:
-      \begin{align*}
-        \rsyn^{(k)} &= \rho\big(m_k(x),\, -\ell(x)\big) \\
-        \rhum^{(k)} &= \rho\big(m_k(x),\, h(x)\big) \\
-        \MC &= \rho\big(\{\rsyn^{(k)}\}_{k},\, \{\rhum^{(k)}\}_{k}\big)
-      \end{align*}
-      High MC $\Rightarrow$ synthetic data \emph{ranks metrics like humans do}.\\[0.5em]
+      \small \textbf{Evaluation pipeline (28 metric setups):}
+      \begin{enumerate}\setlength\itemsep{2pt}
+        \item Score all synthetic texts $x_\ell$ and human-rated outputs with each metric $k$.
+        \item Compute $\rsyn^{(k)}$ and $\rhum^{(k)}$ (Slide~3c), then correlate them to obtain $\MC$.
+        \item High $\MC \Rightarrow$ synthetic data \emph{ranks metrics like humans do}.
+      \end{enumerate}
+      \vspace{0.3em}
       \textbf{Reported:} QA works (MC up to 0.956 on Czech CUS-QA; 0.872 on MOCHA);
       summarization 0.04--0.83; MT as low as 0.03.
     \end{column}
@@ -202,14 +203,14 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 8. Baseline Flaws & Related Work
-\begin{frame}{4b. Flaws of the baseline paper \& related work}
+\begin{frame}{4b. Shared methodological gaps across baseline \& related work}
   \scriptsize
-  \textbf{Key flaws we found in Eigler et al.\ (2026):}
+  \textbf{Four shared gaps across Eigler et al.\ (2026), DHP (2025), and Dual-Perspective (2025):}
   \begin{itemize}\setlength\itemsep{1.5pt}
-    \item \hl{No label-quality check:} 17.8--59.7\% of MOCHA refs have identical text at 2+ levels (incl.\ 27 \texttt{L0=L5} cases).
-    \item \hl{Noisy generator wins:} Qwen3-zs gets the best reported MC (0.872), which drops to 0.541 once cleaned.
-    \item \hl{Statistical fragility:} 28 correlated configs ($\sim$7 families) with \textbf{zero} confidence intervals reported.
-    \item \hl{Narrow coverage:} English/Czech only; misses Vietnamese and LLM-judge self-bias.
+    \item \hl{Unverified label collisions \& noise:} 17.8--59.7\% of MOCHA refs have identical text at 2+ levels (incl.\ 27 \texttt{L0=L5}), yet prior work assumes synthetic labels are 100\% clean.
+    \item \hl{Statistical fragility \& selection bias:} 28 correlated configs ($\sim$7 families) with \textbf{zero} CIs; naive hard filtering drops up to 60\% of items unevenly across generators.
+    \item \hl{Anchor dependence \& circularity:} relies on synthetic perturbations without checking generator--judge self-bias or real system-output debiasing.
+    \item \hl{English-only assumptions:} breaks on low-resource Vietnamese (tone/diacritic flips, kinship swaps, ROUGE \texttt{[a-z0-9]} accent-stripping).
   \end{itemize}
   \vspace{0.25em}
   \begin{tabular}{@{}L{0.22\textwidth}L{0.34\textwidth}L{0.36\textwidth}@{}}
@@ -221,7 +222,7 @@
     English judges only; assumes synthetic labels are 100\% accurate \\[0.2em]
     \textbf{Dual-Perspective} \newline (ACL 2025) &
     Tests 16 judges on global (1--5) and local (adjacent-pair) errors &
-    English only; no link to human $\MC$ or label-noise sensitivity \\
+    English only; no human $\MC$ debiasing or label-noise weighting \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -333,70 +334,88 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 11. Proposed Method
-\begin{frame}{6. Proposed method: audit pipeline \& 5-step study}
+\begin{frame}{6. Proposed method: noise-aware \& debiased meta-evaluation}
   \centering
-  \resizebox{0.93\textwidth}{!}{%
+  \resizebox{0.92\textwidth}{!}{%
   \begin{tikzpicture}[
       font=\sffamily,
-      box/.style={
+      inb/.style={
         draw=mDarkTeal!75, rounded corners=3pt, fill=mDarkTeal!4,
-        line width=0.8pt, align=center, inner sep=5pt, minimum height=1.05cm
+        line width=0.8pt, align=center, inner sep=3.5pt, minimum height=0.96cm
       },
-      gate/.style={
-        draw=mLightGreen!80!black, rounded corners=3pt, fill=mLightGreen!12,
-        line width=0.8pt, align=center, inner sep=3.5pt
+      compA/.style={
+        draw=mLightGreen!75!black, rounded corners=3pt, fill=mLightGreen!10,
+        line width=0.85pt, align=center, inner sep=3.5pt, minimum height=0.96cm
       },
-      filterbox/.style={
-        draw=mLightBrown!90!black, rounded corners=3pt, fill=mLightBrown!10,
-        line width=0.9pt, align=center, inner sep=5pt, minimum height=1.05cm
+      compB/.style={
+        draw=mDarkTeal!90, rounded corners=3pt, fill=mDarkTeal!9,
+        line width=0.9pt, align=center, inner sep=3.5pt, minimum height=0.98cm
       },
-      resultbox/.style={
-        draw=mLightBrown, rounded corners=4pt, fill=mLightBrown!16,
-        line width=1.2pt, align=center, inner sep=6pt
+      compC/.style={
+        draw=mLightBrown!90!black, rounded corners=3pt, fill=mLightBrown!11,
+        line width=0.95pt, align=center, inner sep=3.5pt, minimum height=0.98cm
       },
-      arr/.style={-{Stealth[length=5.5pt,width=4.5pt]}, line width=0.9pt, draw=mDarkTeal!80},
-      arrhl/.style={-{Stealth[length=5.5pt,width=4.5pt]}, line width=1.0pt, draw=mLightBrown!90!black},
-      lbl/.style={font=\scriptsize\bfseries\sffamily, text=mDarkTeal!70}
+      outb/.style={
+        draw=mLightBrown, rounded corners=4pt, fill=mLightBrown!18,
+        line width=1.15pt, align=center, inner sep=4.5pt, minimum height=1.55cm
+      },
+      arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.85pt, draw=mDarkTeal!80},
+      arrhl/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.95pt, draw=mLightBrown!90!black},
+      lbl/.style={font=\scriptsize\bfseries\sffamily, text=mDarkTeal!75}
     ]
-    \node[box, text width=2.8cm] (hum) {%
-      {\footnotesize\textbf{MOCHA Validation}}\\[1pt]
-      {\scriptsize 1,436 references\\+ human scores $h(x)$}};
-    \node[box, text width=2.8cm, below=0.55cm of hum] (syn) {%
-      {\footnotesize\textbf{6 Synthetic Sets}}\\[1pt]
-      {\scriptsize 3 LLMs $\times$ zs/fs\\levels $\ell \in \{0\ldots 5\}$}};
-    \node[box, text width=2.95cm, right=0.85cm of $(hum.east)!0.5!(syn.east)$] (score) {%
-      {\footnotesize\textbf{Score 28 Configs}}\\[1pt]
-      {\scriptsize 7 metric families $\times$ 4\\(surface + neural)}};
-    \node[gate, text width=2.95cm, below=0.28cm of score] (gate) {%
-      {\scriptsize\textbf{Sanity Gate: Pass}}\\[1pt]
-      {\tiny $|\Delta \rhum|\le .0002$, $|\Delta \rsyn|\le .0005$}};
-    \node[box, text width=3.25cm, right=0.95cm of score, yshift=1.1cm] (all) {%
-      {\footnotesize\textbf{Unfiltered Baseline}}\\[1pt]
-      {\scriptsize All 1,436 refs $\to \rsyn^{(k)}$\\$\MC_{\mathrm{all}}$ + 1k bootstrap CI}};
-    \node[filterbox, text width=3.25cm, below=0.38cm of all] (filt) {%
-      {\footnotesize\textbf{Collision Filter}}\\[1pt]
-      {\scriptsize Drop refs w/ identical text\\at 2+ levels $\to \MC_{\mathrm{filt}}$ + CI}};
-    \node[resultbox, text width=2.95cm, right=0.9cm of $(all.east)!0.5!(filt.east)$] (disc) {%
-      {\footnotesize\textbf{Key Finding}}\\[2pt]
-      {\scriptsize Qwen-zs MC drops:\\\textbf{\EoneQZall} $\to$ \hl{\EoneQZfilt} (\EoneQZdelta)}\\[2pt]
-      {\scriptsize Best generator flips\\to \textbf{Qwen-fs} (\EoneBestFiltMC)}};
-    \node[lbl, above=0.22cm of hum] {1. DATA};
-    \node[lbl] at (score |- {$(hum.north)+(0,0.36cm)$}) {2. REPRODUCE};
-    \node[lbl] at (all |- {$(hum.north)+(0,0.36cm)$}) {3. AUDIT SPLIT};
-    \node[lbl] at (disc |- {$(hum.north)+(0,0.36cm)$}) {4. RESULT};
-    \draw[arr] (hum.east) -- ++(0.35,0) |- (score.165);
-    \draw[arr] (syn.east) -- ++(0.35,0) |- (score.195);
-    \draw[arr, dashed] (score.south) -- (gate.north);
-    \draw[arr] (score.east) -- ++(0.40,0) |- (all.west);
-    \draw[arrhl] (score.east) -- ++(0.40,0) |- (filt.west);
-    \draw[arr] (all.east) -- ++(0.36,0) |- (disc.165);
-    \draw[arrhl] (filt.east) -- ++(0.36,0) |- (disc.195);
+    % Column 1: INPUT
+    \node[inb, text width=3.25cm] (syn) {%
+      {\footnotesize\textbf{Synthetic Perturbations}}\\[1pt]
+      {\scriptsize $\{x_\ell\}_{\ell=0}^5$ (MOCHA / RoSE /\\CUS-QA / DHP / SEAHORSE VI)}};
+    \node[inb, text width=3.25cm, below=0.28cm of syn] (hum) {%
+      {\footnotesize\textbf{Real Human Outputs}}\\[1pt]
+      {\scriptsize Gold $h(x)$ + proxy $f(x)$\\(28 setups + LLM judges)}};
+
+    % Column 2: COMPONENT A (Diagnostics & VI Patch)
+    \node[compA, text width=3.65cm, right=0.6cm of syn] (diag) {%
+      {\footnotesize\textbf{A1. Collision \& Drift Detector}}\\[1pt]
+      {\scriptsize Exact-duplicate \& drift audit $\to$\\continuous weights $w_i \in [0,1]$}};
+    \node[compA, text width=3.65cm, below=0.28cm of diag] (vipatch) {%
+      {\footnotesize\textbf{A2. Accent-Aware VI Patch}}\\[1pt]
+      {\scriptsize Unicode-safe VI ROUGE + PhoBERT\\(fixes \texttt{[a-z0-9]} accent stripping)}};
+
+    % Column 3: COMPONENTS B & C (Tier 1 & Tier 2)
+    \node[compB, text width=4.15cm, right=0.6cm of diag] (tier1) {%
+      {\footnotesize\textbf{B. Tier 1 (Zero Extra Labels)}}\\[1pt]
+      {\scriptsize \textbf{RW-MC} \& 7-Family \textbf{Family-MC} + 1k CI\\+ DHP Discern.\ \& Dual-Persp.\ Local Acc.}};
+    \node[compC, text width=4.15cm, below=0.26cm of tier1] (tier2) {%
+      {\footnotesize\textbf{C. Tier 2 (Few-Shot Debiasing)}}\\[1pt]
+      {\scriptsize \textbf{PPI / Control-Variate} on real outputs:\\proxy $f(x)$ + budget $n \in \{20\ldots 200\}$ $\to$ CIs}};
+
+    % Column 4: OUTPUT (generic, zero spoiler numbers)
+    \node[outb, text width=3.35cm, right=0.6cm of $(tier1.east)!0.5!(tier2.east)$] (out) {%
+      {\footnotesize\textbf{Audited \& Debiased}\\[0.5pt]\textbf{Metric Ranking}}\\[2pt]
+      {\scriptsize Compare $\MC_{\mathrm{all}}$, $\MC_{\mathrm{filt}}$, $\mathrm{RW\text{-}MC}$\\[1.5pt]
+      Compute $\Delta\MC$ + 95\% CI\\[1.5pt]
+      Check rank flips \& PPI gains}};
+
+    % Stage headers
+    \node[lbl, above=0.14cm of syn] {1. INPUT};
+    \node[lbl] at (diag |- {$(syn.north)+(0,0.24cm)$}) {2. COMP.\ A: DIAGNOSTICS};
+    \node[lbl] at (tier1 |- {$(syn.north)+(0,0.24cm)$}) {3. COMP.\ B \& C: ESTIMATORS};
+    \node[lbl] at (out |- {$(syn.north)+(0,0.24cm)$}) {4. OUTPUT};
+
+    % Arrows
+    \draw[arr] (syn.east) -- (diag.west);
+    \draw[arr] (syn.east) -- ++(0.28,0) |- (vipatch.165);
+    \draw[arr] (hum.east) -- ++(0.28,0) |- (vipatch.195);
+    \draw[arr] (diag.east) -- (tier1.west);
+    \draw[arr] (vipatch.east) -- ++(0.28,0) |- (tier1.200);
+    \draw[arrhl] (vipatch.east) -- ++(0.28,0) |- (tier2.170);
+    \draw[arrhl] (hum.south) -- ++(0,-0.20) -| (tier2.south);
+    \draw[arr] (tier1.east) -- ++(0.28,0) |- (out.160);
+    \draw[arrhl] (tier2.east) -- ++(0.28,0) |- (out.200);
   \end{tikzpicture}}
-  \vspace{0.3em}
-  \raggedright\footnotesize
-  \textbf{Our 5-step study:} (1) \textbf{English data audit} (above), (2) \textbf{Noise simulation} (0--60\%),
-  (3) \textbf{Statistical checks} (CIs \& family-level MC), (4) \textbf{Vietnamese transfer}, (5) \textbf{Blind human check}.
-  \src{Pipeline: \texttt{scripts/e1\_*.py} and \texttt{src/mcaudit/}; numbers auto-generated from \texttt{results/e1/mc.csv}.}
+  \vspace{0.15em}
+  \raggedright\scriptsize
+  \textbf{80\% Statistical Method} (Comp.\ A weights $w_i$ + Comp.\ B \texttt{RW-MC}/\texttt{Family-MC} + Comp.\ C \textbf{PPI} debiasing)
+  \textbf{+ 20\% Practical Tools} (Collision/Drift Detector + Accent-Aware VI ROUGE Patch).
+  \src{Preliminary E1 audit proving why open-loop $\MC$ fails follows on Slides~7--7b; code in \texttt{scripts/e1\_*.py}, \texttt{src/mcaudit/}.}
 \end{frame}
 
 % ---------------------------------------------------------------- 12. Preliminary Evidence
@@ -414,7 +433,8 @@
 
 % ---------------------------------------------------------------- 13. What Audit Means
 \begin{frame}{7b. What this audit means for synthetic validation}
-  \begin{enumerate}\setlength\itemsep{5pt}
+  \small
+  \begin{enumerate}\setlength\itemsep{3pt}
     \item \textbf{The best reported result rests partly on noisy items.} Qwen zero-shot MC
           \EoneQZall{} falls to \hl{\EoneQZfilt} on clean references
           ($\Delta$MC \EoneQZdelta, 90\% CI \EoneQZdeltaCI); \EoneQZrow{} if only duplicate rows are dropped.
@@ -424,63 +444,75 @@
     \item \textbf{MC is statistically fragile.} 28 configs act like $\sim$7 families;
           our 95\% CIs are \EoneCIwidthMin--\EoneCIwidthMax{} wide (the paper reports none).
   \end{enumerate}
-  \vspace{0.4em}
+  \vspace{0.2em}
   \begin{alertblock}{Takeaway}
-    A high MC can come from label noise. MC alone cannot certify a synthetic test set.
+    A high $\MC$ can come from label noise --- proving why open-loop synthetic validation
+    fails and motivating our noise-aware (\texttt{RW-MC}) and few-shot debiased (\textbf{PPI}) method.
   \end{alertblock}
 \end{frame}
 
 % ---------------------------------------------------------------- 14. Experimental & Evaluation Plan
-\begin{frame}{8. Experimental \& evaluation plan: metrics, methods, and human check}
+\begin{frame}{8. Experimental \& evaluation plan: baselines, ablations \& PPI}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Methods \& metrics compared}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{Unfiltered vs.\ cleaned audit:} test 3 generators
-              (Qwen3-30B, Llama 4 Scout, Llama 3.3 70B) on MOCHA, RoSE, and CUS-QA.
-        \item \textbf{Error-level framing:} compare global/local and discernment-style
-              evaluation ideas beyond simple $\MC$.
-        \item \textbf{Metrics:} all 7 families (28 configs) + PhoBERT BERTScore
-              + 2 LLM judges (Qwen3-30B, Gemini).
+      \footnotesize\textbf{Baselines \& ablations}
+      \begin{itemize}\setlength\itemsep{2.5pt}
+        \item \textbf{Common Clean Intersection + 0--60\% Noise Injection:}
+              evaluate all 6 generators on their shared clean subset \& inject controlled
+              noise (fixes selection bias \& proves causality).
+        \item \textbf{Tier 1 vs.\ hard filtering:} compare \texttt{RW-MC} \&
+              \texttt{Family-MC} ($N=7$, 1k bootstrap) against $\MC_{\mathrm{all}}$ and naive $\MC_{\mathrm{filt}}$.
+        \item \textbf{Rank A/A* generalization:} compare against \textbf{DHP Discernment} \&
+              \textbf{Dual-Perspective Local Acc.}, plus a public audit of a Rank A/A* perturbation benchmark.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Blind human check (100 refs)}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{Sample:} 50 English (MOCHA) + 50 Vietnamese (SEAHORSE) $\times$ 6 levels $\times$ 2 raters.
-        \item \textbf{Protocol:} raters see the reference and one damaged text in random order
-              (without the requested level) and assign 0--5.
-        \item \textbf{Outputs:} requested $\times$ perceived confusion matrix and Krippendorff's $\alpha$.
+      \footnotesize\textbf{Human validation without author bias}
+      \begin{itemize}\setlength\itemsep{2.5pt}
+        \item \textbf{Tier 2 PPI few-shot budget curves:} test $n \in \{20, 50, 100, 200\}$
+              on gold human benchmarks (\textbf{MOCHA}, \textbf{RoSE}, \textbf{SEAHORSE}) ---
+              zero distribution mismatch, no author rating.
+        \item \textbf{Metrics \& circularity:} all 7 families (28 configs) + \textbf{PhoBERT}
+              + 2 LLM judges (Qwen3-30B, Gemini) to test generator $\times$ judge self-bias.
+        \item \textbf{Transparent qualitative error analysis:} publish verbatim collision/drift cases
+              (optional independent non-author volunteers if recruited).
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------- 15. Vietnamese Low-Resource Test Case
-\begin{frame}{8b. Vietnamese low-resource test case}
+\begin{frame}{8b. Vietnamese low-resource test case \& unified error taxonomy}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \small
-      \textbf{Human side:} SEAHORSE Vietnamese XL-Sum\\
-      2,497 articles ($\sim$2,000 with 2+ rated systems);
-      $h(x)$ = mean(attribution, main ideas).\\[0.6em]
-      \textbf{Synthetic side:} 500 refs $\times$ 6 levels $\times$ 3 generators
-      (Qwen3-30B, a Vietnamese 7B, Gemini) $\times$ zs/fs = 18k texts.\\[0.6em]
-      \textbf{Evaluators:} 7 families + PhoBERT BERTScore + 2 LLM judges
-      (testing generator--judge self-bias).
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \small\textbf{Vietnamese-specific damage}
-      \begin{itemize}
-        \item Tone mark that flips meaning:\\
-              \textit{ma / má / mà / mả / mã / mạ}\\
-              {\footnotesize ghost / mother / but / tomb / horse / rice seedling}
-        \item Pronoun or kinship-term swap
-        \item Broken multi-syllable word
+    \begin{column}{0.49\textwidth}
+      \scriptsize
+      \textbf{Unified length- \& language-aware taxonomy:}
+      \begin{itemize}\setlength\itemsep{1.5pt}
+        \item \textbf{Short-text QA (MOCHA):} fails via \hl{exact label collisions} (17.8--59.7\% duplicates).
+        \item \textbf{Long-text sum.\ (RoSE, SEAHORSE VI):} 0--1\% duplicates, but fails via
+              \hl{semantic drift}, tone flips, kinship swaps, and tokenizer bugs.
       \end{itemize}
-      \vspace{0.4em}
-      \footnotesize\textbf{Pitfall found:} standard ROUGE keeps only
-      \texttt{[a-z0-9]} and deletes Vietnamese accents.
+      \vspace{0.2em}
+      \textbf{Vietnamese-specific failure modes:}
+      \begin{itemize}\setlength\itemsep{1.5pt}
+        \item Tone mark flips meaning: \textit{ma / má / mà / mả / mã / mạ}
+              (ghost / mother / but / tomb / horse / seedling)
+        \item Pronoun/kinship swaps \& broken compounds.
+        \item Default ROUGE \texttt{[a-z0-9]} \hl{deletes VI accents}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \textbf{Constructive solutions on SEAHORSE VI:}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item \textbf{Accent-Aware VI ROUGE Patch:} Unicode-preserving Vietnamese
+              tokenizer + \textbf{PhoBERT} BERTScore.
+        \item \textbf{Tier 2 PPI Few-Shot Debiasing:} calibrated on $\sim$2,000 multi-system
+              SEAHORSE VI articles ($h(x)$ = mean of attribution \& main-idea coverage).
+        \item \textbf{Synthetic stress test:} 500 refs $\times$ 6 levels $\times$ 3 generators
+              (Qwen3-30B, VI 7B, Gemini) $\times$ zs/fs = 18k texts + 2 LLM judges
+              (testing generator--judge circularity).
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
@@ -490,23 +522,26 @@
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
       \footnotesize\textbf{Quantitative analysis}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{Noise simulation (0--60\%):} inject controlled collapses, swaps, and
-              copies to see which noise moves $\MC$.
-        \item \textbf{Statistical robustness:} 1,000-bootstrap CIs and family-level $\MC$ ($N=7$).
-        \item \textbf{Cross-dataset check:} repeat the English collision audit on CUS-QA and RoSE.
-        \item \textbf{Circularity matrix:} generator $\times$ LLM-judge interaction.
+      \begin{itemize}\setlength\itemsep{1.5pt}
+        \item \textbf{Common intersection \& 0--60\% noise curves:} isolate causal impact
+              of collapses, swaps, and copies on $\MC$ without selection bias.
+        \item \textbf{Method comparison:} \texttt{RW-MC} \& \texttt{Family-MC} ($N=7$)
+              vs.\ hard-filtered $\MC$, DHP Discernment, and Dual-Perspective Local Acc.
+        \item \textbf{PPI budget curves:} RMSE \& 95\% CI coverage vs.\ small-human-only
+              baseline across $n \in \{20, 50, 100, 200\}$.
+        \item \textbf{Circularity matrix:} generator $\times$ LLM-judge self-bias interaction.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
       \footnotesize\textbf{Qualitative analysis}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{Collision taxonomy:} verbatim copies ($L0=\text{Ref}$),
-              adjacent collapses ($L1=L2$), and extreme flips ($L0=L5$).
-        \item \textbf{Meaning drift:} non-duplicate errors where L0 ``paraphrase''
-              changes entities (e.g., \textit{property} $\to$ \textit{car}).
-        \item \textbf{Human confusion matrix:} requested vs.\ perceived levels 0--5.
-        \item \textbf{Vietnamese error analysis:} tone-mark, kinship, and ROUGE tokenizer bugs.
+      \begin{itemize}\setlength\itemsep{1.5pt}
+        \item \textbf{Length- \& language-aware taxonomy:} short-text collisions
+              ($L0=\text{Ref}$, $L1=L2$, $L0=L5$) vs.\ long-text semantic drift
+              (e.g., \textit{property} $\to$ \textit{car}).
+        \item \textbf{Vietnamese error analysis:} tone-mark flips, kinship swaps,
+              broken compounds, and before/after Accent-Aware ROUGE patch.
+        \item \textbf{Transparent verbatim audit log:} publish raw failure cases \&
+              diagnostics (no author blind-rating confusion matrix).
       \end{itemize}
     \end{column}
   \end{columns}
@@ -515,32 +550,32 @@
 % ---------------------------------------------------------------- 17. Future Work & Next Steps
 \begin{frame}{10. Future work, project plan, and team roles}
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \small\textbf{Future directions (beyond this baseline)}
+    \begin{column}{0.51\textwidth}
+      \footnotesize\textbf{Future directions (beyond this paper)}
       \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{New evaluation design:} move beyond single-number $\MC$ toward
-              noise-aware, per-error-type validation.
-        \item \textbf{Vietnamese evaluation:} accent-aware surface metrics and
-              open Vietnamese judge benchmarks.
-        \item \textbf{Verification:} lightweight \textbf{NLI} (Natural Language Inference)
-              or human filtering before trusting synthetic labels.
+        \item \textbf{Adaptive active sampling for PPI:} allocate the $n$-item human
+              budget to high-uncertainty strata to tighten CIs further.
+        \item \textbf{Beyond text NLG:} extend noise-aware meta-evaluation
+              (\texttt{RW-MC} + \textbf{PPI}) to multimodal (VLM) and code-generation metrics.
+        \item \textbf{Standardized multilingual suite:} release an open, accent-safe
+              meta-evaluation suite across additional low-resource languages.
       \end{itemize}
     \end{column}
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.46\textwidth}
       \footnotesize
-      \begin{tabular}{@{}lL{0.62\linewidth}@{}}
+      \begin{tabular}{@{}lL{0.64\linewidth}@{}}
         \toprule
         Phase & Focus \\
         \midrule
         Done     & English audit \& sanity-gate check \\
-        Next     & 0--60\% noise sim.\ \& statistical CIs \\
-        Upcoming & Vietnamese generation \& scoring \\
-        Final    & Blind human check \& error analysis \\
+        Next     & Tier 1/2 method (\texttt{RW-MC}, \textbf{PPI}) \& baselines \\
+        Upcoming & VI patch, SEAHORSE VI \& PPI curves \\
+        Final    & Public Rank-A audit \& error analysis \\
         \bottomrule
       \end{tabular}\\[0.6em]
       \textbf{Roles:} Pipeline/compute (Loc) \textperiodcentered{}
-      EN stats (Triet) \textperiodcentered{} VI pipeline \&
-      annotation/analysis (Khoa, Tuan)
+      EN stats \& Tier 1/2 estimators (Triet) \textperiodcentered{} VI patch,
+      PPI curves \& error analysis (Khoa, Tuan)
     \end{column}
   \end{columns}
 \end{frame}
@@ -579,7 +614,7 @@
     \textbf{Multilingual Reliability} (2025) \newline \emph{How Reliable is Multilingual LLM-as-a-Judge?} &
     Findings EMNLP 2025 & \textbf{CORE A*} (EMNLP) & Low-resource judge instability (VI motivation) \\[0.25em]
     \textbf{Confidence-Driven Inference} (2025) \newline \emph{Unconfident LLM Annotations\ldots} &
-    NAACL 2025 & \textbf{CORE A} & Combining LLM + small human audit w/ CIs \\[0.25em]
+    NAACL 2025 & \textbf{CORE A} & PPI-style LLM + small human audit w/ CIs \\[0.25em]
     \textbf{Self-Preference} (2024) \newline \emph{LLM Evaluators Favor Own Generations} &
     NeurIPS 2024 & \textbf{CORE A*} & Motivates generator $\times$ judge circularity \\[0.25em]
     \textbf{JUDGE-BENCH} (2025) / \textbf{TrustJudge} (2026) &

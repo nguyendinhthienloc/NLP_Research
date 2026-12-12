@@ -95,3 +95,24 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **What / Artifacts:** Updated `slides/slides.tex` (20 pages total in `slides/build/slides.pdf`) and `slides/script.md`: restored the dedicated Eigler et al. (2026) framework slide (0–5 damage levels, $\rsyn/\rhum/\MC$ equations, reported results), added a dedicated slide highlighting the 4 baseline flaws alongside DHP & Dual-Perspective, and removed the "4-page ACL Short Paper" / "possible paper baseline" framing in favor of course-project future directions beyond the baseline.
 - **AI Usage:** AI agent edited `slides/slides.tex` and `slides/script.md` and recompiled `slides/build/slides.pdf`.
 - **Verification:** `latexmk` LuaLaTeX build; Pending human review.
+
+
+### 2026-12-12 — AI-Assisted: Removed repeated formulas on Slide 4a and early result spoiler on Slide 4b
+- **What / Artifacts:** Updated `slides/slides.tex` and `slides/script.md` while keeping the `3c → 4a → 4b` order: replaced the 3 repeated equations ($\rsyn$, $\rhum$, $\MC$) on Slide 4a with a concise 3-step pipeline summary referencing Slide 3c, and removed the early `0.872 → 0.541` result spoiler from Slide 4b so the empirical drop lands on Slides 11–12. Recompiled `slides/build/slides.pdf` (20 pages).
+- **Rationale / Alternatives:** Improves presentation pacing and avoids redundant notation across adjacent slides per external slide review feedback.
+- **AI Usage:** AI agent edited `slides/slides.tex` and `slides/script.md` and ran `latexmk` per user request.
+- **Verification:** `latexmk` LuaLaTeX build exited 0 (20 pages, zero overfull warnings on pages 7–8); Pending human review.
+
+
+### 2026-12-12 — Pivot & Experiment: Reframed to Rank A/A* Method Paper (Noise-Aware & Debiased Meta-Evaluation) and ran E2–E6
+- **What / Artifacts:** Created branch `method-pivot-noise-aware-meta-eval`. Added 4 modular method components in `src/mcaudit/` (`diagnostics.py`, `vi_metrics.py`, `estimators.py`, `ppi_meta.py`) and 5 independent scripts in `scripts/` (`e2_intersection_and_noise.py`, `e3_rw_and_baselines.py`, `e4_ppi_debiasing.py`, `e5_vi_seahorse.py`, `e6_public_audit.py`), generating verified CPU outputs in `results/e2/`, `results/e3/`, `results/e4/`, `results/e5/`, `results/e6/` without touching `scripts/e1_*.py` or `results/e1/`. Refactored `slides/slides.tex` (with a new 4-column TikZ Method pipeline diagram, zero spoilers on Slides 4b and 6, 20 pages compiled to `slides/build/slides.pdf`), `slides/script.md`, `docs/plan.md`, and `docs/protocol.md`.
+- **Rationale / Alternatives:** Pivoted from a narrow empirical audit of Eigler et al. (ACL 2026 SRW) to an 80% Statistical Method + 20% Practical Tools paper directly addressing shared gaps of Eigler et al., DHP Benchmark (Findings NAACL 2025), and Dual-Perspective (ACL 2025). Eliminated author-run blind human rating to prevent confirmation bias, replacing it with zero-mismatch Tier 2 PPI few-shot human budget curves on gold benchmarks plus transparent verbatim qualitative error analysis.
+- **Key Verified Findings (E2–E6):**
+  - *E2 Common Clean Intersection (134/1,436 refs clean across all 6 generators):* Qwen 3 30B zs drops `0.872 -> 0.508` (`Δ = -0.364 [-0.447, -0.196]`), confirming the E1 drop is not a selection-bias artefact.
+  - *E2 Controlled Noise Injection (0–60% on clean Llama 3.3 70B fs, n=1,181):* `adjacent_collapse` monotonically inflates median MC (`0.730 -> 0.786 [0.766, 0.802]` at 60%, `Δ = +0.056`), providing causal proof of noise-driven MC inflation.
+  - *E3 Tier 1 & Baselines:* `DHP Eff-All (RW)` achieves stable `0.754–0.840` across all 6 generators; `Dual Local-Acc (RW)` removes Qwen-zs spurious inflation (`0.538` vs Qwen-fs `0.743`). Cross-dataset collision audit across 48 baseline files confirms short-QA vs long-summarization taxonomy: MOCHA `39.9%` (17.8–59.7%), CUS-QA `48.5%` (14.3–76.1%), RoSE `0.2%` (0.0–1.0%).
+  - *E4 Tier 2 PPI++ (MOCHA real human outputs, N=4,009, R=200):* At `n=100` (2.5% labels) with BLEURT-large proxy, `ppipp` cuts RMSE (`0.065` vs `0.078` human-only and `0.122` proxy-only), improves MC (`0.851` vs `0.730` proxy-only), and narrows 95% CI width (`0.264` vs `0.314`) at `93.3%` coverage.
+  - *E5 VI ROUGE Patch:* On tone-corrupted Vietnamese news summaries, default ASCII ROUGE scores `0.958` vs accent-aware `0.533` (`Δ = -0.425`); orthographic variants (`Hòa/Hoà`) normalize to `1.000` (vs `0.833`).
+  - *E6 Public Audit CLI:* Self-test passed end-to-end (`results/e6/self_test_audit.csv`).
+- **AI Usage:** Multi-agent orchestration (3 parallel subagents for method/experiments, slides/TikZ diagram, and plan/protocol docs) directed by human strategic pivot specification.
+- **Verification:** `scripts/e1_*.py` and `results/e1/` verified untouched; all E2–E6 scripts executed cleanly under `uv run --project envs/eval-torch`; `latexmk` LuaLaTeX build exited 0 (20 pages); Pending human review.

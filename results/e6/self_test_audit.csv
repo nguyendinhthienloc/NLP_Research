@@ -1,0 +1,2 @@
+set,n_refs,collision_rate,mean_unique_levels,mean_exact_dup_pairs,mean_adj_collapses,l0_eq_l5_rate,l0_eq_ref_rate,mean_adj_edit_ratio,mean_w_dup,mean_w_rel,mean_dhp_sig_adj_unw,mean_dhp_sig_adj_rw,mean_dual_local_acc_unw,mean_dual_local_acc_rw,mc_all,mc_filtered,rw_mc,dhp_mc_eff_all_rw,dual_mc_local_rw
+self_test_fixture,120,0.3,5.4,0.6,0.6,0.0,1.0,0.20518544196160385,0.9600000000000001,0.5786619405519232,0.9,0.9,0.7087499999999984,0.7096653443375378,1.0,1.0,1.0,1.0,1.0

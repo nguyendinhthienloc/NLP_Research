@@ -21,19 +21,19 @@
 - **Math & Statistical Terms:**
   - **$r_{\text{syn}}$:** *R-sin* (or *R synthetic*) · **$r_{\text{hum}}$:** *R-hum* (or *R human*)
   - **MC:** *M-C* (*meta-correlation*) · **$\Delta\text{MC}$:** *delta M-C*
-  - **$\rho$:** *roh* (Spearman's rho) · **$\alpha$:** *AL-fuh* · **$\ell$:** *level L*
-  - **Krippendorff's $\alpha$:** *KRIP-en-dorf's AL-fuh*
+  - **RW-MC / Family-MC:** *R-W-M-C* (*reliability-weighted M-C*) · *family M-C*
+  - **PPI:** *P-P-I* (*Prediction-Powered Inference*)
+  - **$\rho$:** *roh* (Spearman's rho) · **$\ell$:** *level L* · **$w_i$:** *weight W-I*
 - **Vietnamese Tone Example (Slide 15):**
   - *ma / má / mà / mả / mã / mạ*: level (*ma*), rising (*máh*), falling (*màh*), dipping (*mảh*), creaky rising (*mãh*), heavy/glottalized (*mạ*)
 
 ---
 
 ## Slide 1 — Title (~15 sec)
-> **Slide:** *How Much Can We Trust Synthetic Metric Validation?*
+> **Slide:** *Noise-Aware & Debiased Meta-Evaluation for Synthetic Metric Validation*
 
 Hello everyone. We are Loc, Triet, Khoa, and Tuan.
-Today we present: **How much can we trust synthetic metric validation?**
-We audit LLM-generated quality degradation for metric validation, with Vietnamese as our low-resource test case.
+Today we present our method paper: **Noise-Aware and Debiased Meta-Evaluation for Synthetic Metric Validation** — auditing label collisions, reliability weighting, and few-shot debiasing across English and Vietnamese.
 
 ---
 
@@ -45,7 +45,7 @@ The bottleneck is that human ratings are slow, costly, and mostly in English —
 When metrics are faulty, they pick the wrong models and fail silently in low-resource languages like Vietnamese.
 
 So our core question is:
-**Can LLM-generated synthetic mistakes replace human ratings when testing NLG metrics?**
+**Can LLM-generated synthetic mistakes reliably validate NLG metrics — and how can we debias them when label noise strikes?**
 
 ---
 
@@ -54,8 +54,8 @@ So our core question is:
 
 Here is the problem in plain terms:
 - **Goal:** Check whether synthetic damage levels $\ell \in \{0 \ldots 5\}$ rank metrics the same way human scores $h(x)$ do.
-- **Scope:** We audit existing metrics and LLM judges on English and Vietnamese. We do not train new metrics or build a leaderboard.
-- **Inputs & Outputs:** We take a reference $r$, LLM-damaged texts $x_\ell$, 28 metric setups, and human scores $h(x)$, and output metric rankings, meta-correlation ($\text{MC}$) with confidence intervals, and label-quality checks.
+- **Scope:** We audit and debias synthetic metric validation across English and Vietnamese for both automatic metrics and LLM judges. We do not train new NLG metrics or build a leaderboard.
+- **Inputs & Outputs:** We take a reference $r$, LLM-damaged texts $x_\ell$, 28 metric setups, and human scores $h(x)$, and output continuous reliability weights $w_i$, noise-aware $\text{RW-MC}$ and $\text{Family-MC}$ with 95% confidence intervals, and few-shot debiased rankings via $\text{PPI}$.
 
 In the example on the right, the reference is *"They left with prescriptions."*
 The LLM writes *"They left with medicine"* for Level 0, and outputs the **exact same sentence** for Levels 1 and 2 — injecting label noise directly into the evaluation.
@@ -87,15 +87,15 @@ On the neural side:
 ---
 
 ## Slide 6 — 3c. Background: Math Metrics (~40 sec)
-> **Slide:** *3c. Background: math metrics ($r_{\text{syn}}$, $r_{\text{hum}}$, MC, and $\alpha$)*
+> **Slide:** *3c. Background: math metrics ($r_{\text{syn}}$, $r_{\text{hum}}$, MC, and PPI)*
 
 Here are the math metrics we use:
 - **Spearman $\rho$** (*roh*) measures whether two rankings go in the same order, from $-1$ to $+1$.
 - **$r_{\text{syn}}^{(k)}$** (*R-sin*) checks if metric $k$ gives lower scores to higher damage levels.
 - **$r_{\text{hum}}^{(k)}$** (*R-hum*) checks if metric $k$ agrees with real human scores.
 - **MC** (*meta-correlation*) is the correlation between $r_{\text{syn}}$ and $r_{\text{hum}}$ across all 28 setups — telling us if synthetic labels rank metrics in the same order as humans.
-- **$\Delta\text{MC}$** (*delta M-C*) measures how much $\text{MC}$ drops after removing noisy items, with 1,000-resample 95% confidence intervals.
-- **Krippendorff's $\alpha$** (*AL-fuh*) measures how often our two human raters agree on the 0–5 damage labels.
+- **$\Delta\text{MC}$** (*delta M-C*) measures how much $\text{MC}$ shifts after accounting for noisy items, with 1,000-resample 95% confidence intervals.
+- **PPI Estimator** ($\hat{\theta}_{\text{PPI}} = \hat{\theta}_{\text{proxy}} + \hat{\Delta}_{\text{hum}}(n)$) uses a small human budget of $n$ labeled items to debias proxy or synthetic scores while keeping statistically valid 95% confidence intervals.
 
 ---
 
@@ -106,23 +106,21 @@ Let's walk through the framework used in the reference paper, *LLM as a Meta-Jud
 First, they take a reference and ask an LLM to damage it at six levels from 0 to 5:
 - Level 0 is a clean paraphrase, Level 1 is surface noise, Level 2 is omission, Level 3 is a minor entity error, Level 4 is a major swap or negation, and Level 5 is fluent but wrong.
 That damage level $\ell$ is used as the pseudo-label.
-Then, across 28 metric setups, they compute $r_{\text{syn}}$, $r_{\text{hum}}$, and the meta-correlation $\text{MC}$.
+Then, across 28 metric setups, they score both synthetic and human-rated outputs, apply the $r_{\text{syn}}$, $r_{\text{hum}}$, and $\text{MC}$ definitions from the previous slide, and treat high $\text{MC}$ as proof that synthetic data ranks metrics like humans do.
 They report high $\text{MC}$ on question answering — up to **0.956** on Czech CUS-QA and **0.872** on English MOCHA — while summarization and translation are much less stable.
 
 ---
 
-## Slide 8 — 4b. Flaws of the Baseline Paper & Related Work (~50 sec)
-> **Slide:** *4b. Flaws of the baseline paper & related work*
+## Slide 8 — 4b. Shared Methodological Gaps Across Baseline & Related Work (~50 sec)
+> **Slide:** *4b. Shared methodological gaps across baseline & related work*
 
-However, our audit uncovered four clear flaws in Eigler et al. (2026):
-1. **No label-quality check:** 17.8% to 59.7% of MOCHA references have identical text at two or more levels, including 27 cases where Level 0 equals Level 5.
-2. **The noisiest generator wins:** Qwen3 zero-shot gets their best reported $\text{MC}$ (**0.872**), which collapses to **0.541** once cleaned.
-3. **Statistical fragility:** they test 28 correlated setups that act like roughly 7 families, yet report zero confidence intervals.
-4. **Narrow coverage:** English and Czech only — missing Vietnamese and LLM-judge self-bias.
+Across Eigler et al. (2026) and two closely related perturbation benchmarks — **DHP Benchmark** (Findings of NAACL 2025) and **Dual-Perspective** (ACL 2025) — we identified four shared methodological gaps:
+1. **Unverified label collisions & noise:** 17.8% to 59.7% of MOCHA references have identical text at two or more levels (including 27 cases where Level 0 equals Level 5), yet prior work treats synthetic labels as 100% clean.
+2. **Statistical fragility & selection bias:** 28 correlated setups act like roughly 7 families with zero confidence intervals; and naive hard filtering drops up to 60% of items unevenly across generators.
+3. **Anchor dependence & circularity:** prior work relies on synthetic perturbations without checking generator–judge self-bias or debiasing against real system outputs.
+4. **English-only assumptions:** breaks on low-resource Vietnamese due to tone/diacritic flips, kinship swaps, and ROUGE's `[a-z0-9]` accent-stripping tokenizer.
 
-Two related works — **DHP Benchmark** (Findings of NAACL 2025) and **Dual-Perspective** (ACL 2025) — are similar in that they **also degrade reference texts across levels** (using hierarchical perturbations and global/local controlled errors) to test evaluators. However, both are English-only, test only LLM judges, and assume their degraded labels are 100% accurate.
-
-What our study does differently is: we audit the synthetic labels themselves (automatic duplicate checks plus a blind human audit), run 0–60% noise simulation with bootstrap confidence intervals, and test Vietnamese summarization with generator–judge circularity checks.
+We will show how severe this noise problem is on the baseline data before presenting our noise-aware and debiased method.
 
 ---
 
@@ -158,15 +156,15 @@ So we asked: **Does this noise change MC, and would anyone notice?**
 
 ---
 
-## Slide 12 — 6. Proposed Method & 5-Step Study (~50 sec)
-> **Slide:** *6. Proposed method: audit pipeline & 5-step study*
+## Slide 12 — 6. Proposed Method (~55 sec)
+> **Slide:** *6. Proposed method: noise-aware & debiased meta-evaluation*
 
-Here is our audit pipeline on MOCHA:
-We re-scored all 28 metric setups on the baseline's 6 synthetic sets, passed our exact-reproduction sanity gate ($|\Delta r_{\text{hum}}| \le 0.0002$, $|\Delta r_{\text{syn}}| \le 0.0005$), and compared $\text{MC}$ on all 1,436 references vs. after dropping references with duplicate levels.
-Qwen zero-shot $\text{MC}$ drops from **0.872** to **0.541** ($\Delta\text{MC} = -0.331$), and the best generator flips to **Qwen few-shot (0.807)**.
-
-Overall, our project has five plain-English steps:
-(1) English data audit, (2) 0–60% noise simulation, (3) statistical checks, (4) Vietnamese transfer, and (5) blind human check.
+To fix all four gaps, we propose a 3-component **Noise-Aware and Debiased Meta-Evaluation** framework — 80% statistical method plus 20% practical tools:
+- **Inputs:** synthetic perturbations $\{x_\ell\}$ across MOCHA, RoSE, CUS-QA, DHP, and SEAHORSE VI, alongside real system outputs with gold human scores $h(x)$ and proxy scores $f(x)$.
+- **Component A (Diagnostics & VI Patch):** our Collision & Drift Detector assigns continuous reliability weights $w_i \in [0,1]$ instead of dropping items harshly, while our Accent-Aware VI Patch fixes ROUGE's `[a-z0-9]` tokenizer and pairs it with PhoBERT.
+- **Component B (Tier 1 — Zero Extra Human Labels):** computes Reliability-Weighted $\text{RW-MC}$ and 7-family $\text{Family-MC}$ with 1,000-bootstrap confidence intervals, alongside DHP Discernment and Dual-Perspective Local Accuracy.
+- **Component C (Tier 2 — Few-Shot Debiasing):** applies a Prediction-Powered Inference ($\text{PPI}$) control-variate estimator on real system outputs using proxy scores $f(x)$ plus a small human budget ($n = 20$ to $200$) to produce debiased metric rankings with valid 95% confidence intervals.
+- **Output:** we compare $\text{MC}_{\text{all}}$, $\text{MC}_{\text{filt}}$, and $\text{RW-MC}$, compute $\Delta\text{MC}$ with 95% CIs, and check rank flips and PPI gains. Next, let's see our preliminary audit evidence proving why open-loop $\text{MC}$ fails.
 
 ---
 
@@ -188,41 +186,46 @@ Three clear takeaways:
 2. **Not a copy artefact:** dropping the 687 exact reference copies leaves $\text{MC}$ at **0.853** — the other duplicates drive the drop.
 3. **MC is statistically fragile:** 28 configs act like $\sim$7 families, and the paper reports no confidence intervals.
 
-**Takeaway:** A high $\text{MC}$ can come from label noise. $\text{MC}$ alone cannot certify a synthetic test set.
+**Takeaway:** A high $\text{MC}$ can come from label noise — proving why open-loop synthetic validation fails and motivating our noise-aware (`RW-MC`) and few-shot debiased (`PPI`) method.
 
 ---
 
-## Slide 15 — 8. Experimental & Evaluation Plan (~40 sec)
-> **Slide:** *8. Experimental & evaluation plan: metrics, methods, and human check*
+## Slide 15 — 8. Experimental & Evaluation Plan (~45 sec)
+> **Slide:** *8. Experimental & evaluation plan: baselines, ablations & PPI*
 
-For our evaluation plan:
-- **Methods & metrics:** We compare unfiltered vs. cleaned audits across 3 generators on MOCHA, RoSE, and CUS-QA, explore error-level and global/local evaluation beyond simple $\text{MC}$, and test all 7 metric families plus PhoBERT BERTScore and 2 LLM judges.
-- **Blind human check:** Two raters will blindly label 50 English (MOCHA) and 50 Vietnamese (SEAHORSE) references across all 6 levels in random order, giving us a requested-vs.-perceived confusion matrix and Krippendorff's $\alpha$.
+Here is our experimental plan, designed to avoid selection bias and author-rating bias:
+- **Baselines & ablations:** We evaluate all 6 generators on their **Common Clean Intersection** and run **0–60% Controlled Noise Injection** to prove causality without selection bias. We compare Tier 1 `RW-MC` and `Family-MC` ($N=7$) against naive hard filtering, and benchmark against DHP Discernment and Dual-Perspective Local Accuracy — plus a public audit of a Rank A/A* perturbation benchmark.
+- **Human validation without author bias:** Instead of author-run blind rating, we run **Tier 2 PPI few-shot budget curves** ($n \in \{20, 50, 100, 200\}$) directly on gold human benchmarks (MOCHA, RoSE, SEAHORSE) with zero distribution mismatch, test generator $\times$ judge circularity, and publish a transparent verbatim qualitative error log.
 
 ---
 
-## Slide 16 — 8b. Vietnamese Low-Resource Test Case (~40 sec)
-> **Slide:** *8b. Vietnamese low-resource test case*
+## Slide 16 — 8b. Vietnamese Low-Resource Test Case (~45 sec)
+> **Slide:** *8b. Vietnamese low-resource test case & unified error taxonomy*
 
-On the Vietnamese side, we use SEAHORSE summaries and generate 18,000 synthetic texts across Qwen3-30B, a Vietnamese 7B model, and Gemini, testing generator–judge self-bias.
-We also add Vietnamese-specific damage: tone-mark flips (*ma / má / mà / mả / mã / mạ*), pronoun/kinship swaps, and broken multi-syllable words — after fixing ROUGE's accent-stripping tokenizer.
+Our analysis reveals a **unified length- and language-aware error taxonomy**: short-text QA (MOCHA) fails via exact label collisions, whereas long-text summarization (RoSE and SEAHORSE VI) has almost no exact duplicates, but fails via semantic drift, tone-mark flips (*ma / má / mà / mả / mã / mạ*), kinship swaps, broken compounds, and ROUGE's `[a-z0-9]` accent-stripping bug.
+
+On SEAHORSE VI ($\sim$2,000 multi-system articles), we apply two constructive fixes: our **Accent-Aware VI ROUGE Patch** plus PhoBERT, and **Tier 2 PPI Few-Shot Debiasing**, stress-tested across 18,000 synthetic summaries from Qwen3-30B, a Vietnamese 7B model, and Gemini.
 
 ---
 
 ## Slide 17 — 9. Result Analysis Plan (~40 sec)
 > **Slide:** *9. Result analysis plan: quantitative & qualitative*
 
-Our analysis combines:
-- **Quantitative:** 0–60% noise simulation to see which noise moves $\text{MC}$; 1,000-bootstrap confidence intervals and family-level $\text{MC}$; cross-dataset checks on CUS-QA and RoSE; and a generator $\times$ judge circularity matrix.
-- **Qualitative:** a collision taxonomy ($L0=\text{Ref}$, $L1=L2$, $L0=L5$), meaning-drift cases (*property* $\to$ *car*), human confusion matrices, and Vietnamese tone/kinship/tokenizer error analysis.
+Our analysis plan has two parts:
+- **Quantitative:** Common Intersection and 0–60% noise curves to isolate causal noise impact; `RW-MC` and `Family-MC` vs. hard-filtered $\text{MC}$, DHP Discernment, and Dual-Perspective Local Accuracy; **PPI budget curves** comparing RMSE and 95% CI coverage against a small-human-only baseline; and a generator $\times$ judge circularity matrix.
+- **Qualitative:** our length- and language-aware error taxonomy (collisions vs. semantic drift), Vietnamese tone/kinship/tokenizer error analysis before and after our patch, and a transparent verbatim audit log of raw failure cases.
 
 ---
 
 ## Slide 18 — 10. Future Work & Project Plan (~35 sec)
 > **Slide:** *10. Future work, project plan, and team roles*
 
-Moving beyond this baseline, our future directions include designing noise-aware, per-error-type validation instead of relying on a single $\text{MC}$ number, building accent-aware Vietnamese metrics, and adding lightweight NLI or human filtering before trusting synthetic labels.
-Our English audit is complete; next we run the 0–60% noise simulation and statistical CIs, followed by Vietnamese generation and the blind human check.
+Because noise-aware weighting, PPI debiasing, and the Vietnamese ROUGE patch are now core parts of our proposed method, our future work looks further ahead:
+- **Adaptive active sampling for PPI** to focus the $n$-item human budget on high-uncertainty items.
+- **Beyond text NLG**, extending `RW-MC` and `PPI` to multimodal VLM and code-generation metrics.
+- **A standardized multilingual meta-evaluation suite** across more low-resource languages.
+
+Our English audit is complete; next we implement the Tier 1/2 estimators and noise baselines, followed by the Vietnamese patch and PPI curves, and finally the public Rank-A audit and verbatim error analysis.
 
 ---
 
