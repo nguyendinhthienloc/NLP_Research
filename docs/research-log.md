@@ -152,3 +152,15 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale / Alternatives:** `vinai/phobert-*` is gated on Hugging Face, capped at 256 tokens (truncating long SEAHORSE summaries), and requires manual VnCoreNLP word segmentation; mBERT and XLM-R support 512 tokens, require no manual segmentation, match the baseline's multilingual BERTScore convention, and are 100% open/ungated for reproducibility.
 - **AI Usage:** AI agent generated the Colab notebook and synchronized slides, paper scaffold, and docs per user request.
 - **Verification:** HF API confirmed ungated status (`gated=False`) for all 4 Phase 2 models; `latexmk` build check on `slides/` and `paper/`; Pending human review.
+
+
+### 2026-12-12 — Experiment & Finding: Phase 2 Colab T4 complete (real 4-bit LLM Judges Qwen2.5-7B & Llama-3.1-8B + mBERT/XLM-R BERTScore on SummEval & SEAHORSE VI)
+- **What / Artifacts:** Pulled all 9 Colab T4 outputs from Google Drive (`NLP_Research_Phase2`) into `results/phase2/`: `ppi_{summeval,seahorse_vi}_{qwen25_7b,llama31_8b}.csv`, `seahorse_vi_bertscore.parquet`, and `judge_{qwen25_7b,llama31_8b}_{summeval,seahorse_vi}.parquet`.
+- **Key Verified Findings:**
+  - *SEAHORSE VI evaluator `r_hum` (`N = 4,887` BERTScore; `N = 1,500` judges):* `Qwen2.5-7B-Instruct` (`0.370`, 100% parse) leads all metrics; Accent-Aware VI ROUGE-1 (`0.310`) outperforms both `mBERT` (`0.302`) and `XLM-R-base` (`0.282`, mean `0.987` anisotropy); `Llama-3.1-8B-Instruct` (`0.268`, 97.5% parse) exhibits severe leniency/rating-scale collapse (`75–80%` of outputs scored `4` on both SummEval and SEAHORSE VI).
+  - *Real LLM-as-a-Judge `PPI++` vs. `PPI` ($\lambda=1$) vs. `proxy_only` (`R = 200`):*
+    - `Qwen2.5-7B` `proxy_only` has severe bias (`RMSE = 0.266` on SEAHORSE VI, `0.151` on SummEval).
+    - Standard `ppi` ($\lambda=1$) degrades below `human_only` on discrete 1–5 LLM judges (`0.089` vs `0.080` at $n=100$ on SEAHORSE VI; `0.090` vs `0.078` on SummEval).
+    - **`ppipp` (adaptive $\hat{\lambda}_k$) strictly beats both `human_only` and `ppi` across $n \in \{50, 100, 200\}$** on both SummEval and SEAHORSE VI (`0.077` vs `0.080` at $n=100$ and `0.050` vs `0.053` at $n=200$ on SEAHORSE VI; `0.075` vs `0.078` at $n=100$ and `0.050` vs `0.052` at $n=200$ on SummEval) with `92.3%–95.5%` empirical 95% CI coverage, and safely shrinks $\hat{\lambda}_k \approx 0.18$ under Llama-3.1-8B's score collapse.
+- **AI Usage:** Colab T4 notebook executed by user; AI agent pulled Drive outputs via `gdrive`, analyzed results, and logged findings.
+- **Verification:** All 9 files downloaded cleanly to `results/phase2/`; parse rates and correlations verified via script; Pending human review.
