@@ -1,7 +1,11 @@
-% Owners: C (E4), D (E5 Vietnamese half)
-\section{Vietnamese Case Study}
+% Owners: C (Khoa, Tuan)
+\section{Vietnamese Case Study and Qualitative Analysis}
 \label{sec:vietnamese}
-\todo{Human side: SEAHORSE Vietnamese, XL-Sum subset \citep{hasan-etal-2021-xl}; exclude reference rows; $h(x)$ = mean(attribution, main ideas).}
-\todo{Synthetic side: 500 references, 3 generators $\times$ 2 prompting modes; Vietnamese operators (tone marks, e.g.\ \foreignlanguage{vietnamese}{ma / má / mà / mả / mã / mạ}; pronoun or kinship swaps; broken words).}
-\todo{Evaluators: baseline families + PhoBERT BERTScore + 2 LLM judges; generator $\times$ judge circularity ablation.}
-\todo{MC with and without the fidelity filter; E5 Vietnamese audit.}
+
+\todo{Present real SEAHORSE Vietnamese evaluation ($N=4{,}887$ system summaries across $2{,}144$ articles, $h = (\text{Q4}+\text{Q5})/2$):}
+\begin{itemize}
+  \item \textbf{Accent-Aware ROUGE Patch:} Default ASCII \texttt{[a-z0-9]} inflates raw ROUGE-1 by $+0.197$ ($0.523$ vs.\ $0.326$) and ROUGE-L by $+0.099$ ($0.371$ vs.\ $0.272$); our Unicode-preserving tokenizer improves $\rhum$ on ROUGE-1 ($0.280 \to 0.310$, $+0.030$) and ROUGE-L ($0.270 \to 0.291$, $+0.021$).
+  \item \textbf{Transparent $n$-gram sparsity trade-off:} Explicitly report and explain why ROUGE-2 ($-0.011$) and ROUGE-4 ($-0.025$) dip slightly when accents are preserved---higher lexical sparsity at longer $n$-grams (mean ROUGE-4 $= 0.049$), whereas ASCII fragmentation accidentally mimics character $n$-gram overlap (like chrF).
+  \item \textbf{Vietnamese error operators \& circularity:} \tbd{Add generator $\times$ LLM-judge circularity matrix and PhoBERT BERTScore results once GPU/API runs finish.}
+  \item \textbf{Transparent qualitative error catalog:} Publish verbatim examples of tone flips (\foreignlanguage{vietnamese}{ma / má / mà / mả / mã / mạ}), kinship swaps, and semantic drift (\textit{property} $\to$ \textit{car}) without claiming author-run blind rating.
+\end{itemize}

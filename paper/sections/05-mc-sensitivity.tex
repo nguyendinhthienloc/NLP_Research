@@ -1,5 +1,39 @@
 % Owner: B (Triet)
-\section{Can Meta-Correlation Detect Label Noise?}
-\label{sec:sensitivity}
-\todo{E2: controlled noise injection on the cleanest items, 0--60\%, two corruption types (random relabel; duplicate-style). Plot MC with CIs vs.\ noise rate.}
-\todo{Interpretation: what MC can and cannot certify.}
+\section{Noise-Aware and Debiased Meta-Evaluation}
+\label{sec:method}
+
+To address both synthetic perturbation noise and the scarcity of human labels without introducing selection bias or distribution mismatch, we propose a three-component framework implemented in \texttt{src/mcaudit/}.
+
+\subsection{Component A: Diagnostics and Vietnamese Metric Patch}
+\paragraph{Continuous Reliability Weights.}
+For each reference $r_i$ with six synthetic levels $\{x_{i,\ell}\}_{\ell=0}^5$, let $n_{\mathrm{dup}}(i) = \sum_{0 \le a < b \le 5} \mathbb{I}[x_{i,a} = x_{i,b}] \in \{0,\ldots,15\}$ denote the exact collision pair count. Rather than hard-dropping colliding references (which discards up to 59.7\% of data unevenly across generators), we assign each reference an exponential reliability weight:
+\begin{equation}
+  w_i = \exp\big(-\alpha \, n_{\mathrm{dup}}(i)\big) \in (0, 1],
+  \label{eq:weight}
+\end{equation}
+with default $\alpha = 2$ (sensitivity across $\alpha \in \{0.5, 1, 2, 3, 5\}$ is ablated in \S\ref{sec:results}).
+
+\paragraph{Accent-Aware Vietnamese ROUGE Patch.}
+Standard \texttt{rouge\_scorer} tokenizes via \texttt{[a-z0-9]+}, which strips Vietnamese diacritics and splits accented syllables into ASCII fragments. We normalize text to Unicode NFC with canonical Vietnamese tone placement (e.g., mapping \foreignlanguage{vietnamese}{hoà $\to$ hòa}) and tokenize on Unicode word boundaries (\texttt{[\textasciicircum\textbackslash W\_]+}) before computing exact ROUGE-1/2/4/L F1.
+
+\subsection{Component B: Tier~1 Zero-Label Estimators}
+\paragraph{Reliability-Weighted and Stratified Meta-Correlation.}
+Given per-item scores $m_k(x_{i,\ell})$ and reference weights $w_i$, we define two noise-aware estimators requiring zero additional human labels:
+\begin{align}
+  \rsyn^{(k,\mathrm{RW})} &= \rho_{w}\!\big(m_k(x_{i,\ell}),\, -\ell\big), \label{eq:rw-rsyn}\\
+  \tilde{r}_{\mathrm{syn}}^{(k,\mathrm{RW})} &= \frac{\sum_{i=1}^{N} w_i \, \rho\!\big(\{m_k(x_{i,\ell})\}_{\ell=0}^5,\, \{-\ell\}_{\ell=0}^5\big)}{\sum_{i=1}^{N} w_i}, \label{eq:strat-rw}
+\end{align}
+where $\rho_w$ is weighted Spearman correlation (weighted average ranks followed by weighted Pearson correlation) and constant-score references contribute $\rho = 0$ in Eq.~\eqref{eq:strat-rw}. Correlating Eq.~\eqref{eq:rw-rsyn} or Eq.~\eqref{eq:strat-rw} against $\rhum$ yields $\RWMC$ and $\SRWMC$, respectively. Unlike pooled $\rsyn$, $\SRWMC$ eliminates cross-reference difficulty confounding.
+
+\paragraph{Family-Level Aggregation and Paired Bootstrap.}
+Because the 28 baseline configurations form 7 highly correlated families (4 variants each), we also report $\FamMC$ ($N=7$, averaging $\rsyn$ and $\rhum$ within each family before rank correlation) alongside 1{,}000-replicate paired cluster bootstrap 95\% CIs resampling references and human units jointly.
+
+\subsection{Component C: Tier~2 Few-Shot Debiasing via $\PPI$}
+To ground metric rankings in real human judgments at minimal annotation cost---without pairing synthetic perturbations against real system outputs---we apply Prediction-Powered Inference \todo{cite Angelopoulos et al.\ (2023/2024) PPI / PPI++ in custom.bib} directly on real system outputs $\{y_j\}_{j=1}^{N}$. Let $f(y_j)$ be a cheap proxy score (e.g., an LLM-as-a-Judge or held-out neural metric) available on all $N$ outputs, and let $h(y_j)$ be gold human ratings observed on a small random subset $\mathcal{L}$ of size $n \ll N$ ($n \in \{20, 50, 100, 200\}$).
+
+For each metric $m_k$, letting $\theta_k = \mathrm{corr}(m_k(y), h(y))$ on rank-standardized scores, the $\PPI$ control-variate estimator is:
+\begin{equation}
+  \hat{\theta}_{\PPI}^{(k)} = \hat{\theta}_{\mathrm{proxy,all}}^{(k)} + \hat{\lambda}_k \Big(\hat{\theta}_{\mathrm{hum},\mathcal{L}}^{(k)} - \hat{\theta}_{\mathrm{proxy},\mathcal{L}}^{(k)}\Big),
+  \label{eq:ppipp}
+\end{equation}
+where $\hat{\lambda}_k \in [0, 1]$ is the variance-minimizing tuning parameter estimated from the influence functions on $\mathcal{L}$, paired with finite-population-corrected Student-$t$ 95\% confidence intervals.

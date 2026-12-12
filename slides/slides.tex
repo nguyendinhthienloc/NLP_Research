@@ -501,15 +501,15 @@
     \end{column}
     \begin{column}{0.48\textwidth}
       \scriptsize
-      \textbf{Constructive solutions on SEAHORSE VI:}
+      \textbf{Constructive solutions on SEAHORSE VI ($N=4{,}887$):}
       \begin{itemize}\setlength\itemsep{2pt}
-        \item \textbf{Accent-Aware VI ROUGE Patch:} Unicode-preserving Vietnamese
-              tokenizer + \textbf{PhoBERT} BERTScore.
-        \item \textbf{Tier 2 PPI Few-Shot Debiasing:} calibrated on $\sim$2,000 multi-system
-              SEAHORSE VI articles ($h(x)$ = mean of attribution \& main-idea coverage).
+        \item \textbf{Accent-Aware VI ROUGE Patch:} fixes ASCII raw-score inflation
+              ($+0.197$ on R1) and improves $\rhum$ on \textbf{ROUGE-1} ($+0.030$)
+              \& \textbf{ROUGE-L} ($+0.021$); R2/R4 dip slightly due to $n$-gram sparsity.
+        \item \textbf{Tier 2 PPI++ Debiasing:} calibrated on 2,144 SEAHORSE VI articles
+              ($h(x)$ = mean of attribution \& main-idea coverage; cuts RMSE \& CI width $\sim$23\% at $n=100$).
         \item \textbf{Synthetic stress test:} 500 refs $\times$ 6 levels $\times$ 3 generators
-              (Qwen3-30B, VI 7B, Gemini) $\times$ zs/fs = 18k texts + 2 LLM judges
-              (testing generator--judge circularity).
+              + \textbf{PhoBERT} + 2 LLM judges (testing generator--judge circularity).
       \end{itemize}
     \end{column}
   \end{columns}
@@ -523,10 +523,10 @@
       \begin{itemize}\setlength\itemsep{1.5pt}
         \item \textbf{Common intersection \& 0--60\% noise curves:} isolate causal impact
               of collapses, swaps, and copies on $\MC$ without selection bias.
-        \item \textbf{Method comparison:} \texttt{Stratified} vs.\ pooled \texttt{RW-MC} \&
-              \texttt{Family-MC} ($N=7$) vs.\ hard-filtered $\MC$, DHP Discernment, and Dual-Perspective Local Acc.
-        \item \textbf{PPI++ budget curves:} RMSE \& 95\% CI coverage vs.\ small-human-only
-              across $n \in \{20, 50, 100, 200\}$ on 4 multi-task benchmarks.
+        \item \textbf{Method comparison \& $\alpha$ ablation:} \texttt{Stratified} vs.\ pooled \texttt{RW-MC}
+              ($\alpha \in \{0.5\ldots 5\}$) \& \texttt{Family-MC} ($N=7$) vs.\ DHP and Dual-Perspective.
+        \item \textbf{PPI++ budget curves:} RMSE \& 95\% CI coverage vs.\ \texttt{proxy\_only}
+              \& \texttt{human\_only} across $n \in \{20\ldots 200\}$ on 4 real human benchmarks (zero-leakage proxies).
         \item \textbf{Circularity matrix:} generator $\times$ LLM-judge self-bias interaction.
       \end{itemize}
     \end{column}
@@ -537,7 +537,7 @@
               ($L0=\text{Ref}$, $L1=L2$, $L0=L5$) vs.\ long-text semantic drift
               (e.g., \textit{property} $\to$ \textit{car}).
         \item \textbf{Vietnamese error analysis:} tone-mark flips, kinship swaps,
-              broken compounds, and before/after Accent-Aware ROUGE patch.
+              Accent-Aware ROUGE gains (R1/RL) \& honest $n$-gram sparsity trade-off (R2/R4).
         \item \textbf{Transparent verbatim audit log:} publish raw failure cases \&
               diagnostics (no author blind-rating confusion matrix).
       \end{itemize}

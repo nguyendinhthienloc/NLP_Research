@@ -1,7 +1,7 @@
 % Paper draft. Build: `latexmk` inside paper/ (LuaLaTeX, see latexmkrc). Output: build/main.pdf
 % Based on the official ACL LuaLaTeX template (github.com/acl-org/acl-style-files, commit d5adc82).
 % Each section lives in sections/ and has ONE owner (see the team plan). Owners draft with real
-% numbers; agents may polish language only, and AI assistance is disclosed in the checklist.
+% numbers from scripts/ and results/; AI assistance is disclosed in the checklist & docs/research-log.md.
 \documentclass[11pt]{article}
 
 % "review" for ARR submission (anonymous); "preprint" for arXiv; "final" for camera-ready.
@@ -10,22 +10,32 @@
 \usepackage{microtype}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
 
 % LuaLaTeX fonts: Times-like Latin with full Vietnamese coverage.
 \usepackage[english]{babel}
 \babelprovide[import]{vietnamese}
 \babelfont{rm}{TeXGyreTermesX}
 
+% Shared notation macros (keep synchronized with slides/slides.tex and docs/protocol.md)
 \newcommand{\rsyn}{r_{\mathrm{syn}}}
 \newcommand{\rhum}{r_{\mathrm{hum}}}
 \newcommand{\MC}{\mathrm{MC}}
-% Visible draft marker; remove all before submission (grep for \todo).
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\DeltaMC}{\Delta\mathrm{MC}}
+\newcommand{\RWMC}{\mathrm{RW\text{-}MC}}
+\newcommand{\SRWMC}{\mathrm{Stratified\text{-}RW\text{-}MC}}
+\newcommand{\FamMC}{\mathrm{Family\text{-}MC}}
+\newcommand{\PPI}{\mathrm{PPI\text{++}}}
 
-\title{How Much Can We Trust Synthetic Metric Validation?\\
-  Auditing LLM-Generated Quality Degradation, with Vietnamese as a Low-Resource Test Case}
+% Visible draft markers; remove all before submission (grep for \todo or \tbd).
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\tbd}[1]{\textcolor{blue}{[TBD: #1]}}
+
+\title{Noise-Aware and Debiased Meta-Evaluation for Synthetic Metric Validation}
 
 \author{Anonymous submission}
 

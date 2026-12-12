@@ -1,5 +1,9 @@
-% Owner: B (Triet)
-\section{A Protocol for Trustworthy Synthetic Validation}
-\label{sec:protocol}
-\todo{E3: bootstrap CIs over references; family-level MC (7 points); stratified vs.\ pooled $\rsyn$; MOCHA, CUS-QA, RoSE.}
-\todo{Which of the baseline conclusions survive the protocol.}
+% Owner: B (Triet) & C (Khoa/Tuan)
+\section{Main Experimental Results}
+\label{sec:results}
+
+\todo{Table 1 -- Tier~1 comparison on MOCHA, CUS-QA, and RoSE: compare $\MC_{\mathrm{all}}$, $\MC_{\mathrm{filt}}$, $\MC_{\mathrm{inter}}$, $\RWMC$ ($e^{-\alpha n_{\mathrm{dup}}}$), $\SRWMC$, $\FamMC$ ($N=7$), DHP Discernment, and Dual-Perspective Local Accuracy with 95\% bootstrap CIs.}
+
+\todo{Table 2 -- Sensitivity ablation of $\alpha \in \{0.5, 1, 2, 3, 5\}$ in Eq.~\eqref{eq:weight} showing stability across datasets (no overfitting to MOCHA).}
+
+\todo{Figure/Table 3 -- Tier~2 $\PPI$ few-shot budget curves ($n \in \{20, 50, 100, 200\}$, $R=200$) across real human benchmarks: MOCHA (QA, $N=4{,}009$), SummEval (EN Sum., $N=1{,}600$), RoSE (EN Sum.), and SEAHORSE Vietnamese ($N=4{,}887$), with both held-out neural metric and LLM-as-a-Judge proxies. Report \texttt{proxy\_only}, \texttt{human\_only}, \texttt{ppi}, and \texttt{ppipp} (RMSE, MC to oracle, 95\% CI coverage, and mean CI width).}

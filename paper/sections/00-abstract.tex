@@ -1,4 +1,10 @@
-% Owner: D (writes last, after results are in).
+% Owner: D (writes last, after all final numbers are locked).
 \begin{abstract}
-\todo{Abstract: problem (metric validation needs human labels), the baseline idea (synthetic damage levels + meta-correlation), our finding (MC cannot see 20--60\% label noise), our protocol, Vietnamese transfer. Write after Sec.~4--7 have numbers.}
+\todo{Draft 150--200 words after Sec.~4--7 numbers are finalized:}
+\begin{itemize}
+  \item \textbf{Problem:} Automatic NLG metric validation relies on scarce human judgments; recent work replaces them with LLM-generated synthetic perturbations and Meta-Correlation ($\MC$).
+  \item \textbf{Crack:} Auditing open-loop synthetic validation reveals severe label collisions on short-text QA (17.8--76.1\% on MOCHA/CUS-QA), where removing collisions drops the baseline's top generator (Qwen3-30B zero-shot) from $\MC = 0.872$ to $0.541$ ($0.508$ on the common clean intersection) and flips the best generator.
+  \item \textbf{Method:} We propose \textbf{Noise-Aware and Debiased Meta-Evaluation}: (A) collision diagnostics with exponential reliability weights $w_i = e^{-\alpha n_{\mathrm{dup}}}$ and an accent-aware Vietnamese ROUGE tokenizer; (B) Tier~1 zero-label estimators ($\SRWMC$ and 7-family $\FamMC$ with bootstrap CIs); and (C) Tier~2 few-shot human debiasing via $\PPI$ on real system outputs ($n \in \{20\ldots 200\}$) with zero distribution mismatch.
+  \item \textbf{Results:} Summarize verified gains across MOCHA, SummEval, RoSE, and SEAHORSE Vietnamese \tbd{insert final LLM-judge proxy numbers}.
+\end{itemize}
 \end{abstract}

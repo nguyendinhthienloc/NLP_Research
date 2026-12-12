@@ -1,8 +1,17 @@
 % Owner: D
 \section{Introduction}
 \label{sec:intro}
-\todo{Why metric validation needs human judgments; scarcity outside English.}
-\todo{Synthetic validation \citep{eigler-etal-2026-meta-judge} and its promise.}
-\todo{The crack: byte-identical texts at different damage levels; the noisiest generator gets the best MC.}
-\todo{Contributions (match the plan): (1) fidelity audit, (2) noise-injection curve, (3) protocol, (4) Vietnamese transfer, (5) released data.}
-\todo{Frame the claim around degradation-based validation in general, not one paper.}
+
+\todo{Paragraph 1 -- Motivation: Automatic NLG metrics (BLEU, ROUGE, BERTScore, BLEURT, COMET, LLM-as-a-Judge) are trusted only insofar as they correlate with human judgments ($\rhum$). Human ratings are costly and English-heavy, leaving low-resource languages like Vietnamese underserved.}
+
+\todo{Paragraph 2 -- Failure of open-loop synthetic validation: Recent perturbation-based frameworks \citep{eigler-etal-2026-meta-judge} ask LLMs to degrade references across levels $\ell \in \{0,\ldots,5\}$ and certify synthetic sets via Meta-Correlation ($\MC$). However, our audit shows that 17.8--59.7\% of MOCHA references (and up to 76.1\% on CUS-QA) contain byte-identical text at different levels, and the noisiest generator (Qwen3-30B zero-shot) paradoxically achieves the highest reported $\MC$ (0.872), which collapses to 0.541 once cleaned (0.508 on the 134-reference common clean intersection).}
+
+\todo{Paragraph 3 -- Broader methodological gap: Contrast distinct failure modes across Eigler et al.\ (short-text LLM collisions + pooling confound), DHP Benchmark (rule-based edits avoid exact collisions but lack human-score grounding and CIs), and Dual-Perspective (avoids collisions via synthetic global/local sets but relies on an English anchor set with no few-shot human debiasing).}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+  \item \textbf{Preliminary Audit \& Causal Proof (\S\ref{sec:audit}):} We quantify label collisions across MOCHA, CUS-QA, RoSE, DHP, and Dual-Perspective, establish boundary conditions (short-text LLM prompting vs.\ rule-based/long-text), eliminate selection bias via the common clean intersection, and prove causally via 0--60\% noise injection that adjacent collapses inflate $\MC$.
+  \item \textbf{Noise-Aware Tier~1 Estimators (\S\ref{sec:method}):} We introduce exponential reliability weighting ($w_i = e^{-\alpha n_{\mathrm{dup}}}$), $\SRWMC$ (jointly removing label collisions and cross-reference pooling confounds), and 7-family $\FamMC$ with paired cluster bootstrap CIs.
+  \item \textbf{Few-Shot Debiased Tier~2 Meta-Evaluation (\S\ref{sec:method}, \S\ref{sec:results}):} We adapt Prediction-Powered Inference ($\PPI$) to rank-correlation meta-evaluation on real human-rated outputs ($n \in \{20\ldots 200\}$), cutting RMSE by \tbd{15--25\%} and narrowing 95\% CIs by \tbd{16--24\%} across MOCHA, SummEval, RoSE, and SEAHORSE Vietnamese with valid empirical coverage.
+  \item \textbf{Vietnamese Transfer \& Open Toolkit (\S\ref{sec:vietnamese}):} We release \texttt{src/mcaudit/}, including an accent-aware Vietnamese ROUGE tokenizer that fixes \texttt{[a-z0-9]} accent stripping on SEAHORSE Vietnamese ($N=4{,}887$), alongside a transparent analysis of the $n$-gram sparsity trade-off on ROUGE-2/4.
+\end{enumerate}

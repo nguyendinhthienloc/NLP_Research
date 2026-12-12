@@ -1,6 +1,11 @@
-% Owners: A (E1 numbers), D (E5 human audit)
-\section{How Faithful Are Synthetic Damage Labels?}
+% Owner: B (Triet)
+\section{Preliminary Audit and Causal Noise Analysis}
 \label{sec:audit}
-\todo{E1: duplicate rates per generator and split (validation split for MC comparisons).}
-\todo{E1: MC recomputed on all items vs.\ filtered items (drop whole reference group; row-drop as sensitivity), with bootstrap CIs. Sanity gate vs.\ the paper.}
-\todo{E5 (English half): blind rubric labeling, requested $\times$ perceived confusion matrix, Krippendorff alpha. Show non-duplicate fidelity errors.}
+
+\todo{Present E1 exact reproduction on MOCHA validation ($|\Delta\rhum| \le 0.0002$, $|\Delta\rsyn| \le 0.0005$ across all 28 configs) and the collision breakdown table (17.8--59.7\%, including 27 \texttt{L0=L5} cases in Qwen3-30B zero-shot). Include auto-generated table from \texttt{results/e1/mc.csv}.}
+
+\todo{Present E2 Common Clean Intersection ($n=134/1{,}436$ references clean across all 6 generators simultaneously): Qwen3-30B zero-shot drops from $0.872$ to $0.508$ ($\Delta = -0.364$, 95\% CI $[-0.447, -0.196]$), proving the drop is not a selection-bias artefact.}
+
+\todo{Present E2 Controlled Noise Injection (0--60\%, $R=50$ replicates on clean Llama~3.3~70B few-shot, $n=1{,}181$): \texttt{adjacent\_collapse} monotonically inflates median $\MC$ from $0.730$ to $0.786$ ($[0.766, 0.802]$ at 60\%, $\Delta = +0.056$), whereas \texttt{random\_swap} and \texttt{verbatim\_copy} do not.}
+
+\todo{Present Cross-Dataset Boundary Audit: MOCHA (39.9\% mean collisions), CUS-QA (48.5\%, 14.3--76.1\%), RoSE (0.2\%), DHP Benchmark (0--1\% collisions, 4\% \texttt{eq\_ref} on QA due to rule-based edits), and Dual-Perspective Global (0.0\% collisions; verified as synthetic balanced integer ratings). Establish the length- and generation-aware boundary conditions.}
