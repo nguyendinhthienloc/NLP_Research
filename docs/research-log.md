@@ -133,3 +133,15 @@ Append-only chronological log of research decisions, experiments, findings, pivo
   - *Original SummEval Tier 2 PPI++ (`N = 1,600`, `R = 200`, proxy-human ρ = 0.601):* At `n = 100`, RMSE drops `0.081 -> 0.068`, MC rises `0.710 -> 0.772`, 95% CI width shrinks `0.368 -> 0.297` (-19%) at `95.3%` coverage.
 - **AI Usage:** AI agent implemented and ran the real SEAHORSE VI and SummEval CPU pilots and logged results per user request.
 - **Verification:** Script exited 0; decoded double-escaped `\uXXXX` strings verified against real UTF-8 Vietnamese text; Pending human review.
+
+
+### 2026-12-12 — Experiment & Finding: Chặng 1 complete (MOCHA α ablation, CUS-QA Czech & RoSE Tier 1, SEAHORSE VI 100% zero-leakage PPI++)
+- **What / Artifacts:** Added `scripts/e3_alpha_and_cross_dataset.py` (`results/e3/alpha_ablation.csv`, `results/e3/cross_dataset_tier1.csv`, `results/e3/alpha_and_cross_summary.md`) and `scripts/e5_zero_leakage_ppi.py` (`results/e5/seahorse_vi_ppi_zero_leakage.csv`, `results/e5/seahorse_vi_zero_leakage_summary.md`).
+- **Key Verified Findings:**
+  - *MOCHA $\alpha$ Sensitivity Ablation (28 configs, $\alpha \in \{0.5, 1.0, 2.0, 3.0, 5.0\}$):* Flat across all $\alpha \ge 1.0$ — Qwen3-zs `RW-MC` = `0.535–0.540` (`0.581` at $\alpha=0.5$), Qwen3-fs remains `#1` (`0.807–0.842`), and `Stratified RW-MC` varies by $\le 0.02$ across $\alpha$ for all 6 generators (proving no overfitting to $\alpha=2$).
+  - *Cross-Dataset Tier 1 Generalization (12 pure-Python lexical configs vs released `r_hum` in `correlations.zip`):*
+    - **CUS-QA (Czech, `28.1%–69.2%` collisions):** `Stratified RW-MC` reaches `0.895–0.944` (Qwen3-fs `#1` at `0.944` vs pooled `0.902`).
+    - **RoSE (CNN/DM Summarization, `0.0%–1.0%` collisions):** Pooled `MC_all` collapses on Qwen3-zs (`0.091`) and Qwen3-fs (`0.476`) purely from cross-reference pooling confounding; `Stratified RW-MC` rescues them to **`0.825`** (`+0.734`) and **`0.937`** (`+0.461`), and `DHP Eff-All (RW)` reaches `0.790–0.902`.
+  - *SEAHORSE VI 100% Zero-Leakage PPI++ (`N = 4,887`, held-out `char_f1_4` proxy $\rho = 0.313$, `proxy_only` RMSE `0.562`):* Even with a weak lexical proxy where standard `ppi` ($\lambda=1$) hurts vs `human_only` (`0.090` vs `0.085` at $n=100$), `ppipp` strictly beats both `human_only` and `ppi` at every budget $n \in \{20, 50, 100, 200\}$, empirically confirming power-tuning safety.
+- **AI Usage:** AI agent implemented and ran both CPU scripts and logged verified outputs per user request.
+- **Verification:** Both scripts exited 0; damage-level sign verified against `extra["damage_level"]` in `cus_qa.zip` and `rose.zip`; Pending human review.
