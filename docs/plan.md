@@ -274,3 +274,16 @@ All decisions were made on Nov 28 in a planning session. Reopen one only with a 
 | 2026-12-12 | Official Contributions | Elevate 3 constructive components: **Component A** (`src/mcaudit/diagnostics.py` continuous reliability weights $w_i \in [0, 1]$ + `src/mcaudit/vi_metrics.py` accent-aware VI ROUGE), **Component B** (`src/mcaudit/estimators.py`: Tier 1 `RW-MC` & `Family-MC` with paired cluster bootstrap CIs, benchmarked vs. DHP discernment & Dual-Perspective local accuracy), **Component C** (`src/mcaudit/ppi_meta.py`: Tier 2 PPI / control-variate estimator on real human-rated system outputs, $n \in \{20, 50, 100, 200\}$) | Protocol recommendations without formal estimators or debiased inference |
 | 2026-12-12 | Causal & External Rigor | Add **Common Clean Intersection** across all 6 MOCHA generators + 0–60% controlled noise injection (adjacent collapse, random swap, verbatim copy); audit at least one public Rank A/A* perturbation dataset (DHP Benchmark or Dual-Perspective); adopt unified length- & language-aware error taxonomy | Per-generator filtering only; auditing only ACL SRW baseline datasets |
 | 2026-12-12 | E5 Human Validation | **Remove all author-run blind human rating** (eliminates confirmation bias). Replace E5 with (a) PPI few-shot human validation curves on gold human benchmarks (MOCHA, RoSE, SEAHORSE), (b) transparent verbatim qualitative error analysis in the repo, and (c) optional strictly external non-author volunteers only if recruited | Authors (D, Triet, etc.) acting as "blind human raters" |
+
+
+**Phase 1 CPU Checkpoint & Phase 2 GPU/API Handoff (2026-12-12):**
+
+- **Completed in Phase 1 (CPU, \$0, all committed on `method-pivot-noise-aware-meta-eval`):**
+  - E2 Common Clean Intersection (`134/1,436` refs: Qwen-zs `0.872 -> 0.508`, $\Delta = -0.364$) + 0–60% Controlled Noise Injection (`adjacent_collapse` inflates median MC `0.730 -> 0.786`).
+  - E3 MOCHA $\alpha$ sensitivity ablation ($\alpha \in \{0.5, 1, 2, 3, 5\}$: flat across $\alpha \ge 1$) + CUS-QA Czech (`Stratified RW-MC 0.895–0.944`) + RoSE (`Stratified RW-MC` rescues Qwen-zs `0.091 -> 0.825` and Qwen-fs `0.476 -> 0.937`).
+  - Public Rank A/A* boundary audit: DHP Benchmark (`0–1%` coll, `4%` `eq_ref` on QA) & Dual-Perspective (`0%` coll; verified `Global` JSONs are synthetic balanced ratings, so original human `mteb/summeval` $N=1,600$ is used for PPI++).
+  - Real SEAHORSE VI (`N=4,887`, `2,144` articles): Accent-Aware ROUGE fixes `+0.197` ASCII R1 inflation and raises `r_hum` on R1 (`+0.030`) & RL (`+0.021`), with honest R2/R4 sparsity trade-off documented; 100% zero-leakage PPI++ (`char_f1_4` weak proxy $\rho=0.313$) confirms power-tuning safety (never degrades vs `human_only`).
+- **Ready for Phase 2 (GPU / Colab L4 / Gemini API):**
+  1. Score **1–2 LLM-as-a-Judge proxies** (Qwen3-30B-A3B-Instruct-2507 and/or Gemini Flash-Lite) on real human outputs of **MOCHA, SummEval, RoSE, and SEAHORSE VI** and re-run Tier 2 `PPI++` budget curves with `proxy_only` + `Family-MC (N=7)`.
+  2. Run **Vietnamese synthetic generation** (500 XL-Sum refs $\times$ 6 levels $\times$ 3 generators) + **PhoBERT BERTScore** + **generator $\times$ judge circularity matrix**.
+  3. Freeze `docs/protocol.md` (Dec 16 gate G2) and populate final tables/figures into `paper/sections/*.tex`.
