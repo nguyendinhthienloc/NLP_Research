@@ -11,10 +11,11 @@ Both \texttt{Qwen/Qwen2.5-7B-Instruct} and \texttt{NousResearch/Meta-Llama-3.1-8
 \section{Full Ablation, Family-MC, and Budget Tables}
 \label{app:tables}
 
-\begin{table}[h]
-\centering\scriptsize
-\setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{%
+Tables~\ref{tab:alpha-app}--\ref{tab:ppi-n20-app} report the complete supporting results referenced in \S\ref{sec:results}: the MOCHA $\alpha$-sensitivity ablation across $\alpha \in \{0.5, 1, 2, 3, 5\}$ (Table~\ref{tab:alpha-app}), 7-family $\FamMC$ with 1{,}000-replicate paired cluster bootstrap 95\% CIs alongside adapted DHP\textsubscript{RW} and Dual\textsubscript{RW} meta-correlations (Table~\ref{tab:fam-app}), and all small-budget ($n \in \{20, 50\}$) cross-fitted $\PPI$ runs omitted from Table~\ref{tab:ppi-main} for space (Table~\ref{tab:ppi-n20-app}).
+
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lccccc|ccccc@{}}
 \toprule
 & \multicolumn{5}{c|}{Pooled $\RWMC$ across $\alpha$} & \multicolumn{5}{c}{$\SRWMC$ across $\alpha$} \\
@@ -27,15 +28,14 @@ Llama 3.3, zs & 0.502 & 0.498 & 0.506 & 0.504 & 0.499 & 0.598 & 0.617 & 0.619 & 
 Scout, fs     & 0.292 & 0.297 & 0.258 & 0.262 & 0.256 & 0.627 & 0.646 & 0.638 & 0.633 & 0.645 \\
 Scout, zs     & 0.216 & 0.214 & 0.248 & 0.265 & 0.270 & 0.576 & 0.602 & 0.601 & 0.612 & 0.607 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \caption{MOCHA $\alpha$-sensitivity ablation for $w_i = e^{-\alpha n_{\mathrm{dup}}}$ (28 configs). Pooled $\RWMC$ is flat for $\alpha \ge 1$.}
 \label{tab:alpha-app}
-\end{table}
+\end{table*}
 
-\begin{table}[h]
-\centering\scriptsize
-\setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{%
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{7pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 MOCHA Generator & $\FamMC_{\mathrm{all}}$ & $\FamMC_{\mathrm{RW}}$ [95\% CI] & $\FamMC_{\mathrm{Strat}}$ [95\% CI] & DHP\textsubscript{RW} / Dual\textsubscript{RW} \\
@@ -47,15 +47,14 @@ Llama 3.3, zs & 0.357 & 0.357 [0.214, 0.643] & 0.643 [0.357, 0.857] & 0.778 / 0.
 Scout, fs     & 0.393 & 0.429 [0.179, 0.643] & 0.571 [0.321, 0.786] & 0.767 / 0.463 \\
 Scout, zs     & 0.179 & 0.179 [0.000, 0.321] & 0.679 [0.214, 0.786] & 0.736 / 0.167 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \caption{7-family $\FamMC$ (with 1{,}000-rep bootstrap 95\% CIs) and adapted DHP\textsubscript{RW} / Dual\textsubscript{RW} meta-correlations on MOCHA under unified $w_i = e^{-2 n_{\mathrm{dup}}}$.}
 \label{tab:fam-app}
-\end{table}
+\end{table*}
 
-\begin{table}[h]
-\centering\scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\columnwidth}{!}{%
+\begin{table*}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{7pt}
 \begin{tabular}{@{}llccccc@{}}
 \toprule
 Benchmark / Proxy & $n$ & \texttt{hum} RMSE & \texttt{ppi} RMSE & $\PPI$ RMSE & $\PPI$ MC & $\PPI$ Cov. \\
@@ -70,7 +69,7 @@ SEAHORSE / Llama3.1 & 20 & \textbf{0.189} & 0.245 & 0.196 & 0.164 & 92.1\% \\
 SEAHORSE / Llama3.1 & 50 & \textbf{0.121} & 0.147 & 0.121 & 0.344 & 92.4\% \\
 SEAHORSE / \texttt{char\_f1\_4} & 20 & 0.185 & 0.192 & \textbf{0.185} & 0.271 & 92.3\% \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \caption{Complete small-budget ($n=20, 50$) cross-fitted $\PPI$ results omitted from Table~\ref{tab:ppi-main} for space. Every run maintains $\ge 90.2\%$ 95\% CI coverage; finite-sample $\hat{\lambda}_k$ estimation incurs slight RMSE overhead only on collapsed \texttt{Llama-3.1-8B} at $n=20$.}
 \label{tab:ppi-n20-app}
-\end{table}
+\end{table*}
