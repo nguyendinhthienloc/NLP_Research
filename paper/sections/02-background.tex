@@ -1,6 +1,18 @@
 % Owner: B (Triet)
-\section{Synthetic Metric Validation}
+\section{Background and Problem Formulation}
 \label{sec:background}
-\todo{Damage levels 0--5; definitions of $\rsyn$, $\rhum$, $\MC$ with equations; pooled computation.}
-\todo{Benchmarks used: MOCHA \citep{chen-etal-2020-mocha}, CUS-QA, RoSE \citep{liu-etal-2023-revisiting}; the 28 configurations (7 families $\times$ 4).}
-\todo{Optional half-page analytical argument: why a rank statistic over metrics is blind to metric-agnostic noise. Keep only if E2 supports it.}
+
+\paragraph{Degradation-Based Metric Validation.}
+Let $r_i$ ($i=1,\ldots,N$) denote gold reference texts. A synthetic perturbation generator rewrites each $r_i$ at six ordered damage levels $\ell \in \{0, 1, 2, 3, 4, 5\}$---from clean paraphrase ($\ell=0$) through surface noise, omission, minor entity error, major swap/negation, to fluent hallucination ($\ell=5$)---producing synthetic items $x_{i,\ell}$. Given $K$ metric configurations $\{m_k\}_{k=1}^K$ and real human-rated system outputs $\{(y_j, h(y_j))\}_{j=1}^{M}$, the baseline \citep{eigler-etal-2026-meta-judge} computes:
+\begin{align}
+  \rsyn^{(k)} &= \rho\big(m_k(x_{i,\ell}),\, -\ell\big), \label{eq:rsyn}\\
+  \rhum^{(k)} &= \rho\big(m_k(y_j),\, h(y_j)\big), \label{eq:rhum}\\
+  \MC &= \rho\big(\{\rsyn^{(k)}\}_{k=1}^K,\, \{\rhum^{(k)}\}_{k=1}^K\big), \label{eq:mc}
+\end{align}
+where $\rho$ is Spearman's rank correlation with average ranks for ties.
+
+\paragraph{Two Structural Confounds.}
+First, Eq.~\eqref{eq:rsyn} pools all $6N$ items into a single correlation, conflating \emph{cross-reference difficulty} (e.g., short vs.\ long references) with \emph{within-reference damage sensitivity}. Second, the baseline's $K=28$ configurations are 7 metric families $\times$ 4 parameter variants (BLEU 1--4; chrF char 4/6 $\times$ word 0/2; ROUGE-1/2/4/L; METEOR $\alpha \times \gamma$; 4 BLEURT checkpoints; 4 BERTScore settings; 4 COMET models), yielding $\sim$7 effectively independent points with wide uncertainty yet zero reported CIs.
+
+\paragraph{Benchmarks.}
+We evaluate across six datasets spanning English, Czech, and Vietnamese: \textbf{MOCHA} \citep{chen-etal-2020-mocha} (EN reading-comprehension QA; 1{,}436 validation refs $\times$ 6 levels $\times$ 6 generators; $M=4{,}009$ human-scored outputs), \textbf{CUS-QA} (Czech QA, 6 generators), \textbf{RoSE} \citep{liu-etal-2023-revisiting} (EN CNN/DM summarization, 6 generators), \textbf{SummEval} \citep{fabbri-etal-2021-summeval} ($M=1{,}600$ real human-scored EN summaries), \textbf{SEAHORSE Vietnamese} \citep{clark-etal-2023-seahorse,hasan-etal-2021-xl} ($M=4{,}887$ real human-scored VI summaries across 2{,}144 articles with $h = (\mathrm{Q4}+\mathrm{Q5})/2$), plus public boundary audits of \textbf{DHP} \citep{wang-etal-2025-dhp} and \textbf{Dual-Perspective} \citep{hu-etal-2025-dual}.

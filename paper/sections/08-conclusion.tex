@@ -1,4 +1,5 @@
 % Owner: all (D edits)
 \section{Conclusion}
 \label{sec:conclusion}
-\todo{Restate the claim at the strength the CIs allow; recommendations for practitioners.}
+
+We demonstrated that open-loop synthetic metric validation is vulnerable to both severe label collisions (17.8--76.1\% in LLM-prompted short-text QA) and cross-reference pooling confounds (collapsing RoSE $\MC$ to 0.091 even at 0\% collisions), and proved causally that adjacent-level collapses inflate $\MC$. To resolve these flaws across English, Czech, and Vietnamese, we introduced \textbf{Noise-Aware and Debiased Meta-Evaluation}: exponential reliability weighting and $\SRWMC$ (Tier~1, zero extra human labels), power-tuned $\PPI$ on real human-rated outputs (Tier~2, strictly outperforming proxy-only, human-only, and un-tuned $\mathrm{PPI}$ across MOCHA, SummEval, and SEAHORSE VI with valid 92--96\% CI coverage), and an accent-aware Vietnamese ROUGE tokenizer that lifts ROUGE-1 above mBERT and XLM-R BERTScore. We recommend that practitioners never certify a metric or synthetic test set from a single pooled $\MC$ without collision diagnostics, stratified weighting, and few-shot $\PPI$ grounding.

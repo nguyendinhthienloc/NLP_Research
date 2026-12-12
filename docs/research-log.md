@@ -164,3 +164,10 @@ Append-only chronological log of research decisions, experiments, findings, pivo
     - **`ppipp` (adaptive $\hat{\lambda}_k$) strictly beats both `human_only` and `ppi` across $n \in \{50, 100, 200\}$** on both SummEval and SEAHORSE VI (`0.077` vs `0.080` at $n=100$ and `0.050` vs `0.053` at $n=200$ on SEAHORSE VI; `0.075` vs `0.078` at $n=100$ and `0.050` vs `0.052` at $n=200$ on SummEval) with `92.3%–95.5%` empirical 95% CI coverage, and safely shrinks $\hat{\lambda}_k \approx 0.18$ under Llama-3.1-8B's score collapse.
 - **AI Usage:** Colab T4 notebook executed by user; AI agent pulled Drive outputs via `gdrive`, analyzed results, and logged findings.
 - **Verification:** All 9 files downloaded cleanly to `results/phase2/`; parse rates and correlations verified via script; Pending human review.
+
+
+### 2026-12-12 — AI-Assisted: Completed review-ready 8-page ACL Method Paper draft (`paper/build/main.pdf`)
+- **What / Artifacts:** Drafted all sections (`paper/sections/00-abstract.tex` through `10-ethics.tex`) and updated `paper/custom.bib` and `paper/main.tex` with 100% script-verified numbers from E1–E5 and Phase 2, 4 `booktabs` tables (MOCHA audit/Tier 1, CUS-QA/RoSE generalization, Tier 2 $\PPI$ across MOCHA/SummEval/SEAHORSE VI, and Vietnamese SEAHORSE evaluation), and 2 vector figures (Figure 1: PGFPlots noise injection + $\PPI$ RMSE curves; Figure 2: TikZ 3-component pipeline). Compiled `paper/build/main.pdf` (8 pages, `EXIT=0`).
+- **Rationale / Alternatives:** Provides a complete, self-contained ACL-format draft for external/advisor review while preserving all section-owner tags and ACL Responsible NLP AI-disclosure requirements.
+- **AI Usage:** AI agent drafted LaTeX prose, tables, and TikZ/PGFPlots figures from verified repo CSVs under human direction.
+- **Verification:** `latexmk` LuaLaTeX + BibTeX build exited 0 (8 pages); visual inspection of pages 3–5 via `pdftoppm`; fixed Table 1 right-margin fit and Figure 1 title spacing; Pending human author review and ownership pass.

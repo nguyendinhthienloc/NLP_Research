@@ -1,7 +1,12 @@
 % Owner: D
 \section{Related Work}
 \label{sec:related}
-\todo{Metric meta-evaluation with human judgments (WMT, summarization).}
-\todo{Perturbation-based testing of metrics and LLM judges (DHP, dual-perspective meta-evaluation, BabelJudge, Sage).}
-\todo{Low-resource and Vietnamese evaluation (SEAHORSE \citep{clark-etal-2023-seahorse}, ViJudge, VLSP).}
-\todo{Re-check arXiv for new work in the final week.}
+
+\paragraph{Meta-Evaluation of NLG Metrics.}
+Traditional meta-evaluation benchmarks such as WMT, MOCHA \citep{chen-etal-2020-mocha}, SummEval \citep{fabbri-etal-2021-summeval}, and RoSE \citep{liu-etal-2023-revisiting} measure system- or segment-level correlation between automatic metrics and human ratings. Outside English, SEAHORSE \citep{clark-etal-2023-seahorse} provides multilingual human summarization ratings across six dimensions including Vietnamese, yet low-resource metric validation remains largely under-studied.
+
+\paragraph{Perturbation-Based Validation.}
+Three recent lines use controlled text degradation to evaluate metrics and LLM judges without full human annotations: \citet{eigler-etal-2026-meta-judge} prompt LLMs across 0--5 damage levels and evaluate via $\MC$; the DHP Benchmark \citep{wang-etal-2025-dhp} applies hierarchical programmatic and LLM edits with Wilcoxon statistical discernment tests; and Dual-Perspective \citep{hu-etal-2025-dual} evaluates 16 LLM judges on global (1--5) and local (adjacent-pair) benchmarks. Unlike prior work that assumes perturbation labels are clean and omits uncertainty intervals, we directly audit label collisions across all three paradigms, prove their boundary conditions, and introduce noise-aware weighting and stratified correlation.
+
+\paragraph{Prediction-Powered Inference for Evaluation.}
+Prediction-Powered Inference (PPI; \citealp{angelopoulos-etal-2023-ppi}) and power-tuned $\PPI$ \citep{angelopoulos-etal-2024-ppipp} combine abundant model predictions with small gold human samples to produce unbiased estimates with valid confidence intervals. We adapt $\PPI$ specifically to \emph{rank-correlation meta-evaluation} on real system outputs, demonstrating empirically why adaptive $\hat{\lambda}_k$ is essential when LLM-as-a-Judge proxies exhibit discrete score ties or rating-scale collapse.

@@ -2,10 +2,35 @@
 \section{Vietnamese Case Study and Qualitative Analysis}
 \label{sec:vietnamese}
 
-\todo{Present real SEAHORSE Vietnamese evaluation ($N=4{,}887$ system summaries across $2{,}144$ articles, $h = (\text{Q4}+\text{Q5})/2$):}
-\begin{itemize}
-  \item \textbf{Accent-Aware ROUGE Patch:} Default ASCII \texttt{[a-z0-9]} inflates raw ROUGE-1 by $+0.197$ ($0.523$ vs.\ $0.326$) and ROUGE-L by $+0.099$ ($0.371$ vs.\ $0.272$); our Unicode-preserving tokenizer improves $\rhum$ on ROUGE-1 ($0.280 \to 0.310$, $+0.030$) and ROUGE-L ($0.270 \to 0.291$, $+0.021$).
-  \item \textbf{Transparent $n$-gram sparsity trade-off:} Explicitly report and explain why ROUGE-2 ($-0.011$) and ROUGE-4 ($-0.025$) dip slightly when accents are preserved---higher lexical sparsity at longer $n$-grams (mean ROUGE-4 $= 0.049$), whereas ASCII fragmentation accidentally mimics character $n$-gram overlap (like chrF).
-  \item \textbf{Vietnamese error operators \& circularity:} \tbd{Add generator $\times$ LLM-judge circularity matrix and mBERT / XLM-R BERTScore results once Colab T4 runs finish.}
-  \item \textbf{Transparent qualitative error catalog:} Publish verbatim examples of tone flips (\foreignlanguage{vietnamese}{ma / má / mà / mả / mã / mạ}), kinship swaps, and semantic drift (\textit{property} $\to$ \textit{car}) without claiming author-run blind rating.
-\end{itemize}
+\paragraph{Accent-Aware ROUGE on Real SEAHORSE VI.}
+We evaluate $N = 4{,}887$ real system summaries across $2{,}144$ Vietnamese articles in SEAHORSE ($h = (\mathrm{Q4}+\mathrm{Q5})/2$; double-escaped \texttt{\textbackslash uXXXX} strings in the Hugging Face parquet are decoded to UTF-8 NFC before scoring). Table~\ref{tab:vi-eval} compares default ASCII \texttt{[a-z0-9]} ROUGE against our Unicode-preserving Vietnamese ROUGE tokenizer, alongside multilingual BERTScore (mBERT, XLM-R-base) and both 4-bit LLM judges.
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Evaluator (SEAHORSE VI) & $N$ & Mean score & $\rhum$ (Spearman) \\
+\midrule
+Qwen2.5-7B-Instruct (Judge) & 1{,}500 & 2.599 & \textbf{0.370} \\
+\textbf{VI ROUGE-1 (Accent-Aware)} & 4{,}887 & 0.326 & \textbf{0.310} ($+0.030$) \\
+mBERT BERTScore (L9)        & 4{,}887 & 0.756 & 0.302 \\
+ASCII ROUGE-2 (Default)     & 4{,}887 & 0.257 & 0.298 \\
+\textbf{VI ROUGE-L (Accent-Aware)} & 4{,}887 & 0.272 & \textbf{0.291} ($+0.021$) \\
+VI ROUGE-2 (Accent-Aware)   & 4{,}887 & 0.171 & 0.287 ($-0.011$) \\
+XLM-R-base BERTScore (L12)  & 4{,}887 & 0.987 & 0.282 \\
+ASCII ROUGE-1 (Default)     & 4{,}887 & 0.523 & 0.280 \\
+ASCII ROUGE-L (Default)     & 4{,}887 & 0.371 & 0.270 \\
+Llama-3.1-8B-Instruct (Judge) & 1{,}462 & 3.627 & 0.268 \\
+ASCII ROUGE-4 / VI ROUGE-4  & 4{,}887 & 0.103 / 0.049 & 0.254 / 0.229 \\
+\bottomrule
+\end{tabular}
+\caption{Real Vietnamese SEAHORSE evaluation ($h = (\mathrm{Q4}+\mathrm{Q5})/2$). Default ASCII ROUGE inflates raw ROUGE-1 by $+0.197$; our accent-aware patch lifts ROUGE-1 ($+0.030$) above both mBERT and XLM-R BERTScore.}
+\label{tab:vi-eval}
+\end{table}
+
+\paragraph{Honest Analysis of the ROUGE-2/4 Sparsity Trade-Off.}
+Preserving diacritics eliminates $+0.197$ raw-score inflation on ROUGE-1 ($0.523 \to 0.326$) and $+0.099$ on ROUGE-L ($0.371 \to 0.272$), lifting VI ROUGE-1 ($\rhum = 0.310$) above both mBERT ($0.302$) and XLM-R-base ($0.282$, which suffers severe anisotropy with mean $0.987$). On a controlled tone-corruption benchmark (\foreignlanguage{vietnamese}{ma / má / mà / mả / mã / mạ}), default ASCII ROUGE scores $0.958$ vs.\ $0.533$ for VI ROUGE ($\Delta = -0.425$). Conversely, VI ROUGE-2 ($-0.011$) and ROUGE-4 ($-0.025$) dip slightly relative to ASCII because preserving accents increases lexical sparsity at longer $n$-grams (mean VI ROUGE-4 $= 0.049$), whereas ASCII syllable fragmentation accidentally mimics fuzzy character $n$-gram overlap (like chrF).
+
+\paragraph{Qualitative Failure Modes: Judge Score Collapse and Semantic Drift.}
+Our transparent qualitative audit highlights two non-duplicate failure modes. First, in Phase~2, \texttt{Llama-3.1-8B-Instruct} exhibits severe \emph{rating-scale collapse}: 1{,}280/1{,}595 (80.3\%) SummEval outputs and 1{,}104/1{,}462 (75.5\%) SEAHORSE VI outputs receive the exact score \texttt{4}, explaining its weak Vietnamese $\rhum$ ($0.268$) and confirming why adaptive $\hat{\lambda}_k$ in $\PPI$ is vital. Second, on MOCHA, non-colliding ``clean paraphrases'' ($\ell=0$) still exhibit entity drift (e.g., \textit{``damaged their property''} $\to$ \textit{``caused damage to their car''}), motivating future NLI-based drift filters.
