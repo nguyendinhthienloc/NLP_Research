@@ -1,211 +1,234 @@
-# Presentation Script — Dec 2 Proposal Talk (10 min + Q&A)
+# Seminar Presentation Script
 
-- **Deck:** [`slides/slides.tex`](slides.tex) (`build/slides.pdf`)
-- **Target time:** ~10 minutes (~125–135 words/min, calm speaking pace)
-- **Style:** Plain, spoken English (B1 level), short sentences, exact numbers from `slides/generated/e1_numbers.tex`.
+- **Deck:** [`slides/slides.tex`](slides.tex) (`build/slides.pdf`, 20 slides total: Title + 17 main slides + 2 References)
+- **Requirements:** Aligned with [`LM-code_requirements.pdf`](../LM-code_requirements.pdf) Section II (all 9 required seminar sections, $\le 20$ slides)
+- **Style:** Beginner-friendly, plain spoken English (B1 level), short sentences, exact numbers from `slides/generated/e1_numbers.tex`
 
 ---
 
-## Title Slide (~20 sec)
+## Pronunciation Guide (Quick Reference)
+
+- **Authors & Papers:**
+  - **Eigler:** *EYE-gler* · **Libovický:** *LEE-bo-vits-kee* · **Hurych:** *HOO-rikh*
+  - **DHP:** *D-H-P* · **JuStRank:** *just-rank*
+- **Datasets & Benchmarks:**
+  - **MOCHA:** *MOH-kuh* · **SEAHORSE:** *SEE-horse* · **RoSE:** *rose* · **CUS-QA:** *cuss-Q-A*
+- **NLP Metrics & Models:**
+  - **BLEU:** *blue* · **chrF:** *char-F* · **ROUGE:** *roozh* · **METEOR:** *MEE-tee-or*
+  - **BERT / BERTScore:** *bert / bert-score* · **PhoBERT:** *fuh-bert* (Vietnamese *Phở* + *BERT*)
+  - **BLEURT:** *blert* · **COMET:** *KOM-et* · **XLM-R:** *X-L-M-R*
+  - **Qwen:** *chwen* (or *kwen*) · **Llama:** *LAH-mah* · **Gemini:** *JEM-in-eye*
+- **Math & Statistical Terms:**
+  - **$r_{\text{syn}}$:** *R-sin* (or *R synthetic*) · **$r_{\text{hum}}$:** *R-hum* (or *R human*)
+  - **MC:** *M-C* (*meta-correlation*) · **$\Delta\text{MC}$:** *delta M-C*
+  - **$\rho$:** *roh* (Spearman's rho) · **$\alpha$:** *AL-fuh* · **$\ell$:** *level L*
+  - **Krippendorff's $\alpha$:** *KRIP-en-dorf's AL-fuh*
+- **Vietnamese Tone Example (Slide 15):**
+  - *ma / má / mà / mả / mã / mạ*: level (*ma*), rising (*máh*), falling (*màh*), dipping (*mảh*), creaky rising (*mãh*), heavy/glottalized (*mạ*)
+
+---
+
+## Slide 1 — Title (~15 sec)
 > **Slide:** *How Much Can We Trust Synthetic Metric Validation?*
 
-Hello everyone. We are Loc, Triet, Khoa, and Tuan, and this is our proposal for Natural Language Processing.
-
-Our topic is: **How much can we trust synthetic metric validation?**
-We audit a recent method that uses LLMs to test evaluation metrics, and we also test how well it works for Vietnamese.
-
----
-
-## Slide 1 — The Problem (~50 sec)
-> **Slide:** *Validating a metric needs human judgments, and they are scarce*
-
-In NLP, we use automatic metrics like BLEU, chrF, COMET, and BERTScore every day.
-But why do we trust them? Only because someone checked that their scores agree with human scores on a benchmark.
-
-The problem is that human scores are slow and expensive to collect.
-And most of them are in English.
-For Vietnamese, for example, there is no large public English–Vietnamese translation dataset with human ratings. Even WMT25 has no Vietnamese pair.
-
-So this brings us to the main question:
-**Can we use LLM-generated synthetic data instead of human judgments to check if a metric is trustworthy?**
+Hello everyone. We are Loc, Triet, Khoa, and Tuan.
+Today we present: **How much can we trust synthetic metric validation?**
+We audit LLM-generated quality degradation for metric validation, with Vietnamese as our low-resource test case.
 
 ---
 
-## Slide 2 — The Baseline (~65 sec)
-> **Slide:** *The baseline: damage texts on purpose, then compare rankings*
+## Slide 2 — 1. Introduction & Motivation (~40 sec)
+> **Slide:** *1. Introduction & motivation: why metric validation matters*
 
-A recent ACL 2026 workshop paper called *LLM as a Meta-Judge* says yes. Here is how their method works.
+In NLP, we trust automatic metrics only because their scores agree with human judgments on a benchmark.
+The bottleneck is that human ratings are slow, costly, and mostly in English — for example, WMT25 has no English–Vietnamese pair.
+When metrics are faulty, they pick the wrong models and fail silently in low-resource languages like Vietnamese.
 
-First, you take a good reference answer and ask an LLM to damage it at six levels, from 0 to 5:
-- Level 0 is a clean paraphrase.
-- Level 1 is small surface noise.
-- Level 2 drops a detail.
-- Level 3 changes a small entity.
-- Level 4 swaps or negates the main meaning.
-- Level 5 is fluent, but completely wrong.
-
-That damage level becomes the fake quality label — the pseudo-label.
-
-Next, they test 28 metric setups. For each metric:
-- $r_{\text{syn}}$ checks if the metric agrees with the synthetic damage levels.
-- $r_{\text{hum}}$ checks if the metric agrees with real human scores.
-- Finally, **meta-correlation**, or **MC**, checks if the synthetic data ranks the 28 metrics in the same order as humans do.
-
-If MC is high, the synthetic data looks like a good replacement for humans.
-The paper reports very high MC on question answering — up to **0.956** on Czech QA, and **0.872** on English MOCHA — while summarization and translation are much less stable.
+So our core question is:
+**Can LLM-generated synthetic mistakes replace human ratings when testing NLG metrics?**
 
 ---
 
-## Slide 3 — The Crack (~60 sec)
-> **Slide:** *The crack: many "different" damage levels are the same text*
+## Slide 3 — 2. Problem Description (~50 sec)
+> **Slide:** *2. Problem description: scope, inputs, outputs, and example*
 
-When we looked closely at the authors' released data for MOCHA, we found a big crack.
+Here is the problem in plain terms:
+- **Goal:** Check whether synthetic damage levels $\ell \in \{0 \ldots 5\}$ rank metrics the same way human scores $h(x)$ do.
+- **Scope:** We audit existing metrics and LLM judges on English and Vietnamese. We do not train new metrics or build a leaderboard.
+- **Inputs & Outputs:** We take a reference $r$, LLM-damaged texts $x_\ell$, 28 metric setups, and human scores $h(x)$, and output metric rankings, meta-correlation ($\text{MC}$) with confidence intervals, and label-quality checks.
 
-Many items have the **exact same text** at two or more different damage levels.
-Look at the table on the left:
-- For **Qwen 3 30B**, almost **60%** of references have duplicate texts across levels.
-- For **Llama 4 Scout**, it is over **40%**.
-- Even the cleanest model, **Llama 3.3 70B**, still has about **18% to 20%**.
-
-Look at two real examples on the right from Qwen zero-shot.
-In Example 1, the reference says: *"Because the neighbor damaged their property."*
-The LLM writes *"caused damage to their car"* for both Level 0 and Level 1, and *"damaged their car"* for both Level 2 and Level 3.
-In Example 2, the reference says: *"They left with prescriptions."*
-Levels 0, 1, and 2 are all the exact same sentence — *"They left with medicine."* — and Levels 3 and 4 are both *"They left with a diagnosis."*
-
-Notice two things here:
-1. Different levels have the exact same sentence. That is **100% certain label noise**.
-2. In Example 1, even Level 0 — which should be a clean paraphrase — already changed *"property"* into *"car"*. So these duplicate rates are only a **lower bound** on the real noise. (We also have more verbatim examples in our backup slides, including cases where Level 0 and Level 5 are identical.)
+In the example on the right, the reference is *"They left with prescriptions."*
+The LLM writes *"They left with medicine"* for Level 0, and outputs the **exact same sentence** for Levels 1 and 2 — injecting label noise directly into the evaluation.
 
 ---
 
-## Slide 4 — The Paradox (~50 sec)
-> **Slide:** *The paradox: the noisiest generator gets the best MC*
+## Slide 4 — 3a. Background: Lexical & Surface Metrics (~40 sec)
+> **Slide:** *3a. Background: lexical & surface NLP metrics*
 
-Now, here is the strange part.
+Before looking at results, let's briefly explain the four surface metric families we test:
+- **BLEU** (*blue*) checks exact 1-to-4-word overlap. It is fast, but misses synonyms like *car* vs. *auto*.
+- **chrF** (*char-F*) checks character and word $n$-gram overlap. It handles typos well, but has no meaning check.
+- **ROUGE** (*roozh*) checks word recall and longest common subsequence (**ROUGE-L**). Its default tokenizer strips Vietnamese accents.
+- **METEOR** (*MEE-tee-or*) aligns words using stems and synonyms.
 
-On this chart, the x-axis is how noisy each generator is, and the y-axis is the MC score reported in the paper.
-`[Point to the top-right dot]`
-Look at **Qwen zero-shot** in the top right. It is one of the **noisiest** generators — nearly **59%** of its items have duplicate levels — yet it gets the **highest** MC in the paper: **0.872**.
-
-Meanwhile, Llama 3.3 is the cleanest, and Llama 4 Scout sits in the middle for noise but gets the lowest MC.
-
-So we asked a very direct question:
-**Does this label noise actually change MC — and would anyone notice?**
+Each family has 4 small parameter variants, so the 28 setups act like roughly 7 independent metrics.
 
 ---
 
-## Slide 5 — How We Tested It: E1 Pipeline (~60 sec)
-> **Slide:** *How we tested it: the E1 audit pipeline*
+## Slide 5 — 3b. Background: BERT, Neural Metrics & LLM Judges (~40 sec)
+> **Slide:** *3b. Background: BERT, neural metrics & LLM judges*
 
-To test this before today's talk, we ran our first experiment, **E1**.
-
-Here is the pipeline from left to right:
-1. **Data:** We took the MOCHA validation set — 1,436 references with human scores — and the authors' 6 released synthetic sets.
-2. **Reproduce:** Because the authors did not release per-item metric scores, we re-scored every item across all **28 metric setups** — both surface and neural metrics. Then we ran **Sanity Gate G1**: our human correlations match theirs within **0.0002**, and our unfiltered synthetic correlations match their Table 6 within **0.0005**. So our scoring matches theirs exactly.
-3. **Audit split:** On the exact same scores, we computed MC two ways — first on all 1,436 references, and second after dropping every reference that has a duplicate level — with 1,000-bootstrap confidence intervals.
-4. **Result:** Qwen zero-shot MC drops from **0.872** down to **0.541**, and it is no longer the best generator.
-
-We also ran two extra checks on the same scores: keeping all references and dropping only the duplicate rows (**0.632**), and dropping only exact copies of the reference (**0.853**).
+On the neural side:
+- **BERTScore** uses contextual word vectors from **BERT** (Bidirectional Encoder Representations from Transformers) and cosine similarity, so it matches meaning rather than just exact words. We add **PhoBERT** (*fuh-bert*) for Vietnamese.
+- **BLEURT** (*blert*) fine-tunes BERT to predict human Direct Assessment scores.
+- **COMET** (*KOM-et*) uses a cross-lingual **XLM-R** encoder trained on translation ratings, including a reference-free **QE** (Quality Estimation) mode.
+- **LLM-as-a-Judge** prompts Qwen3-30B and Gemini to score outputs 1–5 using a rubric, letting us test whether a judge favors its own synthetic text.
 
 ---
 
-## Slide 6 — The Evidence (~65 sec)
-> **Slide:** *Evidence: MC with vs. without the noisy items*
+## Slide 6 — 3c. Background: Math Metrics (~40 sec)
+> **Slide:** *3c. Background: math metrics ($r_{\text{syn}}$, $r_{\text{hum}}$, MC, and $\alpha$)*
 
-Here is the full table for all six generators.
-
-First, compare columns 2 and 3 — *MC paper* and *MC ours, all*.
-They match across the board: **0.872** vs **0.872**, **0.678** vs **0.678**, **0.486** vs **0.486**, **0.302** vs **0.302**, **0.211** vs **0.211**, and **0.726** vs **0.731**.
-
-Now look at column 4 — *MC filtered*, where we remove references with duplicate levels.
-- **Qwen 3 zero-shot** drops sharply from **0.872** to **0.541** — a drop of **0.331**.
-- **Qwen 3 few-shot** goes up slightly from **0.731** to **0.807**.
-- **Llama 3.3** stays almost unchanged.
-- And look at the 95% confidence intervals in column 5: they are very wide — **0.18 to 0.28** wide.
+Here are the math metrics we use:
+- **Spearman $\rho$** (*roh*) measures whether two rankings go in the same order, from $-1$ to $+1$.
+- **$r_{\text{syn}}^{(k)}$** (*R-sin*) checks if metric $k$ gives lower scores to higher damage levels.
+- **$r_{\text{hum}}^{(k)}$** (*R-hum*) checks if metric $k$ agrees with real human scores.
+- **MC** (*meta-correlation*) is the correlation between $r_{\text{syn}}$ and $r_{\text{hum}}$ across all 28 setups — telling us if synthetic labels rank metrics in the same order as humans.
+- **$\Delta\text{MC}$** (*delta M-C*) measures how much $\text{MC}$ drops after removing noisy items, with 1,000-resample 95% confidence intervals.
+- **Krippendorff's $\alpha$** (*AL-fuh*) measures how often our two human raters agree on the 0–5 damage labels.
 
 ---
 
-## Slide 7 — What This Means (~65 sec)
-> **Slide:** *What this means for synthetic validation*
+## Slide 7 — 4a. Baseline Framework: Eigler et al. (ACL 2026 SRW) (~50 sec)
+> **Slide:** *4a. Baseline framework: Eigler et al. (ACL 2026 SRW)*
 
-We take three clear lessons from E1:
-
-1. **The paper's best MOCHA result rests partly on noisy items.**
-   Qwen zero-shot falls from **0.872** to **0.541** on clean references, and to **0.632** if we only drop the duplicate rows. After cleaning, the best generator is **Qwen few-shot (0.807)**, not Qwen zero-shot.
-2. **This is not just a copy bug.**
-   Qwen zero-shot copies the reference word-for-word 687 times. If we drop only those copies, MC stays at **0.853**. So the big drop comes from the other duplicate levels.
-3. **MC is statistically fragile.**
-   Those 28 setups are really just **7 metric families** with 4 variations each. With 7 points, you need a very high correlation just to be significant. Our 95% confidence intervals are **0.18 to 0.28** wide, and the paper reports none.
-
-**Bottom line:** A high MC can come from label noise. MC alone cannot prove a synthetic test set is trustworthy.
+Let's walk through the framework used in the reference paper, *LLM as a Meta-Judge* by Eigler (*EYE-gler*), Libovický (*LEE-bo-vits-kee*), and Hurych (*HOO-rikh*).
+First, they take a reference and ask an LLM to damage it at six levels from 0 to 5:
+- Level 0 is a clean paraphrase, Level 1 is surface noise, Level 2 is omission, Level 3 is a minor entity error, Level 4 is a major swap or negation, and Level 5 is fluent but wrong.
+That damage level $\ell$ is used as the pseudo-label.
+Then, across 28 metric setups, they compute $r_{\text{syn}}$, $r_{\text{hum}}$, and the meta-correlation $\text{MC}$.
+They report high $\text{MC}$ on question answering — up to **0.956** on Czech CUS-QA and **0.872** on English MOCHA — while summarization and translation are much less stable.
 
 ---
 
-## Slide 8 — Four Gaps, Four Contributions (~55 sec)
-> **Slide:** *Four gaps, four contributions*
+## Slide 8 — 4b. Flaws of the Baseline Paper & Related Work (~50 sec)
+> **Slide:** *4b. Flaws of the baseline paper & related work*
 
-This gives us four clear gaps and four matching experiments:
+However, our audit uncovered four clear flaws in Eigler et al. (2026):
+1. **No label-quality check:** 17.8% to 59.7% of MOCHA references have identical text at two or more levels, including 27 cases where Level 0 equals Level 5.
+2. **The noisiest generator wins:** Qwen3 zero-shot gets their best reported $\text{MC}$ (**0.872**), which collapses to **0.541** once cleaned.
+3. **Statistical fragility:** they test 28 correlated setups that act like roughly 7 families, yet report zero confidence intervals.
+4. **Narrow coverage:** English and Czech only — missing Vietnamese and LLM-judge self-bias.
 
-1. **Label noise is invisible** → We run a **fidelity audit**: automatic duplicate checks plus a blind human audit on 100 references with 2 raters (**E1, E5**).
-2. **We do not know why noise moves MC** → We run a **controlled noise-injection experiment** from 0% to 60% noise to see which noise moves MC and by how much (**E2**).
-3. **The statistics are weak** → We add bootstrap confidence intervals, family-level MC, and stratified $r_{\text{syn}}$ (**E3**).
-4. **The method was only tested on English and Czech** → We test transfer to **Vietnamese summarization** (**E4**).
+Two related works — **DHP Benchmark** (Findings of NAACL 2025) and **Dual-Perspective** (ACL 2025) — are similar in that they **also degrade reference texts across levels** (using hierarchical perturbations and global/local controlled errors) to test evaluators. However, both are English-only, test only LLM judges, and assume their degraded labels are 100% accurate.
 
-To be clear about positioning: this is an **empirical meta-evaluation paper**. We are not training a new model or chasing a leaderboard. We are testing whether synthetic metric validation actually works.
-
----
-
-## Slide 9 — Vietnamese Test Case (~60 sec)
-> **Slide:** *Vietnamese as the low-resource test case*
-
-Why Vietnamese summarization?
-On the human side, we have **SEAHORSE** — a public dataset with **2,497 Vietnamese XL-Sum articles** and real human ratings for attribution and main ideas.
-
-On the synthetic side, we will generate **18,000 damaged summaries**: 500 references × 6 levels × 3 generators (Qwen3-30B, a Vietnamese 7B model, and Gemini) × zero-shot and few-shot.
-We will test the baseline's 7 metric families, plus **PhoBERT BERTScore** and **2 LLM judges**, crossed with the generators to check for self-bias.
-
-We also add **Vietnamese-specific damage types**:
-- Changing a single tone mark that flips the meaning — like *ma, má, mà, mả, mã, mạ*.
-- Swapping Vietnamese pronouns or kinship terms.
-- Breaking a multi-syllable word.
-
-One pitfall we already caught: the standard ROUGE tokenizer keeps only ASCII `[a-z0-9]`, so it **deletes Vietnamese diacritics**. We will fix tokenization before running Vietnamese ROUGE.
+What our study does differently is: we audit the synthetic labels themselves (automatic duplicate checks plus a blind human audit), run 0–60% noise simulation with bootstrap confidence intervals, and test Vietnamese summarization with generator–judge circularity checks.
 
 ---
 
-## Slide 10 — Plan, Team, and Question (~50 sec)
-> **Slide:** *Plan, team, and our question for you*
+## Slide 9 — 5. Data (~40 sec)
+> **Slide:** *5. Data: English benchmarks & Vietnamese transfer*
 
-Here is our 8-week schedule:
-- **Done today:** E1 recompute on all 28 metric setups.
-- **Dec 3–16:** E2 noise curve, E3 English statistics, Vietnamese pilot, and we freeze our pre-registration protocol on Dec 16.
-- **Dec 17–Jan 6:** Vietnamese generation, metric scoring, and human audits.
-- **Jan 7–31:** Analysis and writing, so the **full 8-page paper is finished by Jan 31**, targeting the next ACL Rolling Review cycle.
-
-Our team splits the work into four tracks: Loc leads pipeline and compute, Triet leads English statistics, and Khoa and Tuan lead the Vietnamese pipeline, human annotation, and writing.
-
-Before we finish, we would love your feedback on two questions:
-1. **Does ACL Findings count as a ranked venue for our program?**
-2. **Does this scope feel right for 8 weeks?**
-
-Thank you — we are happy to take your questions.
+We use three datasets:
+- **MOCHA** (*MOH-kuh*, Chen et al. 2020): an English reading-comprehension QA dataset with human ratings (1,436 validation references $\times$ 6 levels $\times$ 6 LLMs). Here we found **17.8% to 59.7%** of references have identical text at 2+ levels.
+- **RoSE & CUS-QA**: English news summarization and Czech QA subsets from the baseline. RoSE has only 0–1% duplicates, giving us a short-text vs. long-text contrast.
+- **SEAHORSE** (*SEE-horse*, Clark et al. 2023): Google's multilingual summarization dataset (2,497 Vietnamese XL-Sum articles with human scores averaging attribution and main-idea coverage).
 
 ---
 
-## Q&A Cheat Sheet (Simple, Precise Answers)
+## Slide 10 — 5b. Early Data Audit (~45 sec)
+> **Slide:** *5b. Early data audit: "different" damage levels are identical*
 
-- **"Did you really reproduce the baseline paper?"**
-  > Yes, for the MOCHA scoring and MC pipeline. We used the authors' released damaged texts — we did not regenerate them — and we re-scored all 28 metric setups from scratch. Our `r_hum` matches their released file within `0.0002`, all 168 `r_syn` cells in Table 6 match within `0.0005`, and 5 of 6 MOCHA MCs match to all 3 decimal places (the 6th, Qwen few-shot, is `0.731` vs `0.726` due to a single rank swap between near-tied metrics).
+Looking closely at MOCHA validation:
+- **Qwen 3 30B** has duplicate texts across levels in nearly **60%** of references, including **27 cases** in zero-shot where Level 0 ("clean paraphrase") is byte-identical to Level 5 ("total hallucination").
+- **Llama 4 Scout** has over **40%**, and even **Llama 3.3 70B** has **17.8% to 20.1%**.
 
-- **"Why not just deduplicate the data and move on?"**
-  > Deduplication only catches identical strings. In our example, Level 0 was supposed to be a clean paraphrase of *"property"*, but the LLM wrote *"car"*. That is not a duplicate — it is a silent meaning error. That is why we are running the blind human audit (E5).
+In Example 1, *"Because the neighbor damaged their property"*, even Level 0 already flips *"property"* to *"car"*.
 
-- **"Isn't the baseline just a Student Research Workshop paper?"**
-  > Our claim is not just about one workshop paper — it is about degradation-based synthetic validation in general. If time allows, we will also audit one more perturbation dataset (such as BabelJudge or DHP) to show the issue is broader.
+---
 
-- **"Why did MC drop when you removed noisy items? Doesn't filtering change which references are in the set?"**
-  > Good catch — dropping 59% of references could cause a population shift. That is why we also ran the **row-drop** check (keeping all 1,436 references and dropping only the duplicated texts), and Qwen zero-shot still dropped from `0.872` to `0.632`. Experiment **E2** will test this cleanly by injecting controlled noise into a fixed set of clean references.
+## Slide 11 — 5c. The Paradox (~35 sec)
+> **Slide:** *5c. The paradox: the noisiest generator gets the best MC*
 
-- **"Why didn't the other generators drop like Qwen zero-shot?"**
-  > That is exactly what **E2** will explain. Different noise types shift surface metrics and neural metrics unevenly, and when metric scores sit close together, small uneven shifts can reorder them a lot — or barely at all. We report all six generators honestly, including the equivalent and inconclusive ones.
+Here is the paradox:
+On this scatter plot, **Qwen zero-shot** is in the top right — nearly **59%** of its items have duplicate levels, yet it gets the **highest** reported $\text{MC}$ (**0.872**).
+Meanwhile, Llama 3.3 is the cleanest, and Llama 4 Scout gets the lowest $\text{MC}$.
+
+So we asked: **Does this noise change MC, and would anyone notice?**
+
+---
+
+## Slide 12 — 6. Proposed Method & 5-Step Study (~50 sec)
+> **Slide:** *6. Proposed method: audit pipeline & 5-step study*
+
+Here is our audit pipeline on MOCHA:
+We re-scored all 28 metric setups on the baseline's 6 synthetic sets, passed our exact-reproduction sanity gate ($|\Delta r_{\text{hum}}| \le 0.0002$, $|\Delta r_{\text{syn}}| \le 0.0005$), and compared $\text{MC}$ on all 1,436 references vs. after dropping references with duplicate levels.
+Qwen zero-shot $\text{MC}$ drops from **0.872** to **0.541** ($\Delta\text{MC} = -0.331$), and the best generator flips to **Qwen few-shot (0.807)**.
+
+Overall, our project has five plain-English steps:
+(1) English data audit, (2) 0–60% noise simulation, (3) statistical checks, (4) Vietnamese transfer, and (5) blind human check.
+
+---
+
+## Slide 13 — 7. Preliminary Evidence (~40 sec)
+> **Slide:** *7. Preliminary evidence: MC with vs. without noisy items*
+
+Here is the full table across all six generators:
+- Columns 2 and 3 confirm our exact reproduction of the paper's numbers.
+- In Column 4, **Qwen zero-shot** drops sharply from **0.872** to **0.541**, while **Qwen few-shot** rises to **0.807**.
+- Column 5 shows the 95% confidence intervals are **0.18 to 0.28** wide.
+
+---
+
+## Slide 14 — 7b. What This Audit Means (~40 sec)
+> **Slide:** *7b. What this audit means for synthetic validation*
+
+Three clear takeaways:
+1. **The best reported result rests partly on noisy items:** Qwen zero-shot drops to **0.541** on clean references (and **0.632** if we drop only duplicate rows).
+2. **Not a copy artefact:** dropping the 687 exact reference copies leaves $\text{MC}$ at **0.853** — the other duplicates drive the drop.
+3. **MC is statistically fragile:** 28 configs act like $\sim$7 families, and the paper reports no confidence intervals.
+
+**Takeaway:** A high $\text{MC}$ can come from label noise. $\text{MC}$ alone cannot certify a synthetic test set.
+
+---
+
+## Slide 15 — 8. Experimental & Evaluation Plan (~40 sec)
+> **Slide:** *8. Experimental & evaluation plan: metrics, methods, and human check*
+
+For our evaluation plan:
+- **Methods & metrics:** We compare unfiltered vs. cleaned audits across 3 generators on MOCHA, RoSE, and CUS-QA, explore error-level and global/local evaluation beyond simple $\text{MC}$, and test all 7 metric families plus PhoBERT BERTScore and 2 LLM judges.
+- **Blind human check:** Two raters will blindly label 50 English (MOCHA) and 50 Vietnamese (SEAHORSE) references across all 6 levels in random order, giving us a requested-vs.-perceived confusion matrix and Krippendorff's $\alpha$.
+
+---
+
+## Slide 16 — 8b. Vietnamese Low-Resource Test Case (~40 sec)
+> **Slide:** *8b. Vietnamese low-resource test case*
+
+On the Vietnamese side, we use SEAHORSE summaries and generate 18,000 synthetic texts across Qwen3-30B, a Vietnamese 7B model, and Gemini, testing generator–judge self-bias.
+We also add Vietnamese-specific damage: tone-mark flips (*ma / má / mà / mả / mã / mạ*), pronoun/kinship swaps, and broken multi-syllable words — after fixing ROUGE's accent-stripping tokenizer.
+
+---
+
+## Slide 17 — 9. Result Analysis Plan (~40 sec)
+> **Slide:** *9. Result analysis plan: quantitative & qualitative*
+
+Our analysis combines:
+- **Quantitative:** 0–60% noise simulation to see which noise moves $\text{MC}$; 1,000-bootstrap confidence intervals and family-level $\text{MC}$; cross-dataset checks on CUS-QA and RoSE; and a generator $\times$ judge circularity matrix.
+- **Qualitative:** a collision taxonomy ($L0=\text{Ref}$, $L1=L2$, $L0=L5$), meaning-drift cases (*property* $\to$ *car*), human confusion matrices, and Vietnamese tone/kinship/tokenizer error analysis.
+
+---
+
+## Slide 18 — 10. Future Work & Project Plan (~35 sec)
+> **Slide:** *10. Future work, project plan, and team roles*
+
+Moving beyond this baseline, our future directions include designing noise-aware, per-error-type validation instead of relying on a single $\text{MC}$ number, building accent-aware Vietnamese metrics, and adding lightweight NLI or human filtering before trusting synthetic labels.
+Our English audit is complete; next we run the 0–60% noise simulation and statistical CIs, followed by Vietnamese generation and the blind human check.
+
+---
+
+## Slides 19–20 — 11. References & Literature Context (~15 sec)
+> **Slides:** *11. References: core papers & benchmarks used* & *11b. References: broader literature context (CORE A\*/A)*
+
+*(Show the 5 core papers/benchmarks with CORE ranks — Meta-Judge [ACL 2026 SRW], DHP [Findings of NAACL 2025, CORE A], Dual-Perspective [ACL 2025, CORE A\*], MOCHA [EMNLP 2020, CORE A\*], SEAHORSE [EMNLP 2023, CORE A\*] — and the CORE A\*/A context from our 33-paper review.)*
+
+Thank you — we welcome your questions.

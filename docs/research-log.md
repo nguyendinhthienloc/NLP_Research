@@ -51,3 +51,47 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale / Alternatives:** Script-extracted verbatim examples provide concrete, auditable qualitative evidence alongside E1's aggregate MC table without exceeding the 10-minute main slide budget.
 - **AI Usage:** AI agent wrote `scripts/e1_dump_examples.py`, updated `slides/slides.tex` and `slides/script.md`, and compiled `slides/build/slides.pdf` per user request.
 - **Verification:** Script ran cleanly on `data/interim/e1/synthetic.parquet`; `latexmk` LuaLaTeX build and visual PDF check; Pending human review.
+
+### 2026-11-28 — AI-Assisted: Expanded Slide 3 collision breakdown table
+- **What / Artifacts:** Updated Slide 3 (*The crack*) in `slides/slides.tex` to report `2+ same`, `L1=L2` (%), and `L0=L5` (count) per generator from `results/e1/collision_pairs.csv` and `results/e1/examples.md`; rebuilt `slides/build/slides.pdf`.
+- **Rationale / Alternatives:** Dropped the less intuitive "$\le 3$ unique texts / 6" column in favor of self-explanatory `L1=L2` and `L0=L5` columns so lecturers immediately grasp both frequency and severity.
+- **AI Usage:** AI agent edited `slides/slides.tex` and recompiled `slides/build/slides.pdf` per user request.
+- **Verification:** `latexmk` build + visual PDF inspection of page 4; Pending human review.
+
+### 2026-12-08 — AI-Assisted: Mini literature review on LLM-as-a-judge
+- **What / Artifacts:** Built a 37-paper reading list on LLM-as-a-judge in six groups (judge methods; biases; judges vs human labels; synthetic perturbation tests; multilingual judges and data; surveys), in the same column format as the team's "Papers by direction" sheet. Files: Google Sheet "Papers: LLM-as-a-judge (literature review)" (Drive id `1C4XgxNEajkXkE-u4ZrFQCqycQp5S2q5tLhkkClm9N2Y`), local copy `notes/llm-judge-papers-2026-12-08.xlsx`, synthesis `notes/llm-judge-lit-review-2026-12-08.md`.
+- **Rationale / Alternatives:** Gives the related-work section and H7 (circularity) a checked starting list. Targeted selection, not a systematic search; a full search was not run.
+- **AI Usage:** AI agent (Claude) selected the papers, wrote the one-line summaries from abstracts, and drafted the synthesis note (literature search, summarisation). No paper was read in full.
+- **Verification:** Titles/years checked with the Semantic Scholar batch API; DOIs checked on Crossref; ICLR venues on OpenReview; CORE ranks on the ICORE2026 portal (all 2026-12-08). Open items listed in the note. Pending human review.
+
+### 2026-12-12 — Decision: Consolidate literature review to Google Sheet only
+- **What / Artifacts:** Removed local literature review files `notes/llm-judge-lit-review-2026-12-08.md` and `notes/llm-judge-papers-2026-12-08.xlsx`. Retained Google Sheet `1C4XgxNEajkXkE-u4ZrFQCqycQp5S2q5tLhkkClm9N2Y` as the sole location for the literature review.
+- **Rationale / Alternatives:** Avoids local/remote drift and redundant copies of the reading list.
+- **AI Usage:** AI agent removed the two local files and logged the change per user instruction.
+- **Verification:** Confirmed files removed from `notes/`; Pending human review.
+
+### 2026-12-12 — AI-Assisted: Refined seminar presentation for new course & literature constraints
+- **What / Artifacts:** Reorganized and updated `slides/slides.tex` (16 frames total, compiled to `slides/build/slides.pdf`) to satisfy `LM-code_requirements.pdf` Section II (<=20 slides including Title & References; all 9 required seminar sections: Motivation, Problem Description with Scope/I/O/Example, Related Approaches comparing Meta-Judge + DHP + Dual-Perspective, Data, Proposed Method, Experimental & Evaluation Plan, Result Analysis Plan, Future Work, References) and Section III (ACL Short Paper, 4-page main content target). Retained all script-generated E1 macros (`slides/generated/e1_numbers.tex`, `slides/generated/e1_table.tex`).
+- **Rationale / Alternatives:** Centered Related Approaches on the 2 highlighted papers (DHP Benchmark, Dual-Perspective) alongside the Meta-Judge baseline per user selection, rather than listing unrelated LLM-judge papers.
+- **AI Usage:** AI agent edited `slides/slides.tex` and compiled `slides/build/slides.pdf` per user request.
+- **Verification:** `latexmk` LuaLaTeX build exited 0 (16 pages); Pending human review.
+
+### 2026-12-12 — AI-Assisted: Added acronym definitions and CORE-ranked reference slides
+- **What / Artifacts:** Updated `slides/slides.tex` (17 pages total in `slides/build/slides.pdf`, <=20 limit) and `slides/script.md` to spell out technical acronyms on first use and split References into two slides with verified ICORE2026 ranks: Slide 15 (5 core papers/benchmarks used: Meta-Judge, DHP Benchmark, Dual-Perspective, MOCHA, SEAHORSE) and Slide 16 (broader CORE A*/A context from the 33-paper review: JuStRank, Multilingual Reliability, Confidence-Driven Inference, Self-Preference, JUDGE-BENCH, TrustJudge, Li et al. survey).
+- **AI Usage:** AI agent edited `slides/slides.tex` and `slides/script.md` and recompiled `slides/build/slides.pdf`.
+- **Verification:** `latexmk` LuaLaTeX build; Pending human review.
+
+### 2026-12-12 — AI-Assisted: Added NLP & math metric slides (20 pages total) and script pronunciation guide
+- **What / Artifacts:** Added 3 slides to `slides/slides.tex` (7c: lexical/surface metrics BLEU, chrF, ROUGE, METEOR; 7d: BERTScore/PhoBERT, BLEURT, COMET, LLM-as-a-Judge; 7e: Spearman $\rho$, $r_{\text{syn}}$, $r_{\text{hum}}$, $\text{MC}$, $\Delta\text{MC}$, Krippendorff's $\alpha$) bringing `slides/build/slides.pdf` to 20 pages total (exact max under `LM-code_requirements.pdf` Section II). Added a pronunciation guide and spoken sections for slides 13–15 to `slides/script.md`. Coloured all 12 cited papers in the Google Sheet (`LLM-as-a-judge` tab: 5 core yellow, 7 context green) via `gsheets` and fixed column overlap on Slide 11.
+- **AI Usage:** AI agent edited `slides/slides.tex` and `slides/script.md`, formatted the Google Sheet via `gsheets`, and compiled `slides/build/slides.pdf`.
+- **Verification:** `latexmk` LuaLaTeX build + visual inspection of Slide 11; Pending human review.
+
+### 2026-12-12 — AI-Assisted: Reordered slides for beginner-friendly flow and removed E1–E5 jargon
+- **What / Artifacts:** Reordered `slides/slides.tex` (20 pages total in `slides/build/slides.pdf`) so the lexical, BERT/neural, and math metric primers appear upfront (Slides 4–6) before Related Approaches, Data, and Audit Results; simplified wording for non-specialist peers; replaced `E1/E4/E5` codes on main slides with plain-English step names. Updated `slides/script.md` to match the 20-slide order while retaining the pronunciation guide.
+- **AI Usage:** AI agent edited `slides/slides.tex` and `slides/script.md` and recompiled `slides/build/slides.pdf`.
+- **Verification:** `latexmk` LuaLaTeX build exited 0 (20 pages); Pending human review.
+
+### 2026-12-12 — AI-Assisted: Retained baseline framework slide, sharpened flaw critique, removed 4-page paper plan
+- **What / Artifacts:** Updated `slides/slides.tex` (20 pages total in `slides/build/slides.pdf`) and `slides/script.md`: restored the dedicated Eigler et al. (2026) framework slide (0–5 damage levels, $\rsyn/\rhum/\MC$ equations, reported results), added a dedicated slide highlighting the 4 baseline flaws alongside DHP & Dual-Perspective, and removed the "4-page ACL Short Paper" / "possible paper baseline" framing in favor of course-project future directions beyond the baseline.
+- **AI Usage:** AI agent edited `slides/slides.tex` and `slides/script.md` and recompiled `slides/build/slides.pdf`.
+- **Verification:** `latexmk` LuaLaTeX build; Pending human review.
