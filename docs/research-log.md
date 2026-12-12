@@ -194,3 +194,13 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale / Alternatives:** Caught via follow-up review check: `"up to 16%"` was left over from pre-cross-fitting runs, and single-column `\resizebox` shrank Table 6 font size enough to cause low-res PDF viewers to blur generator names.
 - **AI Usage:** AI agent verified exact unrounded percentages from `results/phase2/ppi_unified_all.csv`, edited LaTeX files, rebuilt `paper/build/main.pdf`, and inspected rendered pages.
 - **Verification:** `latexmk` exited 0 (11 pages: 8-page main body + Limitations/Ethics/Refs/Appendices, zero `Overfull \hbox`, zero LaTeX warnings). Pending final human review.
+
+
+### 2026-12-13 — Sync: Google Drive Consolidation (`NLP_MetaEval`), Updated README/Docs/Notebook
+- **Category:** `AI-Assisted`
+- **What / Artifacts:**
+  - Consolidated all Google Drive outputs and `Papers: LLM-as-a-judge (literature review)` into unified folder `NLP_MetaEval` (`https://drive.google.com/drive/folders/1FZddIohJf_7Rpi1NxTMeIKSRpYa7rL-l`) with `main.pdf`, `slides.pdf`, `guide-beginner.md`, Colab T4 notebook, `phase2_colab_raw/`, and `results_tables/`. Documented Drive links (including `NLP_Seminar` Drive Project note) in `README.md`.
+  - Updated `README.md`, `docs/guide-beginner.md` (fixed Eq. 7 unbiased formula and honest two-regime PPI++ numbers), `docs/plan.md` (added Phase 2 & submission-ready checkpoint), and `notebooks/phase2_t4_llm_judge_and_phobert.ipynb` (`DRIVE_OUT` updated to `/content/drive/MyDrive/NLP_MetaEval/phase2_colab_raw`). Synced updated `guide-beginner.md` and notebook to Google Drive via `gdrive mutate update`.
+- **Rationale / Alternatives:** Ensures zero outdated documentation, equations, or file paths remain anywhere on branch `method-pivot-noise-aware-meta-eval` or Google Drive.
+- **AI Usage:** AI agent audited branch docs, updated Markdown/notebook paths, organized Drive folder via `gdrive` CLI, and pushed synced commit.
+- **Verification:** `git status` clean, E1 untouched, Drive files updated in place preserving IDs/links. Pending human check.

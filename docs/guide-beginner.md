@@ -1,5 +1,8 @@
 # Cẩm nang dự án dễ hiểu (dành cho sinh viên năm 2 mới vào nghề NLP)
 
+**Tên bài báo:** *When Noise Improves Evaluation: Rethinking Synthetic Metric Validation in NLP*  
+**Thư mục Drive tổng hợp (PDF, slides, bảng kết quả & Literature Review):** [`NLP_MetaEval`](https://drive.google.com/drive/folders/1FZddIohJf_7Rpi1NxTMeIKSRpYa7rL-l)
+
 Tài liệu này giải thích **toàn bộ dự án nghiên cứu** bằng ngôn ngữ đời thường, không nặng thuật ngữ, giúp bạn hiểu rõ từ gốc rễ để tự tin đọc code, thuyết trình slide và viết bài báo khoa học.
 
 ---
@@ -60,9 +63,12 @@ Thay vì chỉ "đi soi lỗi bài người khác", nhóm chuyển hướng thà
 > Giả sử bạn có **4.000 bản tóm tắt tiếng Việt** cần đánh giá.
 > - Nếu chỉ dùng **AI chấm hết 4.000 bài** (`proxy_only`): rẻ, nhanh, nhưng AI bị **lệch** so với người thật.
 > - Nếu chỉ thuê **người chấm 100 bài** (`human_only`): đúng ý người thật, nhưng vì ít mẫu nên **sai số lớn** (khoảng tin cậy rộng ngoác).
-> - **Ý tưởng `PPI++` (Prediction-Powered Inference):** Ta dùng điểm AI trên toàn bộ 4.000 bài, **CỘNG THÊM** phần sửa lệch (*rectifier*) tính trên **đúng 100 bài** có cả điểm AI lẫn điểm người thật:
->   $$\hat{\theta}_{\text{PPI++}} = \hat{\theta}_{\text{AI (4000 bài)}} + \hat{\lambda}\Big(\hat{\theta}_{\text{người (100 bài)}} - \hat{\theta}_{\text{AI (100 bài)}}\Big)$$
-> - **Kết quả thật trên cả 3 bộ dữ liệu (MOCHA, SummEval, SEAHORSE VI):** Chỉ cần **50–100 nhãn người**, `PPI++` giảm **15–25% sai số RMSE** và thu hẹp **16–24% độ rộng khoảng tin cậy** so với chỉ chấm 100 bài bằng người!
+> - **Ý tưởng `PPI++` (Prediction-Powered Inference) có 5-fold cross-fitting:** Ta lấy điểm người thật trên $n$ bài ($\hat{\theta}_{\text{người}}(n)$), **CỘNG THÊM** phần hiệu chỉnh bằng AI tính từ chênh lệch giữa toàn bộ tập lớn và đúng $n$ bài đó:
+>   $$\hat{\theta}_{\text{PPI++}} = \hat{\theta}_{\text{người}}(n) + \hat{\lambda}_k\Big(\hat{\theta}_{\text{AI (toàn tập)}} - \hat{\theta}_{\text{AI}}(n)\Big)$$
+>   Công thức này **không bị chệch (unbiased)** với mọi $\hat{\lambda}_k \in [0, 1]$ (khi $\hat{\lambda}_k = 0$ quay về `human_only`; khi $\hat{\lambda}_k = 1$ là `PPI` thường). Hệ số $\hat{\lambda}_k$ được học bằng **5-fold cross-fitting** để tránh quá khớp ở $n$ nhỏ.
+> - **Kết quả thật trên cả 3 bộ dữ liệu (MOCHA, SummEval, SEAHORSE VI) chia làm 2 chế độ rõ ràng:**
+>   1. *Chế độ tiết kiệm nhãn (proxy neural mạnh, liên tục như BLEURT/COMET trên MOCHA):* Giảm **8–15% sai số RMSE** (cao nhất **14,6%** ở $n=200$) và thu hẹp tới **15% độ rộng khoảng tin cậy**.
+>   2. *Chế độ bảo vệ an toàn (LLM judge 4-bit thang điểm rời rạc 1–5 như `Qwen2.5-7B` và `Llama-3.1-8B` trên SummEval & SEAHORSE VI):* `PPI` thường ($\lambda = 1$) bị vỡ phương sai (tệ hơn cả `human_only`), còn `PPI++` tự co $\hat{\lambda}_k \approx 0{,}19\text{--}0{,}37$ để **không bao giờ sập**, giữ độ phủ 95% CI chuẩn **90,2–97,0%** từ $n=20$ đến $n=200$.
 
 ---
 
@@ -73,9 +79,11 @@ Thay vì chỉ "đi soi lỗi bài người khác", nhóm chuyển hướng thà
 | `src/mcaudit/` | Thư viện lõi của nhóm (`diagnostics.py`, `estimators.py`, `ppi_meta.py`, `vi_metrics.py`) | Được import bởi các file trong `scripts/` |
 | `scripts/e1_*.py` | Tái lập kết quả bài báo gốc (giữ nguyên, không sửa để đảm bảo kiểm chứng) | `uv run --project envs/eval-torch python -I scripts/e1_analyze.py` |
 | `scripts/e2..e6_*.py` | Các thí nghiệm mới của nhóm (tập giao sạch, tiêm nhiễu, RW-MC, PPI++, SEAHORSE VI) | `uv run --project envs/eval-torch python -I scripts/e2_intersection_and_noise.py` |
-| `results/e1..e6/` | Bảng kết quả `.csv` và tóm tắt `.md` do code tự sinh ra (không bao giờ gõ tay số!) | Mở đọc file `summary.md` trong từng thư mục |
+| `scripts/recompute_unified_tables.py` | Script tổng hợp tính lại toàn bộ bảng thống nhất (Tier 1 + 5-fold cross-fitted `PPI++` + SEAHORSE + DHP/Dual) | `uv run --project envs/eval-torch python -I scripts/recompute_unified_tables.py` |
+| `notebooks/phase2_t4_llm_judge_and_phobert.ipynb` | Notebook Colab T4 (16 GB) chạy LLM judge 4-bit (`Qwen2.5-7B`, `Llama-3.1-8B`) + mBERT/XLM-R | Chạy trên Google Colab T4, tự lưu vào `MyDrive/NLP_MetaEval/phase2_colab_raw` |
+| `results/e1..e6/` & `results/phase2/` | Bảng kết quả `.csv` và tóm tắt `.md` do code tự sinh ra (không bao giờ gõ tay số!) | Mở đọc `ppi_unified_all.csv` hoặc `summary.md` |
 | `slides/slides.tex` & `slides/script.md` | Slide thuyết trình 20 trang + kịch bản nói tiếng Anh kèm hướng dẫn phát âm | `cd slides; latexmk` $\to$ ra `slides/build/slides.pdf` |
-| `paper/main.tex` & `paper/sections/` | Khung bài báo chuẩn ACL 8 trang (đã cài sẵn công thức toán & font tiếng Việt) | `cd paper; latexmk` $\to$ ra `paper/build/main.pdf` |
+| `paper/main.tex` & `paper/sections/` | Bản thảo bài báo ACL hoàn chỉnh (8 trang nội dung chính + Phụ lục A–B, 11 trang tổng) | `cd paper; latexmk` $\to$ ra `paper/build/main.pdf` |
 | `docs/plan.md`, `protocol.md`, `research-log.md` | Kế hoạch nhóm, đặc tả thí nghiệm (pre-registration), và nhật ký nghiên cứu | Cập nhật mỗi khi chạy thí nghiệm hoặc đổi quyết định |
 
 ---

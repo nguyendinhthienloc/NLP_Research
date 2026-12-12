@@ -287,3 +287,16 @@ All decisions were made on Nov 28 in a planning session. Reopen one only with a 
   1. Score **1–2 LLM-as-a-Judge proxies** (Qwen3-30B-A3B-Instruct-2507 and/or Gemini Flash-Lite) on real human outputs of **MOCHA, SummEval, RoSE, and SEAHORSE VI** and re-run Tier 2 `PPI++` budget curves with `proxy_only` + `Family-MC (N=7)`.
   2. Run **Vietnamese synthetic generation** (500 XL-Sum refs $\times$ 6 levels $\times$ 3 generators) + **mBERT / XLM-R BERTScore** + **generator $\times$ judge circularity matrix**.
   3. Freeze `docs/protocol.md` (Dec 16 gate G2) and populate final tables/figures into `paper/sections/*.tex`.
+
+
+**Phase 2 Colab T4 Completion, Dual Review Fixes & Submission-Ready Build (2026-12-13):**
+
+- **Completed in Phase 2 (Colab T4, \$0, all committed on `method-pivot-noise-aware-meta-eval`):**
+  - Executed `notebooks/phase2_t4_llm_judge_and_phobert.ipynb` on Colab T4: scored `Qwen/Qwen2.5-7B-Instruct` and `NousResearch/Meta-Llama-3.1-8B-Instruct` (4-bit NF4) on `mteb/summeval` (`N=1,600`) and real SEAHORSE VI (`N=1,500`), plus ungated 512-token `bert-base-multilingual-cased` (L9) and `xlm-roberta-base` (L12) on SEAHORSE VI (`N=4,887`).
+  - Completed internal dual adversarial review + external 4-point review, fixing all `src/mcaudit/` bugs (5-fold cross-fitting in `ppi_meta.py`, unified `w_exp = exp(-2 * n_dup)` & `Stratified-RW-MC` bootstrap in `estimators.py`, syllable-boundary regex in `vi_metrics.py`, constant-column `NaN` guards) and recomputing all tables via `scripts/recompute_unified_tables.py`.
+  - Updated title to **"When Noise Improves Evaluation: Rethinking Synthetic Metric Validation in NLP"** across `paper/main.tex` and `slides/slides.tex`.
+  - Compiled submission-ready `paper/build/main.pdf` (11 pages: exact 8-page main body + Limitations/Ethics/References/Appendices A–B, zero warnings/overfulls) and `slides/build/slides.pdf` (20 pages).
+  - Organized all Drive artifacts (Literature Review sheet, `main.pdf`, `slides.pdf`, `guide-beginner.md`, Colab notebook, `phase2_colab_raw/`, `results_tables/`) into a single Google Drive folder [`NLP_MetaEval`](https://drive.google.com/drive/folders/1FZddIohJf_7Rpi1NxTMeIKSRpYa7rL-l).
+- **Optional Future Strengthening (post-review):**
+  1. Add 1–2 larger/frontier LLM judges (e.g., `Gemma-2-9B-It`, `Mistral-7B`, or `Gemini Flash`) to Table 3 on SummEval and SEAHORSE VI.
+  2. Complete full Vietnamese synthetic perturbation generation + generator $\times$ judge circularity matrix if desired for camera-ready / follow-up.
