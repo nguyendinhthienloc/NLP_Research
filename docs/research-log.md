@@ -116,3 +116,10 @@ Append-only chronological log of research decisions, experiments, findings, pivo
   - *E6 Public Audit CLI:* Self-test passed end-to-end (`results/e6/self_test_audit.csv`).
 - **AI Usage:** Multi-agent orchestration (3 parallel subagents for method/experiments, slides/TikZ diagram, and plan/protocol docs) directed by human strategic pivot specification.
 - **Verification:** `scripts/e1_*.py` and `results/e1/` verified untouched; all E2–E6 scripts executed cleanly under `uv run --project envs/eval-torch`; `latexmk` LuaLaTeX build exited 0 (20 pages); Pending human review.
+
+
+### 2026-12-12 — Experiment & Finding: Go/No-Go feasibility pilots (RW-MC exponential/stratified ablation + DHP & Dual-Perspective public audits) and slide refinement
+- **What / Artifacts:** Ran two CPU feasibility pilots: (1) `RW-MC` weighting ablation on MOCHA E1 scores showing exponential decay $w_i = e^{-2 n_{\text{dup}}}$ pulls Qwen-zs cleanly from `0.872 -> 0.535` (matching `MC_filt = 0.541`) and lifts Qwen-fs to `0.836`, while **Stratified RW-MC** rescues all 6 generators (Llama 4 Scout `0.211/0.302 -> 0.601/0.638`, Llama 3.3 fs `0.768`); (2) Direct collision audit of public Rank A/A* datasets — `YCWANGVINCE/DHP_Benchmark` (NAACL 2025: `0–1%` collisions across 4 splits, `4%` `eq_ref` on QA due to rule-based edits) and `PKU-ONELab/NLG-DualEval` (ACL 2025: `0.0%` collisions on `SummEval_Global` and `Topicalchat_Global`). Updated `slides/slides.tex` and `slides/script.md` to reflect exponential + Stratified RW-MC, accurate boundary conditions for DHP/Dual-Perspective, and 4-benchmark PPI++ evaluation (MOCHA, Dual-Perspective SummEval/TopicalChat, RoSE, SEAHORSE VI).
+- **Rationale / Alternatives:** Avoids overclaiming collisions on rule-based/long-text Rank A/A* benchmarks while strengthening Tier 1 (eliminating cross-reference pooling confound) and expanding Tier 2 PPI++ to 4 multi-task benchmarks at zero cost.
+- **AI Usage:** AI agent executed CPU pilot scripts, edited `slides/slides.tex` and `slides/script.md`, and compiled `slides/build/slides.pdf` per user request.
+- **Verification:** `latexmk` LuaLaTeX build + visual PDF inspection; Pending human review.

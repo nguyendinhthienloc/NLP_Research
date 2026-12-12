@@ -115,8 +115,8 @@ They report high $\text{MC}$ on question answering — up to **0.956** on Czech 
 > **Slide:** *4b. Shared methodological gaps across baseline & related work*
 
 Across Eigler et al. (2026) and two closely related perturbation benchmarks — **DHP Benchmark** (Findings of NAACL 2025) and **Dual-Perspective** (ACL 2025) — we identified four shared methodological gaps:
-1. **Unverified label collisions & noise:** 17.8% to 59.7% of MOCHA references have identical text at two or more levels (including 27 cases where Level 0 equals Level 5), yet prior work treats synthetic labels as 100% clean.
-2. **Statistical fragility & selection bias:** 28 correlated setups act like roughly 7 families with zero confidence intervals; and naive hard filtering drops up to 60% of items unevenly across generators.
+1. **Unverified perturbation noise:** LLM-prompted short-text QA has 17.8% to 76.1% colliding references across MOCHA and CUS-QA (including 27 cases where Level 0 equals Level 5), while rule-based and long-text benchmarks still lack systematic label-fidelity checks.
+2. **Pooling confound & selection bias:** pooled $r_{\text{syn}}$ mixes reference difficulty with damage sensitivity; 28 correlated setups act like roughly 7 families with zero confidence intervals; and naive hard filtering drops up to 60% of items unevenly across generators.
 3. **Anchor dependence & circularity:** prior work relies on synthetic perturbations without checking generator–judge self-bias or debiasing against real system outputs.
 4. **English-only assumptions:** breaks on low-resource Vietnamese due to tone/diacritic flips, kinship swaps, and ROUGE's `[a-z0-9]` accent-stripping tokenizer.
 
@@ -161,9 +161,9 @@ So we asked: **Does this noise change MC, and would anyone notice?**
 
 To fix all four gaps, we propose a 3-component **Noise-Aware and Debiased Meta-Evaluation** framework:
 - **Inputs:** synthetic perturbations $\{x_\ell\}$ across MOCHA, RoSE, CUS-QA, DHP, and SEAHORSE VI, alongside real system outputs with gold human scores $h(x)$ and proxy scores $f(x)$.
-- **Component A (Diagnostics & VI Patch):** our Collision & Drift Detector assigns continuous reliability weights $w_i \in [0,1]$ instead of dropping items harshly, while our Accent-Aware VI Patch fixes ROUGE's `[a-z0-9]` tokenizer and pairs it with PhoBERT.
-- **Component B (Tier 1 — Zero Extra Human Labels):** computes Reliability-Weighted $\text{RW-MC}$ and 7-family $\text{Family-MC}$ with 1,000-bootstrap confidence intervals, alongside DHP Discernment and Dual-Perspective Local Accuracy.
-- **Component C (Tier 2 — Few-Shot Debiasing):** applies a Prediction-Powered Inference ($\text{PPI}$) control-variate estimator on real system outputs using proxy scores $f(x)$ plus a small human budget ($n = 20$ to $200$) to produce debiased metric rankings with valid 95% confidence intervals.
+- **Component A (Diagnostics & VI Patch):** our Collision & Drift Detector assigns exponential reliability weights $w_i = e^{-\alpha n_{\text{dup}}}$ instead of dropping items harshly, while our Accent-Aware VI Patch fixes ROUGE's `[a-z0-9]` tokenizer and pairs it with PhoBERT.
+- **Component B (Tier 1 — Zero Extra Human Labels):** computes **Stratified RW-MC** (eliminating both label collisions and cross-reference pooling confounds) and 7-family $\text{Family-MC}$ with 1,000-bootstrap confidence intervals, alongside DHP Discernment and Dual-Perspective Local Accuracy.
+- **Component C (Tier 2 — Few-Shot Debiasing):** applies a Prediction-Powered Inference ($\text{PPI++}$) control-variate estimator on real system outputs using proxy scores $f(x)$ plus a small human budget ($n = 20$ to $200$) to produce debiased metric rankings with valid 95% confidence intervals.
 - **Output:** we compare $\text{MC}_{\text{all}}$, $\text{MC}_{\text{filt}}$, and $\text{RW-MC}$, compute $\Delta\text{MC}$ with 95% CIs, and check rank flips and PPI gains. Next, let's see our preliminary audit evidence proving why open-loop $\text{MC}$ fails.
 
 ---

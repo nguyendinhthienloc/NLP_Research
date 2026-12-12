@@ -207,8 +207,8 @@
   \scriptsize
   \textbf{Four shared gaps across Eigler et al.\ (2026), DHP (2025), and Dual-Perspective (2025):}
   \begin{itemize}\setlength\itemsep{1.5pt}
-    \item \hl{Unverified label collisions \& noise:} 17.8--59.7\% of MOCHA refs have identical text at 2+ levels (incl.\ 27 \texttt{L0=L5}), yet prior work assumes synthetic labels are 100\% clean.
-    \item \hl{Statistical fragility \& selection bias:} 28 correlated configs ($\sim$7 families) with \textbf{zero} CIs; naive hard filtering drops up to 60\% of items unevenly across generators.
+    \item \hl{Unverified perturbation noise:} LLM-prompted short-text QA has 17.8--76.1\% colliding refs (MOCHA/CUS-QA, incl.\ 27 \texttt{L0=L5}), while rule-based/long-text sets still lack label-fidelity checks.
+    \item \hl{Pooling confound \& selection bias:} pooled $\rsyn$ mixes reference difficulty with damage; 28 correlated configs ($\sim$7 families) lack CIs; naive hard filtering drops up to 60\% of items unevenly.
     \item \hl{Anchor dependence \& circularity:} relies on synthetic perturbations without checking generator--judge self-bias or real system-output debiasing.
     \item \hl{English-only assumptions:} breaks on low-resource Vietnamese (tone/diacritic flips, kinship swaps, ROUGE \texttt{[a-z0-9]} accent-stripping).
   \end{itemize}
@@ -367,7 +367,7 @@
     % Column 2: COMPONENT A (Diagnostics & VI Patch)
     \node[compA, text width=3.75cm, right=0.65cm of syn] (diag) {%
       \textbf{\footnotesize A1. Collision \& Drift Detector}\\[2pt]
-      Exact-duplicate \& drift audit\\$\to$ reliability weights $w_i \in [0,1]$};
+      Exact-duplicate \& drift audit\\$\to$ exp.\ weights $w_i = e^{-\alpha n_{\mathrm{dup}}}$};
     \node[compA, text width=3.75cm, below=0.45cm of diag] (vipatch) {%
       \textbf{\footnotesize A2. Accent-Aware VI Patch}\\[2pt]
       Unicode-safe VI ROUGE + PhoBERT\\(fixes \texttt{[a-z0-9]} accent stripping)};
@@ -375,11 +375,11 @@
     % Column 3: COMPONENTS B & C (Tier 1 & Tier 2)
     \node[compB, text width=4.35cm, right=0.65cm of diag] (tier1) {%
       \textbf{\footnotesize B. Tier 1 (Zero Extra Labels)}\\[2pt]
-      \textbf{RW-MC} \& 7-Family \textbf{Family-MC} + 1k CI\\
+      \textbf{Stratified RW-MC} \& \textbf{Family-MC} + CI\\
       + DHP Discern.\ \& Dual-Persp.\ Local Acc.};
     \node[compC, text width=4.35cm, below=0.45cm of tier1] (tier2) {%
       \textbf{\footnotesize C. Tier 2 (Few-Shot Debiasing)}\\[2pt]
-      \textbf{PPI / Control-Variate} on real outputs:\\
+      \textbf{PPI++ / Control-Variate} on real outputs:\\
       proxy $f(x)$ + budget $n \in \{20\ldots 200\} \to$ CIs};
 
     % Column 4: OUTPUT (generic, zero spoiler numbers)
@@ -458,18 +458,18 @@
         \item \textbf{Common Clean Intersection + 0--60\% Noise Injection:}
               evaluate all 6 generators on their shared clean subset \& inject controlled
               noise (fixes selection bias \& proves causality).
-        \item \textbf{Tier 1 vs.\ hard filtering:} compare \texttt{RW-MC} \&
-              \texttt{Family-MC} ($N=7$, 1k bootstrap) against $\MC_{\mathrm{all}}$ and naive $\MC_{\mathrm{filt}}$.
+        \item \textbf{Tier 1 vs.\ hard filtering:} compare exp-weighted \texttt{RW-MC},
+              \textbf{Stratified RW-MC} \& \texttt{Family-MC} ($N=7$, 1k CI) vs.\ $\MC_{\mathrm{all}}$ and $\MC_{\mathrm{filt}}$.
         \item \textbf{Rank A/A* generalization:} compare against \textbf{DHP Discernment} \&
-              \textbf{Dual-Perspective Local Acc.}, plus a public audit of a Rank A/A* perturbation benchmark.
+              \textbf{Dual-Perspective Local Acc.}, plus boundary audit of DHP/Dual-Perspective public data.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
       \footnotesize\textbf{Human validation without author bias}
       \begin{itemize}\setlength\itemsep{2.5pt}
-        \item \textbf{Tier 2 PPI few-shot budget curves:} test $n \in \{20, 50, 100, 200\}$
-              on gold human benchmarks (\textbf{MOCHA}, \textbf{RoSE}, \textbf{SEAHORSE}) ---
-              zero distribution mismatch, no author rating.
+        \item \textbf{Tier 2 PPI++ few-shot budget curves:} test $n \in \{20, 50, 100, 200\}$
+              across \textbf{4 gold benchmarks} (\textbf{MOCHA}, \textbf{Dual-Persp.\ SummEval/TopicalChat},
+              \textbf{RoSE}, \textbf{SEAHORSE VI}) --- zero distribution mismatch.
         \item \textbf{Metrics \& circularity:} all 7 families (28 configs) + \textbf{PhoBERT}
               + 2 LLM judges (Qwen3-30B, Gemini) to test generator $\times$ judge self-bias.
         \item \textbf{Transparent qualitative error analysis:} publish verbatim collision/drift cases
@@ -523,10 +523,10 @@
       \begin{itemize}\setlength\itemsep{1.5pt}
         \item \textbf{Common intersection \& 0--60\% noise curves:} isolate causal impact
               of collapses, swaps, and copies on $\MC$ without selection bias.
-        \item \textbf{Method comparison:} \texttt{RW-MC} \& \texttt{Family-MC} ($N=7$)
-              vs.\ hard-filtered $\MC$, DHP Discernment, and Dual-Perspective Local Acc.
-        \item \textbf{PPI budget curves:} RMSE \& 95\% CI coverage vs.\ small-human-only
-              baseline across $n \in \{20, 50, 100, 200\}$.
+        \item \textbf{Method comparison:} \texttt{Stratified} vs.\ pooled \texttt{RW-MC} \&
+              \texttt{Family-MC} ($N=7$) vs.\ hard-filtered $\MC$, DHP Discernment, and Dual-Perspective Local Acc.
+        \item \textbf{PPI++ budget curves:} RMSE \& 95\% CI coverage vs.\ small-human-only
+              across $n \in \{20, 50, 100, 200\}$ on 4 multi-task benchmarks.
         \item \textbf{Circularity matrix:} generator $\times$ LLM-judge self-bias interaction.
       \end{itemize}
     \end{column}
@@ -588,9 +588,9 @@
     \textbf{Meta-Judge} (Eigler et al., 2026) \newline \emph{LLM as a Meta-Judge: Synthetic Data for NLP Evaluation Metric Validation} &
     ACL 2026 SRW & Workshop (not ranked separately) & Audited reference paper \& released data \\[0.35em]
     \textbf{DHP Benchmark} (2025) \newline \emph{Are LLMs Good NLG Evaluators?} &
-    Findings of NAACL 2025 & \textbf{CORE A} (NAACL) & Discernment baseline \& public Rank~A audit \\[0.35em]
+    Findings of NAACL 2025 & \textbf{CORE A} (NAACL) & Discernment baseline \& boundary audit \\[0.35em]
     \textbf{Dual-Perspective} (2025) \newline \emph{Dual-Perspective NLG Framework\ldots} &
-    ACL 2025 & \textbf{CORE A*} & Local-acc.\ baseline \& public Rank~A* audit \\[0.35em]
+    ACL 2025 & \textbf{CORE A*} & Local-acc.\ baseline \& PPI++ benchmark \\[0.35em]
     \textbf{MOCHA} (Chen et al., 2020) \newline \emph{Dataset for Generative RC Metrics} &
     EMNLP 2020 & \textbf{CORE A*} & English QA human benchmark \\[0.35em]
     \textbf{SEAHORSE} (Clark et al., 2023) \newline \emph{Multilingual Summarization Evaluation} &
