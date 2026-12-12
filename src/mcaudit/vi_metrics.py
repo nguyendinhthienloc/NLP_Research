@@ -10,41 +10,55 @@ This module provides exact pure-Python ROUGE-1/2/4/L F1 with both:
 from __future__ import annotations
 
 from collections import Counter
+import math
 import re
 import unicodedata
 from typing import Callable, Iterable, Sequence
 
-# Standardize old-style vs new-style Vietnamese tone placement on oa / oe / uy
-# (maps new-style -> old-style canonical form, e.g. hoà -> hòa, thuý -> thúy)
-_VI_TONE_CANON: list[tuple[str, str]] = [
-    ("oà", "òa"), ("oá", "óa"), ("oả", "ỏa"), ("oã", "õa"), ("oạ", "ọa"),
-    ("oè", "òe"), ("oé", "óe"), ("oẻ", "ỏe"), ("oẽ", "õe"), ("oẹ", "ọe"),
-    ("uỳ", "ùy"), ("uý", "úy"), ("uỷ", "ủy"), ("uỹ", "ũy"), ("uỵ", "ụy"),
-    ("Oà", "Òa"), ("Oá", "Óa"), ("Oả", "Ỏa"), ("Oã", "Õa"), ("Oạ", "Ọa"),
-    ("Oè", "Òe"), ("Oé", "Óe"), ("Oẻ", "Ỏe"), ("Oẽ", "Õe"), ("Oẹ", "Ọe"),
-    ("Uỳ", "Ùy"), ("Uý", "Úy"), ("Uỷ", "Ủy"), ("Uỹ", "Ũy"), ("Uỵ", "Ụy"),
-]
+# Standardize new-style -> old-style Vietnamese tone placement ONLY on open syllables
+# (oa / oe / uy NOT preceded by q/Q and NOT followed by any word letter, preserving
+# closed syllables like toán, huỳnh, khuỷu, buýt and qu- onsets like quý).
+_VI_TONE_MAP: dict[str, str] = {
+    "oà": "òa", "oá": "óa", "oả": "ỏa", "oã": "õa", "oạ": "ọa",
+    "oè": "òe", "oé": "óe", "oẻ": "ỏe", "oẽ": "õe", "oẹ": "ọe",
+    "uỳ": "ùy", "uý": "úy", "uỷ": "ủy", "uỹ": "ũy", "uỵ": "ụy",
+    "Oà": "Òa", "Oá": "Óa", "Oả": "Ỏa", "Oã": "Õa", "Oạ": "Ọa",
+    "Oè": "Òe", "Oé": "Óe", "Oẻ": "Ỏe", "Oẽ": "Õe", "Oẹ": "Ọe",
+    "Uỳ": "Ùy", "Uý": "Úy", "Uỷ": "Ủy", "Uỹ": "Ũy", "Uỵ": "Ụy",
+    "OÀ": "ÒA", "OÁ": "ÓA", "OẢ": "ỎA", "OÃ": "ÕA", "OẠ": "ỌA",
+    "OÈ": "ÒE", "OÉ": "ÓE", "OẺ": "ỎE", "OẼ": "ÕE", "OẸ": "ỌE",
+    "UỲ": "ÙY", "UÝ": "ÚY", "UỶ": "ỦY", "UỸ": "ŨY", "UỴ": "ỤY",
+}
+_VI_TONE_RE = re.compile(
+    r"(?<![qQ])(" + "|".join(re.escape(k) for k in _VI_TONE_MAP) + r")(?![^\W_])",
+    flags=re.UNICODE,
+)
 
 _VI_TOKEN_RE = re.compile(r"[^\W_]+", flags=re.UNICODE)
 _ASCII_TOKEN_RE = re.compile(r"[a-z0-9]+")
 
 
+def _is_missing(text: object) -> bool:
+    return text is None or (isinstance(text, float) and math.isnan(text)) or text == ""
+
+
 def normalize_vi(text: str) -> str:
-    """Apply Unicode NFC normalization, Vietnamese tone-placement canonicalization,
-    and whitespace collapsing.
+    """Apply Unicode NFC normalization, safe open-syllable Vietnamese tone-placement
+    canonicalization (preserving closed syllables and `qu-` onsets), and whitespace collapse.
     """
-    if not text:
+    if _is_missing(text):
         return ""
     s = unicodedata.normalize("NFC", str(text))
-    for src, dst in _VI_TONE_CANON:
-        if src in s:
-            s = s.replace(src, dst)
+    s = _VI_TONE_RE.sub(lambda m: _VI_TONE_MAP[m.group(1)], s)
     return re.sub(r"\s+", " ", s).strip()
 
 
 def vi_syllable_tokenize(text: str) -> list[str]:
     """Tokenize Vietnamese text into lowercased diacritic-preserving syllable/word tokens."""
-    norm = normalize_vi(text).lower()
+    if _is_missing(text):
+        return []
+    # Lowercase before tone canonicalization so ALL-CAPS ("HOÀ") matches title/lower ("hòa")
+    norm = normalize_vi(str(text).lower())
     if not norm:
         return []
     return _VI_TOKEN_RE.findall(norm)
@@ -52,7 +66,7 @@ def vi_syllable_tokenize(text: str) -> list[str]:
 
 def ascii_default_tokenize(text: str) -> list[str]:
     """Standard `rouge_scorer`-equivalent ASCII-only `[a-z0-9]+` tokenizer."""
-    if not text:
+    if _is_missing(text):
         return []
     return _ASCII_TOKEN_RE.findall(str(text).lower())
 

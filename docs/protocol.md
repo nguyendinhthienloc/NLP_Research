@@ -50,10 +50,10 @@ $$
     - *Dual-Perspective Local Adjacent-Pair Accuracy:* within-reference pairwise ordering accuracy on adjacent damage levels $(\ell, \ell+1)$, measuring local sensitivity without cross-reference pooling confounders.
 - **Component C — Tier 2 Few-Shot Human Debiasing (`src/mcaudit/ppi_meta.py`):**
     - Given a benchmark pool of **real human-rated system outputs** $Y$ (MOCHA, RoSE, SEAHORSE) with an automated proxy score $f(y)$ available for all $y \in Y$ (size $N$) and true human scores $h(y)$ observed on a randomly sampled labeled subset $Y_{\text{lab}} \subset Y$ of budget $n \in \{20, 50, 100, 200\}$ (**zero distribution mismatch**: $f(y)$ and $h(y)$ are evaluated on the exact same system outputs):
-    - For each metric $m_k$, let $\hat{\theta}_{\text{syn}}(m_k)$ be the proxy-based correlation $\rho(m_k(y), f(y))$ on $Y$, and let $\hat{\Delta}_n(m_k) = \hat{\theta}_{\text{hum}, n}(m_k) - \hat{\theta}_{\text{syn}, n}(m_k)$ be the bias-correction rectifier estimated on $Y_{\text{lab}}$.
-    - The Prediction-Powered Inference (PPI) / control-variate estimator is:
-      $$\hat{\theta}_{\text{PPI}}(m_k) = \hat{\theta}_{\text{syn}}(m_k) + \lambda\,\hat{\Delta}_n(m_k)$$
-      with $\lambda = 1$ (standard PPI) and variance-minimizing power-tuned $\hat{\lambda}^*$ (PPI++), yielding asymptotically valid CIs and debiased metric meta-rankings $\mathrm{MC}_{\text{PPI}}$.
+    - For each metric $m_k$, let $\hat{\theta}_{\text{proxy,all}}(m_k) = \rho(m_k(y), f(y))$ on the full unlabeled pool $Y$ (size $N$), and let $\hat{\theta}_{\text{hum},\mathcal{L}}(m_k)$ and $\hat{\theta}_{\text{proxy},\mathcal{L}}(m_k)$ be the human and proxy correlations estimated on the labeled subset $Y_{\text{lab}}$ (size $n$).
+    - The Prediction-Powered Inference (PPI++) / cross-fitted control-variate estimator is:
+      $$\hat{\theta}_{\text{PPI++}}(m_k) = \hat{\theta}_{\text{hum},\mathcal{L}}(m_k) + \hat{\lambda}_k\big(\hat{\theta}_{\text{proxy,all}}(m_k) - \hat{\theta}_{\text{proxy},\mathcal{L}}(m_k)\big)$$
+      which is unbiased for $\theta_{\text{hum}}(m_k)$ for every $\lambda \in [0, 1]$ (setting $\lambda = 0$ recovers human-only; $\lambda = 1$ gives standard PPI; 5-fold cross-fitted variance-minimizing $\hat{\lambda}_k \in [0, 1]$ gives PPI++), yielding asymptotically valid 95% CIs and debiased metric meta-rankings $\mathrm{MC}_{\text{PPI++}}$.
 
 ## Hypotheses
 

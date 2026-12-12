@@ -1,0 +1,14 @@
+benchmark,split,n_sources,n_variants,coll_rate,eq_ref_rate,notes
+DHP,QA_Answer_Equivalence.csv,100,10,0.01,0.04,hybrid rule+LLM edits
+DHP,Summarization_SummEval.csv,100,12,0.0,0.0,hybrid rule+LLM edits
+DHP,Summarization_SumPubMed.csv,100,12,0.01,0.0,hybrid rule+LLM edits
+DHP,Completion_Story_Cloze.csv,100,6,0.0,0.01,hybrid rule+LLM edits
+Dual-Perspective,SummEval_Global.json:Coherence,100,15,0.0,,"synthetic balanced ratings {5: 300, 4: 300, 3: 300, 2: 300, 1: 300}"
+Dual-Perspective,SummEval_Global.json:Consistency,100,15,0.0,,"synthetic balanced ratings {5: 300, 4: 300, 3: 300, 2: 300, 1: 300}"
+Dual-Perspective,SummEval_Global.json:Fluency,100,15,0.0,,"synthetic balanced ratings {5: 300, 4: 300, 3: 300, 2: 300, 1: 300}"
+Dual-Perspective,SummEval_Global.json:Relevance,100,15,0.0,,"synthetic balanced ratings {5: 300, 4: 300, 3: 300, 2: 300, 1: 300}"
+Dual-Perspective,Topicalchat_Global.json:Understandability,60,10,0.0,,"synthetic balanced ratings {1: 300, 2: 300}"
+Dual-Perspective,Topicalchat_Global.json:Naturalness,60,10,0.0,,"synthetic balanced ratings {2: 240, 1: 180, 3: 180}"
+Dual-Perspective,Topicalchat_Global.json:Context Maintenance,60,10,0.0,,"synthetic balanced ratings {2: 240, 1: 180, 3: 180}"
+Dual-Perspective,Topicalchat_Global.json:Interestingness,60,10,0.0,,"synthetic balanced ratings {2: 240, 1: 180, 3: 180}"
+Dual-Perspective,Topicalchat_Global.json:Knowledge Use,60,10,0.0,,"synthetic balanced ratings {1: 300, 2: 300}"

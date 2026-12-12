@@ -22,8 +22,8 @@
 \newcommand{\src}[1]{\par\vfill{\scriptsize\color{gray}#1}}
 \input{generated/e1_numbers.tex}
 
-\title{Noise-Aware \& Debiased Meta-Evaluation for Synthetic Metric Validation}
-\subtitle{Auditing Label Collisions, Reliability Weighting, and Few-Shot Debiasing across EN \& VI}
+\title{When Noise Improves Evaluation}
+\subtitle{Rethinking Synthetic Metric Validation in NLP: Noise-Aware Weighting \& Few-Shot Debiasing}
 \author{Loc \and Triet \and Khoa \and Tuan}
 \institute{Natural Language Processing}
 \date{December 2026}
@@ -165,9 +165,9 @@
     \textbf{$\Delta\MC$ \& 95\% CI} &
     $\MC_{\mathrm{clean}} - \MC_{\mathrm{all}}$ (1,000 resamples) &
     How much $\MC$ shifts after accounting for noisy items, plus uncertainty \\[0.3em]
-    \textbf{PPI Estimator} &
-    $\hat{\theta}_{\mathrm{PPI}} = \hat{\theta}_{\mathrm{proxy}} + \hat{\Delta}_{\mathrm{hum}}(n)$ &
-    Debiases proxy/synthetic scores using $n$ human labels with valid 95\% CIs \\
+    \textbf{PPI++ Estimator} &
+    $\hat{\theta}_{\mathrm{hum}}(n) + \hat{\lambda}\big(\hat{\theta}_{\mathrm{proxy,all}} - \hat{\theta}_{\mathrm{proxy}}(n)\big)$ &
+    Cross-fitted control variate: unbiased for all $\lambda$, valid 95\% CIs \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -507,7 +507,7 @@
               ($+0.197$ on R1) and improves $\rhum$ on \textbf{ROUGE-1} ($+0.030$)
               \& \textbf{ROUGE-L} ($+0.021$); R2/R4 dip slightly due to $n$-gram sparsity.
         \item \textbf{Tier 2 PPI++ Debiasing:} calibrated on 2,144 SEAHORSE VI articles
-              ($h(x)$ = mean of attribution \& main-idea coverage; cuts RMSE \& CI width $\sim$23\% at $n=100$).
+              ($h(x)$ = mean of attribution \& main-idea coverage; 93--96\% CI coverage, prevents $\lambda=1$ judge-variance blow-up).
         \item \textbf{Synthetic stress test:} 500 refs $\times$ 6 levels $\times$ 3 generators
               + \textbf{mBERT/XLM-R} + 2 LLM judges (testing generator--judge circularity).
       \end{itemize}

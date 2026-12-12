@@ -62,7 +62,7 @@ def weighted_spearman_cols(X: np.ndarray, y: np.ndarray, w: np.ndarray) -> np.nd
     yk = y[keep]
     wk = w[keep]
     W = float(wk.sum())
-    if W <= 0.0:
+    if W <= 0.0 or not np.all(np.isfinite(yk)) or float(np.ptp(yk)) == 0.0:
         return np.full(X.shape[1], np.nan, dtype=float)
 
     n, K = Xk.shape
@@ -73,19 +73,18 @@ def weighted_spearman_cols(X: np.ndarray, y: np.ndarray, w: np.ndarray) -> np.nd
     if vy <= 0.0:
         return np.full(K, np.nan, dtype=float)
 
-    RX = np.empty((n, K), dtype=float)
+    out = np.full(K, np.nan, dtype=float)
     for k in range(K):
-        RX[:, k] = _weighted_avg_ranks_1d(Xk[:, k], wk)
-
-    mx = (wk[:, None] * RX).sum(axis=0) / W
-    dx = RX - mx
-    cov = (wk * dy) @ dx
-    vx = (wk[:, None] * (dx * dx)).sum(axis=0)
-    den = np.sqrt(vx * vy)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        r = cov / den
-    r[den == 0.0] = np.nan
-    return r
+        col = Xk[:, k]
+        if not np.all(np.isfinite(col)) or float(np.ptp(col)) == 0.0:
+            continue
+        rx = _weighted_avg_ranks_1d(col, wk)
+        mx = float((wk * rx).sum() / W)
+        dx = rx - mx
+        vx = float((wk * (dx * dx)).sum())
+        if vx > 0.0:
+            out[k] = float((wk * dy * dx).sum()) / np.sqrt(vx * vy)
+    return out
 
 
 def _presort_1d(x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, bool]:
@@ -115,8 +114,10 @@ class PreSortedWeightedSpearman:
 
     def __init__(self, X: np.ndarray, y: np.ndarray) -> None:
         self.n, self.K = X.shape
-        self._y_spec = _presort_1d(np.asarray(y, dtype=float))
-        self._x_specs = [_presort_1d(np.asarray(X[:, k], dtype=float)) for k in range(self.K)]
+        self._y = np.asarray(y, dtype=float)
+        self._X = np.asarray(X, dtype=float)
+        self._y_spec = _presort_1d(self._y)
+        self._x_specs = [_presort_1d(self._X[:, k]) for k in range(self.K)]
 
     @staticmethod
     def _ranks_sorted(w_s: np.ndarray, starts: np.ndarray, ends: np.ndarray,
@@ -132,8 +133,11 @@ class PreSortedWeightedSpearman:
 
     def corr(self, w: np.ndarray) -> np.ndarray:
         w = np.asarray(w, dtype=float)
+        if np.any(w < 0.0):
+            raise ValueError("weights must be non-negative")
         W = float(w.sum())
-        if W <= 0.0:
+        pos = w > 0.0
+        if W <= 0.0 or pos.sum() < 2 or not np.all(np.isfinite(self._y[pos])) or float(np.ptp(self._y[pos])) == 0.0:
             return np.full(self.K, np.nan, dtype=float)
 
         y_ord, y_st, y_en, y_ln, y_ties = self._y_spec
@@ -148,16 +152,17 @@ class PreSortedWeightedSpearman:
             return np.full(self.K, np.nan, dtype=float)
         w_dy = w * dy
 
-        out = np.empty(self.K, dtype=float)
+        out = np.full(self.K, np.nan, dtype=float)
         for k, (ord_k, st_k, en_k, ln_k, ties_k) in enumerate(self._x_specs):
+            col_pos = self._X[pos, k]
+            if not np.all(np.isfinite(col_pos)) or float(np.ptp(col_pos)) == 0.0:
+                continue
             ws = w[ord_k]
             rx_s = self._ranks_sorted(ws, st_k, en_k, ln_k, ties_k)
             mx = float((ws * rx_s).sum() / W)
             dx_s = rx_s - mx
             vx = float((ws * (dx_s * dx_s)).sum())
-            if vx <= 0.0:
-                out[k] = np.nan
-            else:
+            if vx > 0.0:
                 cov = float((w_dy[ord_k] * dx_s).sum())
                 out[k] = cov / np.sqrt(vx * vy)
         return out
@@ -177,6 +182,39 @@ def rw_mc(S: np.ndarray, L: np.ndarray, ref_weights: np.ndarray, r_hum: np.ndarr
     return stats.meta_correlation(rw_r_syn(S, L, ref_weights), r_hum)
 
 
+def per_ref_spearman(S: np.ndarray, L: np.ndarray) -> np.ndarray:
+    """Per-reference Spearman (N_ref, K) between S[i, :, k] and -L[i, :].
+
+    Uses dynamic centering (safe for any number of levels M >= 2). References where
+    a metric is constant contribute 0.0 so sparse metrics are not inflated.
+    """
+    R = rankdata(S, axis=1)
+    R = R - R.mean(axis=1, keepdims=True)
+    ry = rankdata(-L.astype(float), axis=1)
+    ry = ry - ry.mean(axis=1, keepdims=True)
+    num = np.einsum("nik,ni->nk", R, ry)
+    den = np.sqrt((R * R).sum(axis=1) * (ry * ry).sum(axis=1)[:, None])
+    const = (den == 0.0) | (~np.isfinite(den))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rho = np.where(const, 0.0, num / np.where(const, 1.0, den))
+    return rho
+
+
+def stratified_rw_r_syn(S: np.ndarray, L: np.ndarray, ref_weights: np.ndarray) -> np.ndarray:
+    """Stratified Reliability-Weighted r_syn: weighted mean of per-reference Spearman."""
+    w = np.asarray(ref_weights, dtype=float)
+    W = float(w.sum())
+    if W <= 0.0:
+        return np.full(S.shape[-1], np.nan, dtype=float)
+    rho = per_ref_spearman(S, L)
+    return (w[:, None] * rho).sum(axis=0) / W
+
+
+def stratified_rw_mc(S: np.ndarray, L: np.ndarray, ref_weights: np.ndarray, r_hum: np.ndarray) -> float:
+    """Stratified Reliability-Weighted Meta-Correlation (Stratified RW-MC)."""
+    return stats.meta_correlation(stratified_rw_r_syn(S, L, ref_weights), r_hum)
+
+
 def family_mc(r_syn: np.ndarray, r_hum: np.ndarray, families: list[str]) -> float:
     """Family-level MC: average r_syn and r_hum within each metric family before Spearman."""
     fam_syn, _ = stats.family_level(r_syn, families)
@@ -192,38 +230,39 @@ def bootstrap_rw_and_family(
     families: list[str],
     B: int = 1000,
     seed: int = 20261204,
+    weight_key: str = "w_exp",
+    paired_sets: bool = True,
 ) -> dict[str, dict[str, np.ndarray]]:
-    """Paired cluster bootstrap for MC_all, MC_filtered, RW-MC (w_rel & w_dup),
-    and their 7-family Family-MC counterparts.
+    """Paired cluster bootstrap for MC_all, MC_filtered, RW-MC (primary `weight_key`),
+    Stratified RW-MC, and all 7-family Family-MC counterparts.
 
-    Uses `PreSortedWeightedSpearman` with bootstrap multiplicity weights, which is
-    mathematically identical to resampling rows (<= 1e-12) and ~20x faster.
+    When `paired_sets=True` and all sets share the same `n_ref`, a single reference
+    resample is shared across generators so cross-generator differences are also paired.
     """
     rng = np.random.default_rng(seed)
-    n_h = H.shape[0]
     u_codes, u_inv = np.unique(unit, return_inverse=True)
     n_units = len(u_codes)
     hum_pre = PreSortedWeightedSpearman(H, h)
 
-    syn_pre: dict[str, tuple[PreSortedWeightedSpearman, int, int, np.ndarray, np.ndarray, np.ndarray]] = {}
+    syn_pre: dict[str, tuple[PreSortedWeightedSpearman, np.ndarray, int, int, np.ndarray, np.ndarray]] = {}
+    n_refs_seen: set[int] = set()
     for name, d in sets.items():
         n_ref, n_lv, K = d["S"].shape
+        n_refs_seen.add(n_ref)
         pre = PreSortedWeightedSpearman(
             d["S"].reshape(n_ref * n_lv, K),
             -d["L"].reshape(n_ref * n_lv).astype(float),
         )
-        syn_pre[name] = (
-            pre,
-            n_ref,
-            n_lv,
-            d["clean"].astype(float),
-            d["w_rel"].astype(float),
-            d["w_dup"].astype(float),
-        )
+        rho_ref = per_ref_spearman(d["S"], d["L"])
+        w_prim = d[weight_key].astype(float) if weight_key in d else d["w_rel"].astype(float)
+        syn_pre[name] = (pre, rho_ref, n_ref, n_lv, d["clean"].astype(float), w_prim)
+
+    share_ref = paired_sets and len(n_refs_seen) == 1
+    shared_n_ref = next(iter(n_refs_seen)) if share_ref else 0
 
     variants = (
-        "mc_all", "mc_filtered", "mc_rw", "mc_rw_dup",
-        "fam_all", "fam_filtered", "fam_rw", "fam_rw_dup",
+        "mc_all", "mc_filtered", "mc_rw", "mc_strat_rw",
+        "fam_all", "fam_filtered", "fam_rw", "fam_strat_rw",
     )
     out = {name: {v: np.empty(B, dtype=float) for v in variants} for name in sets}
 
@@ -232,31 +271,30 @@ def bootstrap_rw_and_family(
         w_h = u_counts[u_inv]
         r_hum = hum_pre.corr(w_h)
         fam_hum, _ = stats.family_level(r_hum, families)
+        c_shared = (
+            np.bincount(rng.integers(0, shared_n_ref, shared_n_ref), minlength=shared_n_ref).astype(float)
+            if share_ref else None
+        )
 
-        for name, (pre, n_ref, n_lv, clean_f, w_rel, w_dup) in syn_pre.items():
-            c_ref = np.bincount(rng.integers(0, n_ref, n_ref), minlength=n_ref).astype(float)
+        for name, (pre, rho_ref, n_ref, n_lv, clean_f, w_prim) in syn_pre.items():
+            c_ref = c_shared if c_shared is not None else np.bincount(rng.integers(0, n_ref, n_ref), minlength=n_ref).astype(float)
+            w_eff = c_ref * w_prim
+            W_eff = float(w_eff.sum())
+
             rs_all = pre.corr(np.repeat(c_ref, n_lv))
             rs_filt = pre.corr(np.repeat(c_ref * clean_f, n_lv))
-            rs_rw = pre.corr(np.repeat(c_ref * w_rel, n_lv))
-            rs_dup = pre.corr(np.repeat(c_ref * w_dup, n_lv))
+            rs_rw = pre.corr(np.repeat(w_eff, n_lv))
+            rs_srw = ((w_eff[:, None] * rho_ref).sum(axis=0) / W_eff) if W_eff > 0.0 else np.full(rho_ref.shape[1], np.nan)
 
             out[name]["mc_all"][b] = stats.meta_correlation(rs_all, r_hum)
             out[name]["mc_filtered"][b] = stats.meta_correlation(rs_filt, r_hum)
             out[name]["mc_rw"][b] = stats.meta_correlation(rs_rw, r_hum)
-            out[name]["mc_rw_dup"][b] = stats.meta_correlation(rs_dup, r_hum)
+            out[name]["mc_strat_rw"][b] = stats.meta_correlation(rs_srw, r_hum)
 
-            out[name]["fam_all"][b] = stats.meta_correlation(
-                stats.family_level(rs_all, families)[0], fam_hum
-            )
-            out[name]["fam_filtered"][b] = stats.meta_correlation(
-                stats.family_level(rs_filt, families)[0], fam_hum
-            )
-            out[name]["fam_rw"][b] = stats.meta_correlation(
-                stats.family_level(rs_rw, families)[0], fam_hum
-            )
-            out[name]["fam_rw_dup"][b] = stats.meta_correlation(
-                stats.family_level(rs_dup, families)[0], fam_hum
-            )
+            out[name]["fam_all"][b] = stats.meta_correlation(stats.family_level(rs_all, families)[0], fam_hum)
+            out[name]["fam_filtered"][b] = stats.meta_correlation(stats.family_level(rs_filt, families)[0], fam_hum)
+            out[name]["fam_rw"][b] = stats.meta_correlation(stats.family_level(rs_rw, families)[0], fam_hum)
+            out[name]["fam_strat_rw"][b] = stats.meta_correlation(stats.family_level(rs_srw, families)[0], fam_hum)
     return out
 
 
@@ -283,8 +321,10 @@ def _weighted_wilcoxon_greater(diff: np.ndarray, w: np.ndarray) -> tuple[float, 
         return 1.0, eff
     dnz = d[nz]
     wnz = wk[nz]
-    ranks = _weighted_avg_ranks_1d(np.abs(dnz), wnz)
-    wr = wnz * ranks
+    # Normalize weights to mean 1 and add +0.5 so uniform weights match standard Wilcoxon ranks 1..n
+    wnz_norm = wnz * (float(wnz.size) / float(wnz.sum()))
+    ranks = _weighted_avg_ranks_1d(np.abs(dnz), wnz_norm) + 0.5
+    wr = wnz_norm * ranks
     t_pos = float(wr[dnz > 0.0].sum())
     e_t = 0.5 * float(wr.sum())
     var_t = 0.25 * float((wr * wr).sum())
@@ -310,6 +350,19 @@ def _unweighted_wilcoxon_greater(diff: np.ndarray) -> tuple[float, float]:
     return p, eff
 
 
+def _sort_by_level(S: np.ndarray, L: np.ndarray) -> np.ndarray:
+    """Sort S (N_ref, M, K) along axis 1 by ascending damage level L (N_ref, M)."""
+    n_ref, n_lv, K = S.shape
+    if n_lv < 2:
+        raise ValueError("Need at least 2 damage levels")
+    if L.shape != (n_ref, n_lv):
+        raise ValueError(f"L shape {L.shape} does not match S[:2] {(n_ref, n_lv)}")
+    order = np.argsort(L, axis=1, kind="stable")
+    if np.all(order == np.arange(n_lv)[None, :]):
+        return S
+    return np.take_along_axis(S, order[:, :, None], axis=1)
+
+
 def dhp_discernment(
     S: np.ndarray,
     L: np.ndarray,
@@ -317,20 +370,8 @@ def dhp_discernment(
     alpha: float = 0.05,
     r_hum: np.ndarray | None = None,
 ) -> dict[str, np.ndarray | float]:
-    """DHP-style statistical discernment across adjacent and all ordered level pairs.
-
-    For each metric config k and pair (L_i < L_j), tests H1: m_k(x_{L_i}) > m_k(x_{L_j})
-    using one-sided Wilcoxon signed-rank test (unweighted) or weighted signed-rank test
-    (when `ref_weights` is provided).
-
-    Returns dict with per-config arrays:
-        - `sig_frac_adj`: fraction of adjacent pairs with p < alpha
-        - `sig_frac_all`: fraction of all ordered pairs (i < j) with p < alpha
-        - `mean_effect_adj`: mean standardized effect size across adjacent pairs
-        - `mean_effect_all`: mean standardized effect size across all ordered pairs
-    And if `r_hum` is provided, also Spearman meta-correlations against `r_hum`:
-        - `mc_sig_adj`, `mc_sig_all`, `mc_effect_adj`, `mc_effect_all`.
-    """
+    """DHP-style statistical discernment across adjacent and all ordered level pairs."""
+    S = _sort_by_level(S, L)
     _, n_lv, K = S.shape
     adj_pairs = [(i, i + 1) for i in range(n_lv - 1)]
     all_pairs = [(i, j) for i in range(n_lv) for j in range(i + 1, n_lv)]
@@ -387,13 +428,21 @@ def dual_perspective_local_acc(
     0.5 on exact tie, and 0.0 otherwise. Averages across references (weighted by `ref_weights`
     if provided) and across pairs.
     """
+    S = _sort_by_level(S, L)
     n_ref, n_lv, K = S.shape
     if ref_weights is None:
         w = np.full(n_ref, 1.0 / n_ref, dtype=float)
     else:
         w_raw = np.asarray(ref_weights, dtype=float)
         w_sum = float(w_raw.sum())
-        w = w_raw / w_sum if w_sum > 0.0 else np.full(n_ref, 1.0 / n_ref, dtype=float)
+        if w_sum <= 0.0:
+            nan_k = np.full(K, np.nan, dtype=float)
+            res: dict[str, np.ndarray | float] = {"local_acc": nan_k, "global_acc": nan_k}
+            if r_hum is not None:
+                res["mc_local_acc"] = float("nan")
+                res["mc_global_acc"] = float("nan")
+            return res
+        w = w_raw / w_sum
 
     # Adjacent pairs: (N_ref, n_lv - 1, K)
     diff_adj = S[:, :-1, :] - S[:, 1:, :]

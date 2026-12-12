@@ -1,12 +1,76 @@
-% Owner: A (configs, reproducibility), C (prompts), D (annotation guidelines)
-\section{Metric Configurations}
+% Owner: A (reproducibility, prompts) & B (full ablation tables)
+\section{Reproducibility, Metric Configurations, and Judge Prompt}
 \label{app:configs}
-\todo{The 28 configurations, exact checkpoints and package hashes.}
 
-\section{Generation Prompts}
-\label{app:prompts}
-\todo{English and Vietnamese damage prompts, zero- and few-shot.}
+\paragraph{Baseline 28 Metric Configurations (MOCHA).}
+We reproduce the exact 7 metric families $\times$ 4 configurations of \citet{eigler-etal-2026-meta-judge}: \textbf{BLEU} (orders 1--4, \texttt{smooth=True}), \textbf{chrF} (\texttt{char\_order} $\in \{4,6\} \times$ \texttt{word\_order} $\in \{0,2\}$, $\beta=2$), \textbf{ROUGE} (\texttt{rouge1/2/4/L}), \textbf{METEOR} ($\alpha \in \{0.2, 0.9\} \times \gamma \in \{0, 0.5\}, \beta=3$), \textbf{BLEURT} (\texttt{bleurt-tiny-128}, \texttt{base-512}, \texttt{large-512}, \texttt{BLEURT-20-D12} via PyTorch port verified to $|\Delta\rhum| \le 0.00022$), \textbf{BERTScore} (default EN/CS backbones, all layers vs.\ layer 5), and \textbf{COMET} (\texttt{wmt22-da}, \texttt{cometinho-da}, \texttt{wmt20-da}, \texttt{wmt20-qe}). For Vietnamese BERTScore we replace gated PhoBERT (256-token cap, manual segmentation) with ungated 512-token \texttt{bert-base-multilingual-cased} (L9) and \texttt{xlm-roberta-base} (L12).
 
-\section{Annotation Guidelines}
-\label{app:annotation}
-\todo{Rubric for levels 0--5, rater interface, agreement statistics.}
+\paragraph{4-Bit LLM-as-a-Judge Setup (Colab T4, 16\,GB).}
+Both \texttt{Qwen/Qwen2.5-7B-Instruct} and \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct} are loaded in 4-bit NF4 (\texttt{bitsandbytes}, float16 compute, double quantization) with greedy decoding (\texttt{do\_sample=False}, \texttt{max\_new\_tokens=8}, inputs truncated to 1{,}200 chars, batch size 8). System prompt: \emph{``You are a strict NLP evaluation judge. Compare the Candidate text against the Reference text and rate how faithfully the Candidate preserves the Reference meaning on an integer scale from 1 to 5 (1 = completely wrong or unrelated, 2 = major errors, 3 = partial meaning, 4 = minor errors, 5 = faithful). Output ONLY a single integer from 1 to 5 and nothing else.''} Scores are extracted via regex \texttt{[1-5]}.
+
+\section{Full Ablation, Family-MC, and Budget Tables}
+\label{app:tables}
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc|ccccc@{}}
+\toprule
+& \multicolumn{5}{c|}{Pooled $\RWMC$ across $\alpha$} & \multicolumn{5}{c}{$\SRWMC$ across $\alpha$} \\
+Generator & 0.5 & 1.0 & 2.0 & 3.0 & 5.0 & 0.5 & 1.0 & 2.0 & 3.0 & 5.0 \\
+\midrule
+Qwen3-30B, zs & 0.581 & 0.535 & 0.535 & 0.537 & 0.540 & 0.619 & 0.616 & 0.615 & 0.615 & 0.615 \\
+Qwen3-30B, fs & 0.808 & 0.842 & 0.836 & 0.812 & 0.807 & 0.774 & 0.767 & 0.737 & 0.729 & 0.714 \\
+Llama 3.3, fs & 0.693 & 0.709 & 0.732 & 0.732 & 0.732 & 0.769 & 0.768 & 0.768 & 0.760 & 0.760 \\
+Llama 3.3, zs & 0.502 & 0.498 & 0.506 & 0.504 & 0.499 & 0.598 & 0.617 & 0.619 & 0.619 & 0.619 \\
+Scout, fs     & 0.292 & 0.297 & 0.258 & 0.262 & 0.256 & 0.627 & 0.646 & 0.638 & 0.633 & 0.645 \\
+Scout, zs     & 0.216 & 0.214 & 0.248 & 0.265 & 0.270 & 0.576 & 0.602 & 0.601 & 0.612 & 0.607 \\
+\bottomrule
+\end{tabular}}
+\caption{MOCHA $\alpha$-sensitivity ablation for $w_i = e^{-\alpha n_{\mathrm{dup}}}$ (28 configs). Pooled $\RWMC$ is flat for $\alpha \ge 1$.}
+\label{tab:alpha-app}
+\end{table}
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+MOCHA Generator & $\FamMC_{\mathrm{all}}$ & $\FamMC_{\mathrm{RW}}$ [95\% CI] & $\FamMC_{\mathrm{Strat}}$ [95\% CI] & DHP\textsubscript{RW} / Dual\textsubscript{RW} \\
+\midrule
+Qwen3-30B, zs & 0.821 & 0.321 [0.107, 0.786] & 0.571 [0.357, 0.893] & 0.769 / 0.590 \\
+Qwen3-30B, fs & 1.000 & \textbf{0.893} [0.643, 0.964] & 0.750 [0.464, 0.929] & \textbf{0.800} / 0.679 \\
+Llama 3.3, fs & 0.643 & 0.786 [0.393, 0.893] & \textbf{0.821} [0.571, 0.929] & 0.774 / \textbf{0.685} \\
+Llama 3.3, zs & 0.357 & 0.357 [0.214, 0.643] & 0.643 [0.357, 0.857] & 0.778 / 0.552 \\
+Scout, fs     & 0.393 & 0.429 [0.179, 0.643] & 0.571 [0.321, 0.786] & 0.767 / 0.463 \\
+Scout, zs     & 0.179 & 0.179 [0.000, 0.321] & 0.679 [0.214, 0.786] & 0.736 / 0.167 \\
+\bottomrule
+\end{tabular}}
+\caption{7-family $\FamMC$ (with 1{,}000-rep bootstrap 95\% CIs) and adapted DHP\textsubscript{RW} / Dual\textsubscript{RW} meta-correlations on MOCHA under unified $w_i = e^{-2 n_{\mathrm{dup}}}$.}
+\label{tab:fam-app}
+\end{table}
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Benchmark / Proxy & $n$ & \texttt{hum} RMSE & \texttt{ppi} RMSE & $\PPI$ RMSE & $\PPI$ MC & $\PPI$ Cov. \\
+\midrule
+MOCHA / BLEURT & 20 & 0.182 & 0.174 & \textbf{0.160} & 0.632 & 91.1\% \\
+MOCHA / COMET  & 20 & 0.180 & 0.174 & \textbf{0.161} & 0.540 & 92.1\% \\
+SummEval / Qwen2.5 & 20 & 0.191 & 0.219 & \textbf{0.187} & 0.290 & 90.2\% \\
+SummEval / Llama3.1 & 20 & \textbf{0.188} & 0.237 & 0.199 & 0.283 & 92.0\% \\
+SummEval / Llama3.1 & 50 & 0.115 & 0.140 & \textbf{0.114} & 0.429 & 92.4\% \\
+SEAHORSE / Qwen2.5 & 20 & 0.199 & 0.215 & \textbf{0.195} & 0.180 & 91.4\% \\
+SEAHORSE / Llama3.1 & 20 & \textbf{0.189} & 0.245 & 0.196 & 0.164 & 92.1\% \\
+SEAHORSE / Llama3.1 & 50 & \textbf{0.121} & 0.147 & 0.121 & 0.344 & 92.4\% \\
+SEAHORSE / \texttt{char\_f1\_4} & 20 & 0.185 & 0.192 & \textbf{0.185} & 0.271 & 92.3\% \\
+\bottomrule
+\end{tabular}}
+\caption{Complete small-budget ($n=20, 50$) cross-fitted $\PPI$ results omitted from Table~\ref{tab:ppi-main} for space. Every run maintains $\ge 90.2\%$ 95\% CI coverage; finite-sample $\hat{\lambda}_k$ estimation incurs slight RMSE overhead only on collapsed \texttt{Llama-3.1-8B} at $n=20$.}
+\label{tab:ppi-n20-app}
+\end{table}
