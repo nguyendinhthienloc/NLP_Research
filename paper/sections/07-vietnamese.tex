@@ -6,6 +6,6 @@
 \begin{itemize}
   \item \textbf{Accent-Aware ROUGE Patch:} Default ASCII \texttt{[a-z0-9]} inflates raw ROUGE-1 by $+0.197$ ($0.523$ vs.\ $0.326$) and ROUGE-L by $+0.099$ ($0.371$ vs.\ $0.272$); our Unicode-preserving tokenizer improves $\rhum$ on ROUGE-1 ($0.280 \to 0.310$, $+0.030$) and ROUGE-L ($0.270 \to 0.291$, $+0.021$).
   \item \textbf{Transparent $n$-gram sparsity trade-off:} Explicitly report and explain why ROUGE-2 ($-0.011$) and ROUGE-4 ($-0.025$) dip slightly when accents are preserved---higher lexical sparsity at longer $n$-grams (mean ROUGE-4 $= 0.049$), whereas ASCII fragmentation accidentally mimics character $n$-gram overlap (like chrF).
-  \item \textbf{Vietnamese error operators \& circularity:} \tbd{Add generator $\times$ LLM-judge circularity matrix and PhoBERT BERTScore results once GPU/API runs finish.}
+  \item \textbf{Vietnamese error operators \& circularity:} \tbd{Add generator $\times$ LLM-judge circularity matrix and mBERT / XLM-R BERTScore results once Colab T4 runs finish.}
   \item \textbf{Transparent qualitative error catalog:} Publish verbatim examples of tone flips (\foreignlanguage{vietnamese}{ma / má / mà / mả / mã / mạ}), kinship swaps, and semantic drift (\textit{property} $\to$ \textit{car}) without claiming author-run blind rating.
 \end{itemize}

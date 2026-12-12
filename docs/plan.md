@@ -122,7 +122,7 @@ Everything fits on 1 Colab Pro account, several free Colab accounts and free-tie
 | VI generator 1 | `Qwen3-30B-A3B-Instruct-2507` (non-thinking), 4-bit AWQ, vLLM offline batching | Colab Pro L4 |
 | VI generator 2 | A Vietnamese-tuned 7–8B model (SeaLLM or Vistral), `transformers` 4-bit (not vLLM on a T4) | Free Colab T4 |
 | VI generator 3 | Gemini 3.5 Flash-Lite, pinned by name, all 6 levels in one call per reference: ~1,000 calls | Gemini free tier |
-| Metrics | Baseline's 7 families adapted for Vietnamese, plus BERTScore with PhoBERT. No MetricX or xCOMET: they are MT metrics | Colab Pro + free T4s |
+| Metrics | Baseline's 7 families adapted for Vietnamese (incl. mBERT & XLM-R BERTScore; PhoBERT dropped due to 256-token cap, manual word segmentation, and HF gated repo). No MetricX or xCOMET: they are MT metrics | Colab T4 / CPU |
 | LLM judges | Qwen3-30B-A3B-Instruct-2507 on all texts; Gemini 3.5 Flash-Lite on a 200-reference subsample (~720 calls) plus a 500-article SEAHORSE sample (~200 calls) | L4 / Gemini |
 
 - **Budget:** $0 by default. The free path covers everything; pay only if a free quota stalls a run.
@@ -285,5 +285,5 @@ All decisions were made on Nov 28 in a planning session. Reopen one only with a 
   - Real SEAHORSE VI (`N=4,887`, `2,144` articles): Accent-Aware ROUGE fixes `+0.197` ASCII R1 inflation and raises `r_hum` on R1 (`+0.030`) & RL (`+0.021`), with honest R2/R4 sparsity trade-off documented; 100% zero-leakage PPI++ (`char_f1_4` weak proxy $\rho=0.313$) confirms power-tuning safety (never degrades vs `human_only`).
 - **Ready for Phase 2 (GPU / Colab L4 / Gemini API):**
   1. Score **1–2 LLM-as-a-Judge proxies** (Qwen3-30B-A3B-Instruct-2507 and/or Gemini Flash-Lite) on real human outputs of **MOCHA, SummEval, RoSE, and SEAHORSE VI** and re-run Tier 2 `PPI++` budget curves with `proxy_only` + `Family-MC (N=7)`.
-  2. Run **Vietnamese synthetic generation** (500 XL-Sum refs $\times$ 6 levels $\times$ 3 generators) + **PhoBERT BERTScore** + **generator $\times$ judge circularity matrix**.
+  2. Run **Vietnamese synthetic generation** (500 XL-Sum refs $\times$ 6 levels $\times$ 3 generators) + **mBERT / XLM-R BERTScore** + **generator $\times$ judge circularity matrix**.
   3. Freeze `docs/protocol.md` (Dec 16 gate G2) and populate final tables/figures into `paper/sections/*.tex`.

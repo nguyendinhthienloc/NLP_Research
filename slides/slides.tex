@@ -129,7 +129,7 @@
     \midrule
     \textbf{BERTScore} &
     Uses \textbf{BERT} (Bidirectional Encoder Representations from Transformers) word vectors + cosine similarity &
-    Matches meaning, not just exact words; we add \textbf{PhoBERT} for Vietnamese \\[0.35em]
+    Matches meaning, not just exact words; we use \textbf{mBERT} \& \textbf{XLM-R} for Vietnamese \\[0.35em]
     \textbf{BLEURT} &
     BERT fine-tuned to predict human \textbf{DA} (Direct Assessment) scores &
     Strong learned metric; tests if model size changes validation \\[0.35em]
@@ -370,7 +370,7 @@
       Exact-duplicate \& drift audit\\$\to$ exp.\ weights $w_i = e^{-\alpha n_{\mathrm{dup}}}$};
     \node[compA, text width=3.75cm, below=0.45cm of diag] (vipatch) {%
       \textbf{\footnotesize A2. Accent-Aware VI Patch}\\[2pt]
-      Unicode-safe VI ROUGE + PhoBERT\\(fixes \texttt{[a-z0-9]} accent stripping)};
+      Unicode-safe VI ROUGE + mBERT/XLM-R\\(fixes \texttt{[a-z0-9]} accent stripping)};
 
     % Column 3: COMPONENTS B & C (Tier 1 & Tier 2)
     \node[compB, text width=4.35cm, right=0.65cm of diag] (tier1) {%
@@ -470,8 +470,8 @@
         \item \textbf{Tier 2 PPI++ few-shot budget curves:} test $n \in \{20, 50, 100, 200\}$
               across \textbf{4 real human benchmarks} (\textbf{MOCHA}, \textbf{SummEval},
               \textbf{RoSE}, \textbf{SEAHORSE VI}) --- zero distribution mismatch.
-        \item \textbf{Metrics \& circularity:} all 7 families (28 configs) + \textbf{PhoBERT}
-              + 2 LLM judges (Qwen3-30B, Gemini) to test generator $\times$ judge self-bias.
+        \item \textbf{Metrics \& circularity:} all 7 families (28 configs) + \textbf{mBERT/XLM-R}
+              + 2 LLM judges (Qwen2.5-7B, Llama-3.1-8B) to test generator $\times$ judge self-bias.
         \item \textbf{Transparent qualitative error analysis:} publish verbatim collision/drift cases
               (optional independent non-author volunteers if recruited).
       \end{itemize}
@@ -509,7 +509,7 @@
         \item \textbf{Tier 2 PPI++ Debiasing:} calibrated on 2,144 SEAHORSE VI articles
               ($h(x)$ = mean of attribution \& main-idea coverage; cuts RMSE \& CI width $\sim$23\% at $n=100$).
         \item \textbf{Synthetic stress test:} 500 refs $\times$ 6 levels $\times$ 3 generators
-              + \textbf{PhoBERT} + 2 LLM judges (testing generator--judge circularity).
+              + \textbf{mBERT/XLM-R} + 2 LLM judges (testing generator--judge circularity).
       \end{itemize}
     \end{column}
   \end{columns}

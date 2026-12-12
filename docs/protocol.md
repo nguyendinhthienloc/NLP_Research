@@ -112,7 +112,7 @@ All random choices use the global seed 20261202 **[default]**, with a fixed deri
 
 ## Metrics, judges and text processing
 
-English and Czech use the baseline's 28 configurations unchanged. Vietnamese adapts the same 7 families and adds PhoBERT and two LLM judges.
+English and Czech use the baseline's 28 configurations unchanged. Vietnamese adapts the same 7 families (using mBERT and XLM-R for BERTScore) and adds two open LLM judges.
 
 **English and Czech (E1–E3):**
 
@@ -128,7 +128,7 @@ English and Czech use the baseline's 28 configurations unchanged. Vietnamese ada
 | chrF | char 4/6 × word 0/2 | None needed (character based) |
 | ROUGE | 1, 2, 4, L | Component A accent-aware Vietnamese ROUGE tokenizer (`src/mcaudit/vi_metrics.py`); benchmarked against default `rouge_score` (which deletes diacritics) |
 | METEOR | α × γ as baseline | Exact-match module only (no Vietnamese stemmer or synonyms) |
-| BERTScore | mBERT default; XLM-R large; PhoBERT-base; PhoBERT-large | PhoBERT input is word-segmented first (VnCoreNLP) |
+| BERTScore | mBERT (`bert-base-multilingual-cased`, L9); XLM-R base (`xlm-roberta-base`, L12); XLM-R large (optional) | 512-token context, no manual word segmentation, ungated HF weights (replaces PhoBERT) |
 | BLEURT | BLEURT-20, BLEURT-20-D12 | Multilingual checkpoints only |
 | COMET | wmt22-da, wmt20-da, cometinho, wmt20-qe | QE gets the article truncated to 512 tokens as source |
 | LLM judge | Qwen3-30B-A3B-Instruct-2507; Gemini 3.5 Flash-Lite (pinned) | See below |
@@ -366,7 +366,7 @@ The planning session did not decide these. Each holds a proposed default; tick i
 **Vietnamese design:**
 
 - [ ] The operator-to-level mapping (syllable errors at 1, pronoun/kinship swaps at 3, meaning-flipping tone marks at 4)
-- [ ] The Vietnamese metric configs table (incl. `src/mcaudit/vi_metrics.py` accent-aware ROUGE, PhoBERT-base and -large, COMET-QE with a 512-token article)
+- [ ] The Vietnamese metric configs table (incl. `src/mcaudit/vi_metrics.py` accent-aware ROUGE, mBERT & XLM-R BERTScore, COMET-QE with a 512-token article)
 - [ ] Reference length 10–80 syllables
 - [ ] One tone-placement convention for normalization (pick which: old "hòa" or new "hoà" style)
 - [ ] Pilot pass rule: at least 90% of outputs parse; one retry at temperature 0.3

@@ -15,7 +15,7 @@
   - **MOCHA:** *MOH-kuh* · **SEAHORSE:** *SEE-horse* · **RoSE:** *rose* · **CUS-QA:** *cuss-Q-A*
 - **NLP Metrics & Models:**
   - **BLEU:** *blue* · **chrF:** *char-F* · **ROUGE:** *roozh* · **METEOR:** *MEE-tee-or*
-  - **BERT / BERTScore:** *bert / bert-score* · **PhoBERT:** *fuh-bert* (Vietnamese *Phở* + *BERT*)
+  - **BERT / BERTScore:** *bert / bert-score* · **mBERT:** *M-bert* (multilingual BERT)
   - **BLEURT:** *blert* · **COMET:** *KOM-et* · **XLM-R:** *X-L-M-R*
   - **Qwen:** *chwen* (or *kwen*) · **Llama:** *LAH-mah* · **Gemini:** *JEM-in-eye*
 - **Math & Statistical Terms:**
@@ -79,7 +79,7 @@ Each family has 4 small parameter variants, so the 28 setups act like roughly 7 
 > **Slide:** *3b. Background: BERT, neural metrics & LLM judges*
 
 On the neural side:
-- **BERTScore** uses contextual word vectors from **BERT** (Bidirectional Encoder Representations from Transformers) and cosine similarity, so it matches meaning rather than just exact words. We add **PhoBERT** (*fuh-bert*) for Vietnamese.
+- **BERTScore** uses contextual word vectors from **BERT** (Bidirectional Encoder Representations from Transformers) and cosine similarity, so it matches meaning rather than just exact words. We use **mBERT** and **XLM-R** (512-token multilingual backbones) for Vietnamese.
 - **BLEURT** (*blert*) fine-tunes BERT to predict human Direct Assessment scores.
 - **COMET** (*KOM-et*) uses a cross-lingual **XLM-R** encoder trained on translation ratings, including a reference-free **QE** (Quality Estimation) mode.
 - **LLM-as-a-Judge** prompts Qwen3-30B and Gemini to score outputs 1–5 using a rubric, letting us test whether a judge favors its own synthetic text.
@@ -161,7 +161,7 @@ So we asked: **Does this noise change MC, and would anyone notice?**
 
 To fix all four gaps, we propose a 3-component **Noise-Aware and Debiased Meta-Evaluation** framework:
 - **Inputs:** synthetic perturbations $\{x_\ell\}$ across MOCHA, RoSE, CUS-QA, DHP, and SEAHORSE VI, alongside real system outputs with gold human scores $h(x)$ and proxy scores $f(x)$.
-- **Component A (Diagnostics & VI Patch):** our Collision & Drift Detector assigns exponential reliability weights $w_i = e^{-\alpha n_{\text{dup}}}$ instead of dropping items harshly, while our Accent-Aware VI Patch fixes ROUGE's `[a-z0-9]` tokenizer and pairs it with PhoBERT.
+- **Component A (Diagnostics & VI Patch):** our Collision & Drift Detector assigns exponential reliability weights $w_i = e^{-\alpha n_{\text{dup}}}$ instead of dropping items harshly, while our Accent-Aware VI Patch fixes ROUGE's `[a-z0-9]` tokenizer and pairs it with **mBERT / XLM-R** BERTScore.
 - **Component B (Tier 1 — Zero Extra Human Labels):** computes **Stratified RW-MC** (eliminating both label collisions and cross-reference pooling confounds) and 7-family $\text{Family-MC}$ with 1,000-bootstrap confidence intervals, alongside DHP Discernment and Dual-Perspective Local Accuracy.
 - **Component C (Tier 2 — Few-Shot Debiasing):** applies a Prediction-Powered Inference ($\text{PPI++}$) control-variate estimator on real system outputs using proxy scores $f(x)$ plus a small human budget ($n = 20$ to $200$) to produce debiased metric rankings with valid 95% confidence intervals.
 - **Output:** we compare $\text{MC}_{\text{all}}$, $\text{MC}_{\text{filt}}$, and $\text{RW-MC}$, compute $\Delta\text{MC}$ with 95% CIs, and check rank flips and PPI gains. Next, let's see our preliminary audit evidence proving why open-loop $\text{MC}$ fails.
@@ -204,7 +204,7 @@ Here is our experimental plan, designed to avoid selection bias and author-ratin
 
 Our analysis reveals a **unified length- and language-aware error taxonomy**: short-text QA (MOCHA) fails via exact label collisions, whereas long-text summarization (RoSE and SEAHORSE VI) has almost no exact duplicates, but fails via semantic drift, tone-mark flips (*ma / má / mà / mả / mã / mạ*), kinship swaps, broken compounds, and ROUGE's `[a-z0-9]` accent-stripping bug.
 
-On SEAHORSE VI ($\sim$2,000 multi-system articles), we apply two constructive fixes: our **Accent-Aware VI ROUGE Patch** plus PhoBERT, and **Tier 2 PPI Few-Shot Debiasing**, stress-tested across 18,000 synthetic summaries from Qwen3-30B, a Vietnamese 7B model, and Gemini.
+On SEAHORSE VI ($N=4,887$ system summaries across $2,144$ articles), we apply two constructive fixes: our **Accent-Aware VI ROUGE Patch** plus **mBERT / XLM-R** BERTScore, and **Tier 2 PPI++ Few-Shot Debiasing**, alongside generator–judge circularity checks.
 
 ---
 

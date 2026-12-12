@@ -145,3 +145,10 @@ Append-only chronological log of research decisions, experiments, findings, pivo
   - *SEAHORSE VI 100% Zero-Leakage PPI++ (`N = 4,887`, held-out `char_f1_4` proxy $\rho = 0.313$, `proxy_only` RMSE `0.562`):* Even with a weak lexical proxy where standard `ppi` ($\lambda=1$) hurts vs `human_only` (`0.090` vs `0.085` at $n=100$), `ppipp` strictly beats both `human_only` and `ppi` at every budget $n \in \{20, 50, 100, 200\}$, empirically confirming power-tuning safety.
 - **AI Usage:** AI agent implemented and ran both CPU scripts and logged verified outputs per user request.
 - **Verification:** Both scripts exited 0; damage-level sign verified against `extra["damage_level"]` in `cus_qa.zip` and `rose.zip`; Pending human review.
+
+
+### 2026-12-12 — Decision: Replaced PhoBERT with mBERT & XLM-R for Vietnamese BERTScore and added 1-click Colab T4 notebook
+- **What / Artifacts:** Created `notebooks/phase2_t4_llm_judge_and_phobert.ipynb` for Colab T4 (16 GB VRAM) scoring of `Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct` (4-bit NF4, ungated), `bert-base-multilingual-cased` (mBERT), and `xlm-roberta-base` (XLM-R). Synchronized `slides/slides.tex`, `slides/script.md`, `paper/sections/07-vietnamese.tex`, `docs/plan.md`, and `docs/protocol.md` to use mBERT & XLM-R instead of PhoBERT.
+- **Rationale / Alternatives:** `vinai/phobert-*` is gated on Hugging Face, capped at 256 tokens (truncating long SEAHORSE summaries), and requires manual VnCoreNLP word segmentation; mBERT and XLM-R support 512 tokens, require no manual segmentation, match the baseline's multilingual BERTScore convention, and are 100% open/ungated for reproducibility.
+- **AI Usage:** AI agent generated the Colab notebook and synchronized slides, paper scaffold, and docs per user request.
+- **Verification:** HF API confirmed ungated status (`gated=False`) for all 4 Phase 2 models; `latexmk` build check on `slides/` and `paper/`; Pending human review.
