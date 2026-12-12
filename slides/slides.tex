@@ -413,10 +413,6 @@
     \draw[arrhl] (tier2.east) -- ++(0.30,0) |- (out.200);
   \end{tikzpicture}}
   \end{center}
-  \vspace{-0.4em}
-  \raggedright\scriptsize
-  \textbf{80\% Statistical Method} (Comp.\ A weights $w_i$ + Comp.\ B \texttt{RW-MC}/\texttt{Family-MC} + Comp.\ C \textbf{PPI} debiasing)
-  \textbf{+ 20\% Practical Tools} (Collision/Drift Detector + Accent-Aware VI ROUGE Patch).
   \src{Preliminary E1 audit proving why open-loop $\MC$ fails follows on Slides~7--7b; code in \texttt{scripts/e1\_*.py}, \texttt{src/mcaudit/}.}
 \end{frame}
 
@@ -592,9 +588,9 @@
     \textbf{Meta-Judge} (Eigler et al., 2026) \newline \emph{LLM as a Meta-Judge: Synthetic Data for NLP Evaluation Metric Validation} &
     ACL 2026 SRW & Workshop (not ranked separately) & Audited reference paper \& released data \\[0.35em]
     \textbf{DHP Benchmark} (2025) \newline \emph{Are LLMs Good NLG Evaluators?} &
-    Findings of NAACL 2025 & \textbf{CORE A} (NAACL) & Related perturbation-based judge test \\[0.35em]
+    Findings of NAACL 2025 & \textbf{CORE A} (NAACL) & Discernment baseline \& public Rank~A audit \\[0.35em]
     \textbf{Dual-Perspective} (2025) \newline \emph{Dual-Perspective NLG Framework\ldots} &
-    ACL 2025 & \textbf{CORE A*} & Related global/local error-injection test \\[0.35em]
+    ACL 2025 & \textbf{CORE A*} & Local-acc.\ baseline \& public Rank~A* audit \\[0.35em]
     \textbf{MOCHA} (Chen et al., 2020) \newline \emph{Dataset for Generative RC Metrics} &
     EMNLP 2020 & \textbf{CORE A*} & English QA human benchmark \\[0.35em]
     \textbf{SEAHORSE} (Clark et al., 2023) \newline \emph{Multilingual Summarization Evaluation} &

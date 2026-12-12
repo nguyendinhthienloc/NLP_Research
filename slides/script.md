@@ -95,7 +95,7 @@ Here are the math metrics we use:
 - **$r_{\text{hum}}^{(k)}$** (*R-hum*) checks if metric $k$ agrees with real human scores.
 - **MC** (*meta-correlation*) is the correlation between $r_{\text{syn}}$ and $r_{\text{hum}}$ across all 28 setups — telling us if synthetic labels rank metrics in the same order as humans.
 - **$\Delta\text{MC}$** (*delta M-C*) measures how much $\text{MC}$ shifts after accounting for noisy items, with 1,000-resample 95% confidence intervals.
-- **PPI Estimator** ($\hat{\theta}_{\text{PPI}} = \hat{\theta}_{\text{proxy}} + \hat{\Delta}_{\text{hum}}(n)$) uses a small human budget of $n$ labeled items to debias proxy or synthetic scores while keeping statistically valid 95% confidence intervals.
+- **PPI Estimator** ($\hat{\theta}_{\text{PPI}} = \hat{\theta}_{\text{proxy}} + \hat{\Delta}_{\text{hum}}(n)$) uses a small human budget of $n$ labeled items to debias proxy scores while keeping statistically valid 95% confidence intervals. *(Important note when speaking: emphasize that $\hat{\Delta}_{\text{hum}}(n)$ is the bias correction computed on the **exact same $n$ system outputs** that carry both proxy scores $f(x)$ and gold human labels $h(x)$ — avoiding any distribution mismatch.)*
 
 ---
 
@@ -159,7 +159,7 @@ So we asked: **Does this noise change MC, and would anyone notice?**
 ## Slide 12 — 6. Proposed Method (~55 sec)
 > **Slide:** *6. Proposed method: noise-aware & debiased meta-evaluation*
 
-To fix all four gaps, we propose a 3-component **Noise-Aware and Debiased Meta-Evaluation** framework — 80% statistical method plus 20% practical tools:
+To fix all four gaps, we propose a 3-component **Noise-Aware and Debiased Meta-Evaluation** framework:
 - **Inputs:** synthetic perturbations $\{x_\ell\}$ across MOCHA, RoSE, CUS-QA, DHP, and SEAHORSE VI, alongside real system outputs with gold human scores $h(x)$ and proxy scores $f(x)$.
 - **Component A (Diagnostics & VI Patch):** our Collision & Drift Detector assigns continuous reliability weights $w_i \in [0,1]$ instead of dropping items harshly, while our Accent-Aware VI Patch fixes ROUGE's `[a-z0-9]` tokenizer and pairs it with PhoBERT.
 - **Component B (Tier 1 — Zero Extra Human Labels):** computes Reliability-Weighted $\text{RW-MC}$ and 7-family $\text{Family-MC}$ with 1,000-bootstrap confidence intervals, alongside DHP Discernment and Dual-Perspective Local Accuracy.
@@ -171,7 +171,7 @@ To fix all four gaps, we propose a 3-component **Noise-Aware and Debiased Meta-E
 ## Slide 13 — 7. Preliminary Evidence (~40 sec)
 > **Slide:** *7. Preliminary evidence: MC with vs. without noisy items*
 
-Here is the full table across all six generators:
+Here is our **preliminary audit table** across all six generators *(emphasize that this is our initial hard-filtering audit motivating the method — while our `RW-MC` and `PPI` numbers belong to the next evaluation stage)*:
 - Columns 2 and 3 confirm our exact reproduction of the paper's numbers.
 - In Column 4, **Qwen zero-shot** drops sharply from **0.872** to **0.541**, while **Qwen few-shot** rises to **0.807**.
 - Column 5 shows the 95% confidence intervals are **0.18 to 0.28** wide.
