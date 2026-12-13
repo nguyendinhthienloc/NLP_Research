@@ -1,0 +1,57 @@
+% Owner: B (Triet) & C (Khoa/Tuan)
+\section{Finding II: Aggregation-Induced Distortion}
+\label{sec:aggregation}
+
+\subsection{The Hidden Role of Reference-Level Heterogeneity}
+\label{subsec:heterogeneity}
+
+% P5.1
+Controlled degradation asks a metric to separate severity levels within one reference, but pooling mixes references of different baseline difficulty.
+In the illustrative example of Figure~\ref{fig:teaser}(b), references A, B and C each rank perfectly within reference, yet offsets across references lower the pooled correlation.
+Aggregation sensitivity is known \citep{gao-etal-2025-analyzing}, but here the intended quantity is within-reference: pooled and within-reference MC answer different questions, and the choice of estimand can change generator conclusions.
+
+\subsection{Formal Sanity Property: Reference-Wise Score-Shift Invariance}
+\label{subsec:invariance}
+
+% P5.2
+Adding a reference-specific offset $b_i$ to the scores of reference $i$ leaves its within-reference order and correlation unchanged but can change the pooled correlation (general form: Proposition~\ref{prop:invariance}).
+
+\begin{proposition}[Reference-wise monotone invariance]
+\label{prop:invariance}
+Let $s_{i,\ell} = m_k(x_{i,\ell})$ and let $g_1, \dots, g_{N_{\mathrm{ref}}}$ be strictly increasing maps, one per reference and independent of $\ell$.
+Then $\rho\big((g_i(s_{i,\ell}))_{\ell}, (-\ell)_{\ell}\big) = \rho\big((s_{i,\ell})_{\ell}, (-\ell)_{\ell}\big)$ for every $i$.
+The pooled $\rsyn^{(k)}$ is invariant to one map $g$ shared by all references, but not to reference-specific $g_i$.
+\end{proposition}
+
+Hence the stratified correlation $\rsyns^{(k)} = N_{\mathrm{ref}}^{-1} \sum_i \rho_i^{(k)}$ removes cross-reference score offsets by construction, on the synthetic side only ($\rhum$ stays pooled); it is a different estimand, and we call neither value correct.
+Appendix~\ref{app:stats} gives the proof and offset stress test (Figure~\ref{fig:offsets}): pure Gaussian reference offsets ($s{=}2\times\mathrm{SD}$, $R{=}100$) sharply inflate pooled MC (\GenScout{} fs $0.302 \to 0.824$, \GenLlama{} fs $0.678 \to 0.826$) while $\SMC$ shows zero drift. % X3
+
+\subsection{Main Empirical Evidence}
+\label{subsec:evidence}
+
+% P5.4
+With near-zero collisions, the estimand alone moves MC.
+On RoSE, \GenQwen{} zs has pooled $\MCall = 0.091$ and reference-stratified $\SRWMC = 0.825$ ($+0.734$; Table~\ref{tab:aggregation}). % L1329, L1327, L380, L382, L386
+With a collision rate of 0.0\%, every reliability weight is 1. % L379, L620
+Same data, metrics and human judgments: only the aggregation changes.
+
+% P5.5
+The change runs in both directions.
+On RoSE, $\SRWMC$ is lower than pooled $\MCall$ for three of six generators (\GenLlama{} fs 0.762 to 0.559, \GenLlama{} zs 0.580 to 0.483, \GenScout{} fs 0.937 to 0.790; point estimates) and higher for the other three. % L541, L398, L400, L407, L409, L416, L418
+On the Czech original of CUS-QA (the only file with MC), two of six are lower by 0.007 and 0.021, within the resolution of a 12-configuration correlation, not decreases. % L542, L440, L485, L1327
+We read this as two estimands answering different questions, not as stratification producing a higher score; the choice can reverse generator conclusions on RoSE (point estimates: the top generator changes from \GenScout{} fs to \GenQwen{} fs). % L1768
+
+\input{tables/tab2-aggregation}
+
+% P5.6
+Two within-reference baselines, adapted DHP \citep{wang-etal-2025-dhp} (collision-weighted mean paired effect size over the 15 level pairs) and adapted Dual-Perspective \citep{hu-etal-2025-dual} (collision-weighted adjacent-level ordering accuracy), give high values for the generator with the largest change (\GenQwen{} zs: 0.895 and 0.795, pooled 0.091), % L383, L384, L380
+but reproduce only one of the three decreases ($\DHPRW$ for \GenScout{} fs, 0.937 to 0.790), and $\DualRW$ stays at or above pooled $\MCall$ in all three. % L416, L419, L420, L398, L402, L407, L411, L1538
+This is consistent with the estimand reading, not a test.
+
+\subsection{Matched-Estimand Validation}
+\label{subsec:matched}
+
+% P5.7
+Crossing synthetic (pooled, stratified) with human (pooled, within-source across 1{,}215 MOCHA units and 500 RoSE articles; Table~\ref{tab:app-matched}, Appendix~\ref{app:robustness}) rules out estimand mismatch: all three RoSE decreases persist under within-source human $\rhum$ (\GenLlama{} fs $0.769 \to 0.552$, \GenScout{} fs $0.958 \to 0.853$, \GenLlama{} zs $0.594 \to 0.434$; \GenQwen{} zs still jumps $0.077 \to 0.804$). % X5
+Paired bootstrap 95\% CIs ($B{=}1{,}000$; Table~\ref{tab:app-x11-rose}) confirm that two of three RoSE decreases exclude zero (\GenLlama{} fs $-0.203$ [$-0.378, -0.063$]; \GenScout{} fs $-0.147$ [$-0.238, -0.014$]), while \GenLlama{} zs ($-0.098$ [$-0.350, +0.315$]) includes zero. % X11
+Practically, on RoSE \GenQwen{} zs, pooled MC selects ROUGE-2 (0/3 top-3 human overlap) whereas stratification selects chrF(6,0) (3/3 overlap; Appendix~\ref{app:robustness}). % X6

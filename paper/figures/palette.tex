@@ -1,0 +1,36 @@
+% Palette for all main-paper figures (and table highlights). Define colours HERE only.
+% Okabe-Ito base colours (colour-blind safe); roles below are the semantic mapping used everywhere:
+%   noisy / inflated    = vermillion      stratified / corrected = bluish green
+%   pooled / baseline   = grey            human-grounded         = blue
+% Full hue for lines, markers, outlines; xcolor tints (name!NN) for washes (10-20%) and fills (35-65%).
+% Never rely on colour alone: every series also differs in marker and line style (grayscale-safe).
+% Needs xcolor (loaded by main.tex). Do not \definecolor anything else in the figure files.
+\definecolor{oiVermillion}{RGB}{213,94,0}
+\definecolor{oiGreen}{RGB}{0,158,115}   % bluish green
+\definecolor{oiBlue}{RGB}{0,114,178}
+\definecolor{oiSky}{RGB}{86,180,233}
+\definecolor{oiOrange}{RGB}{230,159,0}
+\definecolor{oiPurple}{RGB}{204,121,167}
+\definecolor{oiGrey}{RGB}{85,85,85}
+\definecolor{oiInk}{RGB}{30,30,30}
+% roles
+\colorlet{cNoisy}{oiVermillion}      % noisy / inflated (also: proxy-only = noisy label source, Fig 4)
+\colorlet{cCorrected}{oiGreen}       % stratified / corrected
+\colorlet{cPooled}{oiGrey}           % pooled / baseline / human-only
+\colorlet{cHuman}{oiBlue}            % human-grounded (power-tuned estimator)
+\colorlet{cHumanAlt}{oiSky}          % human-grounded, second series (standard PPI)
+\colorlet{cInk}{oiInk}               % text and axes
+\colorlet{cPending}{black!45}        % pending placeholders (grey, dashed, empty)
+\colorlet{cPendingText}{black!62}    % text of placeholders (darker than the lines for legibility)
+% neutral inks for series that are not part of a semantic role (distinct luminance, so grayscale-safe)
+\colorlet{cPooledDark}{black!82}     % human-only line (baseline family, but darker than power-tuned blue)
+\colorlet{cNullA}{black!80}          % random swap (Fig 2)
+\colorlet{cNullB}{black!55}          % level-0 copy (Fig 2)
+\colorlet{cRule}{black!55}           % axis rules, reference lines
+\colorlet{cGrid}{black!10}           % light grid
+% washes (panel regions, bands)
+\colorlet{cNoisyWash}{cNoisy!13}
+\colorlet{cCorrectedWash}{cCorrected!13}
+\colorlet{cPooledWash}{cPooled!13}
+\colorlet{cHumanWash}{cHuman!13}
+\colorlet{cPanel}{black!4}

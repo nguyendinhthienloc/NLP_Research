@@ -204,3 +204,65 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale / Alternatives:** Ensures zero outdated documentation, equations, or file paths remain anywhere on branch `method-pivot-noise-aware-meta-eval` or Google Drive.
 - **AI Usage:** AI agent audited branch docs, updated Markdown/notebook paths, organized Drive folder via `gdrive` CLI, and pushed synced commit.
 - **Verification:** `git status` clean, E1 untouched, Drive files updated in place preserving IDs/links. Pending human check.
+
+
+### 2026-12-13 — Audit & Planning: Review of `revised.pdf` and Creation of `TODO.md` Checklist
+- **Category:** `Audit` | `AI-Assisted`
+- **What / Artifacts:**
+  - Reviewed all 19 pages of `revised.pdf` against the prior draft in `paper/sections/*.tex` (`paper/build/main.pdf`).
+  - Created root [`TODO.md`](../TODO.md) cataloging every pending experiment, model run, table cell, and ARR reproducibility marker in `revised.pdf` (`X1`–`X12`, `TODO A/B/C/F/H`, `B2`, checkpoint/API model IDs, package versions, and compute budget), grouped into GPU/API runs, local CPU runs, already-computed table formatting, and provenance/metadata checks.
+  - Added a pointer section at the bottom of [`docs/plan.md`](plan.md) linking to `TODO.md`.
+- **Rationale / Alternatives:** Keeps `docs/plan.md` concise as the historical/strategic plan while giving the team a single scannable, checkable tracker (`TODO.md`) for executing the remaining `revised.pdf` items in dependency order.
+- **AI Usage:** AI agent read `revised.pdf` and `paper/sections/*.tex`, summarized improvements, extracted all `[TBD]`/`[TODO]`/`?.???` items, verified existing `results/` files for `TODO C`/`F`/`H`, and drafted `TODO.md` under human direction.
+- **Verification:** Cross-checked all 19 pages of `revised.pdf` against `TODO.md` entries and verified existing files (`results/e1/collision_pairs.csv`, `results/e1/rsyn.csv`, `results/phase2/ppi_unified_all.csv`). Pending human review.
+
+
+### 2026-12-13 — Experiments & Audits: Completed Local CPU Suite (`X1`–`X6`, `X10`–`X12`), Existing-Data Tables (`TODO C/F/H`), Provenance (`B2`/`TODO B`), and `X7`–`X9` Preparation
+- **Category:** `Experiment` | `Audit` | `Finding` | `AI-Assisted`
+- **What / Artifacts:**
+  - **`X1`–`X3` (`scripts/run_x1_x2_x3.py`, seeds `202612131`–`202612134`):**
+    - `results/revised_x/x1_noise_injection_r200.csv`: $R=200$ replicates with 95% bands across all 6 MOCHA generators (clean + 134-ref intersection), 4 mechanisms (`adjacent_collapse`, `adjacent_collapse_rev`, `random_swap`, `verbatim_copy`), and both pooled MC and `RW-MC` ($\alpha=2$). Forward adjacent collapse ($p=0.6$) raises pooled MC on 5/6 generators (Scout fs `+0.192 [+0.153, +0.251]`, Scout zs `+0.131`, Llama 3.3 fs `+0.060`, Qwen3 fs `+0.029`, Llama 3.3 zs `+0.021`; Scout fs exceeds H3 $\ge 0.10$ at $p=0.3$ with `+0.109 [+0.065, +0.152]`), whereas reverse adjacent collapse ($\ell+1 \to \ell$) lowers MC on all 6/6 generators (`−0.045` to `−0.115`, all 95% bands excluding 0). `RW-MC` neutralizes shifts in both directions (all 95% bands include 0).
+    - `results/revised_x/x1_random_subset_null.csv`: $R=1,000$ random-subset null confirms Qwen3-30B zs's filtered (`−0.331`, $p=0.001$) and intersection (`−0.364`, $p=0.010$) drops cannot be explained by random subsampling.
+    - `results/revised_x/x2_per_family_shifts.csv` & `x2_flipped_pairs.csv`: On Llama 3.3 70B fs ($p=0.6$), forward collapse drops every family unevenly (BLEU `−0.0316`, BERTScore `−0.0191`, BLEURT `−0.0169`, METEOR `−0.0129`, ROUGE `−0.0125`, chrF `−0.0117`, COMET `−0.0079`), flipping `13.3` metric pairs toward $r_{\mathrm{hum}}$ vs. `2.2` away (net `+11.1`, led by BLEU vs. chrF/ROUGE/BERTScore).
+    - `results/revised_x/x3_offset_stress_test.csv`: Pure zero-mean Gaussian reference offsets ($s=2.0\times\mathrm{SD}$, $R=100$) inflate pooled MC dramatically (Scout fs `0.302 → 0.824`, Scout zs `0.211 → 0.752`, Llama 3.3 fs `0.678 → 0.826`), while `Strat-MC` exhibits `0.000` drift (empirically verifying Proposition 1).
+  - **`X4`, `X11`, `X5`, `X6`, `X12` (`scripts/run_x4_x5_x6_x11_x12.py`, seed `20261205`):**
+    - `results/revised_x/x4_x11_ablation_and_rose_cis.csv`: Unified paired bootstrap 95% CIs ($B=1,000$) fill all 5 missing Table 2 ablation cells (MOCHA Qwen3-30B zs `Strat-MC`: `0.698 [0.588, 0.831]`; RoSE Qwen3-30B zs `MC_all`/`RW-MC`: `0.091 [-0.042, 0.287]`, `Strat-MC`/`Strat-RW-MC`: `0.825 [0.580, 0.888]`). On RoSE, 2 of 3 decreases exceed resampling noise: Llama 3.3 fs `−0.203 [−0.378, −0.063]` and Scout fs `−0.147 [−0.238, −0.014]` exclude 0; Llama 3.3 zs `−0.098 [−0.350, +0.315]` includes 0.
+    - `results/revised_x/x5_matched_estimand.csv`: Downloaded `Salesforce/rose` (`cnndm.test.acus.aggregated.jsonl`, 500 docs × 12 systems = 6,000 outputs; exact reproduction of released pooled ROUGE-1/2 `diff = 0.00000`, 12-config rank correlation `1.0000`). Matched within-source human Table 20 cells: MOCHA Qwen3-30B zs `0.797` / `0.650`, RoSE Qwen3-30B zs `0.077` / `0.804`, RoSE Llama 3.3 fs `0.769` / `0.552`. All 3 RoSE decreases persist under matched within-source human $r_{\mathrm{hum}}$.
+    - `results/revised_x/x6_decision_stability.csv`: Quantifies pairwise agreement, Kendall $\tau_b$, top-$k$ overlap, and top-1/3 picks; shows practitioners select different metrics across estimators (e.g., RoSE Qwen3-30B zs `pooled` picks `ROUGE-2` with `0/3` top-3 human overlap vs. `strat` picking `chrF(6,0)` with `3/3` top-3 overlap).
+    - `results/revised_x/x12_ppi_audit.csv`: Verified bitwise zero unlabeled-label leakage; strict in-fold rank refitting differs from weight-only cross-fitting by $\le 0.0022$ RMSE ($n=20$) / $\le 0.0001$ ($n \ge 50$) and $\le 0.67$ pp coverage; empirical max $|\text{bias}| \le 0.017$ for $n \ge 50$ (`0.023–0.051` at $n=20$).
+  - **`X10` (`scripts/run_x10_near_duplicates.py`, seed `202612135`):**
+    - Audited all 48 baseline files (`results/revised_x/x10_near_duplicates_by_file.csv`, `x10_near_duplicates_summary.csv`). At similarity $\ge 0.90$ (edit distance $\le 0.10$), total exact+near-duplicate reference rates reach `29.8–71.3%` on MOCHA (`2,525` strict near-dup pairs), `29.4–84.8%` on CUS-QA (`6,576` pairs), and `0.8–10.8%` on RoSE (`100` pairs). Generated 50-pair manual review sheet `results/revised_x/x10_manual_sample_50.{csv,md}` (`25` MOCHA, `20` CUS-QA, `5` RoSE; `27/50` adjacent, `3/50` case/punct-only).
+  - **Tables & Provenance (`scripts/generate_todo_tables_and_meta.py`):**
+    - Generated `todo_c_collision_pairs_matrix.{csv,tex}`, `todo_f_28config_per_metric.csv`, `todo_h_ppi_28cells.csv`, `todo_h_ppi_n50_n200.tex`, `package_versions.csv`, and primary-source `todo_b_baseline_prompts_and_b2_licenses.md` (confirming both `anthonywchen/MOCHA` and `eiglerl/meta-judge` have no `LICENSE` file; copying `generate.py`, `submit_generate.sh`, and `prompts.py`). Pinned HF SHAs for both local judges (`a09a35458c702b33eeacc393d103063234e8bc28` and `d10aef7999a2b5ba950ab3974312feeedbfe0b77`).
+  - **`X7`–`X9` Prep (`scripts/prepare_x7_matched_subsets.py`, `run_x7_local_mocha_t4.py`, `run_x7_api_judges.py`, `run_x8_x9_api_ppi.py`):**
+    - Built deterministic matched 500-item subsets (`data/interim/x7_matched_500/`, seed `202612137`) and computed partial Table 15 local-judge cells for SummEval and SEAHORSE VI (`results/revised_x/x7_local_matched500_partial.csv`).
+- **Rationale / Alternatives:** Completes every reproducible CPU experiment, code audit, existing-data table, and provenance check locally without modifying E1 artifacts, leaving only external GPU/API inference (`X7`–`X9`) and the 50-pair human annotation (`X10`) for the next step.
+- **AI Usage:** AI agent wrote and ran all new analysis/audit scripts (`scripts/run_x1_x2_x3.py`, `run_x4_x5_x6_x11_x12.py`, `run_x10_near_duplicates.py`, `generate_todo_tables_and_meta.py`, `prepare_x7_matched_subsets.py`, `run_x7_*.py`, `run_x8_x9_api_ppi.py`), verified primary GitHub/HF sources, and updated `TODO.md` under human direction.
+- **Verification:** All scripts exited 0; RoSE human scoring passed exact reproduction gate (`diff = 0.00000` on ROUGE-1/2 vs. released `rose_cnndm_test_hf_corrs.json`); PPI zero-leakage assertion passed; E1 files untouched. Pending human review of `x10_manual_sample_50.md` and execution of `X7`–`X9` Colab T4 + API judge runs.
+
+
+### 2026-12-13 — Decision: Replace Paid API Judges with 3-Family Open-Weight Judge Suite on L4/A100 (`X7`–`X9`)
+- **Category:** `Decision` | `AI-Assisted`
+- **What / Artifacts:**
+  - Per human direction (2–3 judges from distinct families, zero paid API calls), verified 4 ungated, pure-text `AutoModelForCausalLM` checkpoints with pinned 40-char Hugging Face commit SHAs:
+    - `Qwen/Qwen2.5-32B-Instruct` (`5ede1c97bbab6ce5cda5812790b4c0bdf99b18dd`)
+    - `unsloth/gemma-2-27b-it-bnb-4bit` (`d90a1933b762d68470a6b61274f80c44b733eda9`)
+    - `mistralai/Mistral-Small-24B-Instruct-2501` (`8f4e4ef338fcc155464a42e15580e27a3bc91dd9`, L4 / A100-40GB)
+    - `unsloth/Llama-3.3-70B-Instruct-bnb-4bit` (`644fb67263c036423f7bdfa771cc43b3389eab45`, A100-80GB)
+  - Created `scripts/run_x7_open_judges_gpu.py` (handles Gemma-2 system-role folding, auto-selects `bf16` vs. 4-bit NF4 by VRAM, skips completed parquets, logs wall-clock GPU seconds to `gpu_run_metadata.csv`) and 1-click Colab notebook `notebooks/x7_open_judges_l4_a100.ipynb`.
+  - Updated `scripts/run_x8_x9_api_ppi.py` and `TODO.md` to ingest all open-weight judge tags directly into Table 15 (`X7`), Table 17 (`X8`), and `X9`.
+- **Rationale / Alternatives:** Achieves zero API spend (\$0), full checkpoint reproducibility with pinned SHAs, and clean cross-family coverage (Qwen, Gemma, Mistral/Llama) on L4/A100; rejected proprietary API judges (GPT mini, Claude Sonnet, Gemini Flash) per user direction.
+- **AI Usage:** AI agent verified Hugging Face model architectures/SHAs, wrote the GPU runner and Colab notebook, and updated `TODO.md` and `run_x8_x9_api_ppi.py` under human direction.
+- **Verification:** Live `HfApi` + `config.json` check verified all 4 repos are `gated=False` and standard causal-LM architectures; notebook JSON validated. Pending GPU execution on user's L4/A100.
+
+
+### 2026-12-13 — Paper Sync: Integrated `paper_Tloc` Revised LaTeX Sources & Populated Completed `X1`–`X6`, `X10`–`X12`, `TODO B/C/F/H`, `B2` Results
+- **Category:** `AI-Assisted` | `Audit`
+- **What / Artifacts:**
+  - Replaced `paper/` with the revised LaTeX manuscript sources from `paper_Tloc-20261213T060437Z-1-001.zip` (confirmed `paper_Tloc/build/main.pdf` matched `revised.pdf` byte-for-byte at 335,086 bytes).
+  - Created [`scripts/sync_revised_x_to_paper.py`](../scripts/sync_revised_x_to_paper.py) to generate all updated figure data files (`paper/figures/data/fig2_*.dat`, `fig2_meta.tex`, `fig2_x2_families.dat`, `fig3_x3_*.dat`) and LaTeX tables (`tab2-aggregation.tex`, `tabJ-matched.tex`, `tabG-judges-x7.tex`, `tabC-collision-pairs.tex`, `tabC-x10-neardup.tex`, `tabD-x1-replication.tex`, `tabD-x2-per-family.tex`, `tabE-x11-rose-cis.tex`, `tabF-28configs.tex`, `tabH-ppi-n50-n200.tex`, `tabJ-x6-stability.tex`) directly from `results/revised_x/*.csv` with zero hand-typed numbers.
+  - Populated Figure 2(a)–(b) (`X1` $R=200$ 95% bands including reverse adjacent collapse + `X2` per-family $\Delta r_{\mathrm{syn}}$ bars) and Figure 3/4 (`X3` reference-offset stress test), and updated prose across `paper/sections/*.tex` (`00-abstract`, `01-introduction`, `03-setup`, `04-finding-noise`, `05-finding-aggregation`, `06-reliable-protocol`, `08-multilingual`, `09-conclusion`, `10-limitations`, `11-ethics`, `12-appendix`).
+  - Preserved honest `\tbd`/`\todo`/`\tbdv` markers solely for genuinely pending items: `X7`–`X9` additional judge runs (local SummEval/SEAHORSE VI matched-500 cells filled), `X10` 50-pair manual human verification, final compute budget, and `TODO A` anonymous release link.
+- **Rationale / Alternatives:** Brings `paper/` up to the co-researcher's revised ACL structure while immediately integrating every verified local CPU experiment, audit, table, and provenance check in a script-reproducible workflow.
+- **AI Usage:** AI agent unpacked and verified the revised LaTeX archive, wrote `scripts/sync_revised_x_to_paper.py`, updated figures/tables/prose, ran `latexmk`, and visually inspected rendered pages via `pdftoppm` under human direction.
+- **Verification:** `latexmk` exited 0 (`paper/build/main.pdf`, 21 pages: exact 8-page main body Sections 1–9, Limitations/Ethics/References pp. 9–10, Appendices A–J pp. 11–21; zero `Overfull \hbox`, zero undefined citations/references); visually inspected Pages 4, 5, 6, 8, 9, 14, 15 via `pdftoppm`. Pending human review.

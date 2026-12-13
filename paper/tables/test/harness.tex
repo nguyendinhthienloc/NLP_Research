@@ -1,0 +1,54 @@
+% Test harness for paper/tables/tab*.tex: main.tex preamble + terms.md macros + \tbdv (orchestration section 6).
+% Build from paper/tables/test:  TEXINPUTS=../..: lualatex -interaction=nonstopmode harness.tex
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage[english]{babel}
+\babelprovide[import]{vietnamese}
+\babelfont{rm}{TeXGyreTermesX}
+
+\newcommand{\rsyn}{r_{\mathrm{syn}}}
+\newcommand{\rhum}{r_{\mathrm{hum}}}
+\newcommand{\MC}{\mathrm{MC}}
+\newcommand{\DeltaMC}{\Delta\mathrm{MC}}
+\newcommand{\RWMC}{\mathrm{RW\text{-}MC}}
+\newcommand{\SRWMC}{\mathrm{Strat\text{-}RW\text{-}MC}}
+\newcommand{\FamMC}{\mathrm{Family\text{-}MC}}
+\newcommand{\PPI}{\mathrm{PPI\text{++}}}
+\newcommand{\SMC}{\mathrm{Strat\text{-}MC}}
+\newcommand{\MCall}{\MC_{\mathrm{all}}}
+\newcommand{\MCfilt}{\MC_{\mathrm{filt}}}
+\newcommand{\MCinter}{\MC_{\mathrm{inter}}}
+\newcommand{\SEAHORSEVI}{SEAHORSE~VI\xspace}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\tbd}[1]{\textcolor{blue}{[TBD: #1]}}
+\newcommand{\tbdv}{\textcolor{blue}{\textsf{?.???}}}
+
+\title{Table harness}
+\author{Anonymous submission}
+\begin{document}
+\maketitle
+\section{Introduction}\label{sec:intro}
+Stub text so that the section labels used by the table cross-references exist.
+\section{Setup}\label{sec:setup}
+\section{Finding I}\label{sec:noise}
+\input{../tab1-collision-audit}
+\clearpage
+\section{Finding II}\label{sec:aggregation}
+\input{../tab2-aggregation}
+\clearpage
+\section{Reliable protocol}\label{sec:reliable}
+\section{Calibration}\label{sec:calibration}
+\input{../tab3-judges}
+\input{../tab4-ppi}
+\clearpage
+\section{Multilingual}\label{sec:multilingual}
+\input{../tab5-vietnamese}
+\input{../tab6-audit-card}
+\end{document}

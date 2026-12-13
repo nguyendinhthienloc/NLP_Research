@@ -1,0 +1,18 @@
+% Owners: C (Khoa, Tuan)
+\section{Multilingual Case Study and Practical Implications}
+\label{sec:multilingual}
+
+\input{tables/tab6-audit-card}
+
+\subsection{When Preprocessing Becomes an Evaluation Artifact}
+\label{subsec:vi-rouge}
+
+% P8.1
+On 4{,}887 \SEAHORSEVI \citep{clark-etal-2023-seahorse} summaries, ASCII ROUGE-1 \citep{lin-2004-rouge} averages 0.523 vs.\ 0.326 for accent-aware ROUGE-1 ($+0.197$ inflation), yet accent-aware tokenization raises human correlation from 0.280 to 0.310 (Table~\ref{tab:vietnamese}, Appendix~\ref{app:multilingual}; case study without intervals, no claim over neural metrics). % L1298, L1250, L1234, L1281, L1251, L1235
+
+\subsection{Practical Evaluation Recommendations}
+\label{subsec:audit-card}
+
+% P8.2
+Failure modes differ by task, language, and generator, so claims stay within tested settings.
+Table~\ref{tab:audit-card} (Synthetic Meta-Evaluation Audit Card) lists six checks: five annotation-free Stage~I checks plus low-budget Stage~II calibration—a sensitivity checklist, not a validated certificate.

@@ -1,0 +1,54 @@
+% Owner: B (Triet)
+\section{Problem Formulation and Experimental Setup}
+\label{sec:setup}
+
+\subsection{Three Evaluation Levels}
+\label{subsec:levels}
+
+% P3.1
+At generation, an LLM perturbs each reference $r_i$ ($i=1,\ldots,N_{\mathrm{ref}}$) into $x_{i,\ell}$ at a requested severity level $\ell\in\{0,\ldots,5\}$ (Appendix~\ref{app:generation}). % L1538
+At evaluation, a metric configuration $m_k$ ($k=1,\ldots,K$) scores every perturbation.
+At meta-evaluation, the baseline \citep{eigler-etal-2026-meta-judge} compares two correlations per configuration, on the perturbations and on human-rated outputs $y$ with judgments $h(y)$:
+\begin{align}
+  \rsyn^{(k)} &= \rho\big(m_k(x_{i,\ell}),\,-\ell\big), \label{eq:rsyn}\\
+  \rhum^{(k)} &= \rho\big(m_k(y),\,h(y)\big), \label{eq:rhum}\\
+  \MC &= \rho\big(\{\rsyn^{(k)}\}_{k=1}^{K},\,\{\rhum^{(k)}\}_{k=1}^{K}\big). \label{eq:mc}
+\end{align}
+Here $\rho$ is Spearman correlation with average ranks, $\rsyn^{(k)}$ pools all $6N_{\mathrm{ref}}$ perturbations, and $-\ell$ makes a metric that falls with severity correlate positively. % L1538
+We audit the third level: MC measures only agreement between two metric rankings.
+
+% P3.2
+MC does not directly measure four things, so each needs an MC-independent diagnostic:
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+  \item whether the synthetic labels are correct (exact collisions, Section~\ref{sec:noise});
+  \item the semantic validity of perturbations, which collisions bound only from below; % X10
+  \item within-reference error discrimination (stratification, Section~\ref{sec:aggregation});
+  \item the statistical stability of the metric ranking: intervals of $\MCall$, the MC on all references, are 0.18--0.29 wide (Table~\ref{tab:collision-audit}). % L103
+\end{enumerate}
+
+% P3.3
+A1 (label validity) is observably violated by a collision (byte-identical perturbations of one reference), a forced tie against different synthetic labels for any deterministic metric. % L1326
+A2 (estimand alignment) is formalized in Section~\ref{subsec:invariance}.
+
+\subsection{Experimental Scope}
+\label{subsec:scope}
+
+% P3.4
+Among seven benchmarks, MOCHA \citep{chen-etal-2020-mocha} (English QA) is the primary audit. % L1336, L1328, L1338
+CUS-QA \citep{libovicky-etal-2026-cus} (Czech, Slovak, Ukrainian QA) replicates it: collisions are counted in 36 files, MC exists only for the Czech original. % L226, D7
+RoSE \citep{liu-etal-2023-revisiting} (English summarization) carries the aggregation analysis, SummEval \citep{fabbri-etal-2021-summeval} (English) and SEAHORSE VI \citep{clark-etal-2023-seahorse} (Vietnamese) the calibration, DHP \citep{wang-etal-2025-dhp} a boundary-condition audit, and Dual-Perspective \citep{hu-etal-2025-dual} an alternative construction protocol.
+Six generators, \GenQwen{} \citep{qwen-team-2025-qwen3}, \GenLlama{} \citep{meta-2024-llama33-card} and \GenScout{} \citep{meta-2025-llama4-card}, each zero-shot (zs) or few-shot (fs), produce the test sets. % L1322
+MOCHA is scored with 28 metric configurations (Appendix~\ref{app:repro}), CUS-QA and RoSE with 12 lexical configurations. % L1323, L1324, L1327
+Reproducing the baseline on MOCHA's released data, our $\rhum$ match within 0.0003 for all 28 configurations and our unfiltered $\rsyn$ within 0.0006 in all 168 generator--configuration pairs. % L1309, L1311, L1312, L1323
+
+\subsection{Statistical Protocol}
+\label{subsec:stats}
+
+% P3.5
+Intervals are percentile bootstrap 95\% intervals ($B=1{,}000$) over fixed metric configurations. % L1346, L004, L103, L1532
+Table~\ref{tab:collision-audit} resamples references independently per generator.
+Tables of RW-MC (collision-weighted MC), Strat-RW-MC (reference-stratified and collision-weighted, Section~\ref{subsec:strat}) and Family-MC use paired resampling across generators. % L1322
+Family-MC (a coarse 7-point analysis) is in Appendix~\ref{app:extended}. % L1324, L685, L686
+
+% P3.6
+Next to MC, we track decision-level stability: pairwise metric-ranking agreement, Kendall's $\tau_b$, and top-3 overlap against $\rhum$ and pooled rankings (Table~\ref{tab:app-x6-stability}, Appendix~\ref{app:robustness}). % X6

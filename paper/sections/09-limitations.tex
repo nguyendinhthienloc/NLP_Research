@@ -1,9 +1,0 @@
-% Owner: D. Required by ACL; does not count toward the page limit.
-\section*{Limitations}
-
-\begin{itemize}
-  \item \textbf{Lower-bound collision counts:} Byte-identical collision checks detect certain label noise but not subtle semantic drift across non-identical texts, which requires semantic verifiers or independent human review.
-  \item \textbf{Cross-dataset neural metric coverage:} Our MOCHA audit covers all 28 baseline configurations (including BLEURT, BERTScore, and COMET), whereas our CUS-QA, RoSE, and SummEval evaluations use 12 lexical configurations; extending full neural scoring across all datasets is planned future work.
-  \item \textbf{Item-level sampling and judge scale:} Our $\PPI$ simulation draws labeled subsets uniformly without replacement at the output level; cluster-level sampling over source articles introduces intra-cluster correlation and requires cluster-robust influence variances. Our LLM-judge evaluation uses 4-bit 7B--8B open-weight models (\texttt{Qwen2.5-7B-Instruct}, \texttt{Llama-3.1-8B-Instruct}) on 1{,}500--1{,}600 real outputs per benchmark; testing larger frontier judges (e.g., 30B--70B or proprietary APIs) and completing a full Vietnamese synthetic generator $\times$ judge circularity matrix remains planned follow-up work.
-  \item \textbf{No author-run blind human annotation:} To avoid confirmation bias, we exclude author-run blind labeling and ground all quantitative human validation in existing gold benchmarks via $\PPI$.
-\end{itemize}

@@ -300,3 +300,10 @@ All decisions were made on Nov 28 in a planning session. Reopen one only with a 
 - **Optional Future Strengthening (post-review):**
   1. Add 1–2 larger/frontier LLM judges (e.g., `Gemma-2-9B-It`, `Mistral-7B`, or `Gemini Flash`) to Table 3 on SummEval and SEAHORSE VI.
   2. Complete full Vietnamese synthetic perturbation generation + generator $\times$ judge circularity matrix if desired for camera-ready / follow-up.
+
+**Revised Paper Action Checklist (2026-12-13, [`revised.pdf`](../revised.pdf)):**
+
+- See [`TODO.md`](../TODO.md) for the complete, execution-ordered checklist covering all pending items in `revised.pdf`:
+  - **Model runs (`X7`–`X9`):** matched 500-item judge scoring (local 4-bit Qwen2.5-7B / Llama-3.1-8B on MOCHA + 3 frontier API judges — GPT mini, Claude Sonnet, Gemini Flash — across MOCHA, SummEval, SEAHORSE VI) and API-proxy PPI++ simulations.
+  - **Local CPU experiments & audits (`X1`–`X6`, `X10`–`X12`):** $R=200$ / 95% band noise-injection replication + RW-MC + random-subset null, per-family injected shifts, reference-offset stress test, unified bootstrap CIs for Table 2 / RoSE, matched-estimand within-source human check (Table 20), decision-level top-$k$/pairwise stability, near-duplicate audit + 50-pair manual check, and PPI rank/leakage audit.
+  - **Existing-data tables (`TODO C`, `F`, `H`) & ARR metadata (`B2`, `TODO A/B`, package versions, compute budget).**

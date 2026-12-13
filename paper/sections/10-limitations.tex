@@ -1,0 +1,44 @@
+% Owner: D. Required by ACL; does not count toward the page limit.
+\section*{Limitations}
+
+% LIM.1
+\paragraph{Near-duplicates and semantic drift.}
+Exact collisions count byte-identical perturbations only.
+Our near-duplicate audit ($\tau \ge 0.90$, Section~\ref{sec:noise}) lifts affected reference rates substantially, but semantic drift below that surface threshold and manual verification of the 50 sampled near-duplicate pairs remain open. % X10
+
+% LIM.2
+\paragraph{Metric coverage differs by dataset.}
+MOCHA is scored with 28 metric configurations; CUS-QA and RoSE use 12 lexical configurations with no neural metrics and no Family-MC, and CUS-QA has no intervals in Table~\ref{tab:aggregation} (RoSE paired bootstrap intervals are in Table~\ref{tab:aggregation} and Appendix~\ref{app:stats}). % L1323, L1327, X11
+CUS-QA MC exists only for the Czech original, so the cross-lingual replication of MC rests on one language. % D7
+
+% LIM.3
+\paragraph{Score-level intervention.}
+Although our $R=200$ replication covers all six MOCHA generators, both collapse directions, $\RWMC$, and an $R=1{,}000$ random-subset null (Appendix~\ref{app:noise}), the intervention edits cached score tensors rather than re-running LLM generators, and its bands reflect injection randomness only. % X1
+
+% LIM.4
+\paragraph{The shared subset is small, and the data come from one baseline.}
+The shared collision-free subset is 9.3\% of the MOCHA references and may not be representative. % L003
+All synthetic test sets come from the released data of one baseline protocol, and we re-ran no generator.
+
+% LIM.5
+\paragraph{Neither estimand has an external reference value.}
+Proposition~\ref{prop:invariance} covers the synthetic side only; matched-estimand validation and paired bootstrap intervals (Section~\ref{subsec:matched}) show that all three RoSE decreases persist under within-source human ratings and two of three exclude zero, confirming granularity dependence without establishing either estimand as ground truth. % X5, X11
+
+% LIM.6
+\paragraph{The calibration intervals ignore article clustering.}
+The power-tuned estimator samples outputs, not source articles, so its intervals ignore article clustering; this deviates from the written protocol, which described sampling by source article.
+The target is the finite pool of human-rated outputs.
+We do not analyze the Spearman adaptation of PPI++ formally; an empirical audit (Appendix~\ref{app:ppi}) confirms zero unlabeled-label leakage, max per-configuration $|\text{bias}| \le 0.017$ for $n \ge 50$, and $\le 0.0022$ RMSE difference under strict in-fold rank refitting, though empirical coverage remains below 95\% in 23 of 28 cells. % X12, L1575, L1532
+
+% LIM.7
+\paragraph{The judges are small and quantized.}
+The LLM judges we evaluate are 4-bit 7B--8B open-weight models; frontier judges were not evaluated, and the calibration results may not carry over to them. % L1347, X7-X9
+
+% LIM.8
+\paragraph{No new human annotation.}
+We reuse existing human judgments as released and collected none; their quality is not audited here.
+
+% LIM.9
+\paragraph{Scope.}
+The results cover English, Czech, Slovak, Ukrainian and Vietnamese and two tasks, QA and summarization.
+The Vietnamese case is a single tokenizer comparison without intervals; we make no claim for other languages, scripts or tasks.

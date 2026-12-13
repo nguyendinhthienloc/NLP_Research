@@ -2,17 +2,37 @@
 \section{Introduction}
 \label{sec:intro}
 
-Automatic evaluation metrics---from lexical overlap \citep{papineni-etal-2002-bleu,lin-2004-rouge,popovic-2015-chrf} to learned neural evaluators \citep{zhang-etal-2020-bertscore,sellam-etal-2020-bleurt,rei-etal-2020-comet} and LLM-as-a-Judge---are trusted only insofar as their rankings agree with human judgments ($\rhum$). Because collecting human annotations is costly and heavily skewed toward English, low-resource languages such as Vietnamese remain severely under-validated.
+% P1.1
+Automatic metrics and large language model (LLM) judges are useful only once validated against human judgments, costly and missing for many languages.
+% P1.2
+Synthetic meta-evaluation avoids that cost \citep{hu-etal-2025-dual}: an LLM perturbs references at requested severity levels \citep{eigler-etal-2026-meta-judge}, and if its metric ranking resembles the human-based one, the benchmark is treated as a substitute for human annotation.
+The meta-correlation (MC) between the two rankings never inspects the texts.
+We show that high agreement with human-derived rankings is not sufficient evidence of benchmark validity.
 
-To bypass human annotation, recent meta-evaluation frameworks ask LLMs to degrade reference texts across ordered severity levels $\ell \in \{0,\ldots,5\}$ and certify synthetic test sets via \emph{Meta-Correlation} ($\MC$): the rank correlation between synthetic metric correlations ($\rsyn$) and human correlations ($\rhum$) across metric configurations \citep{eigler-etal-2026-meta-judge}. Open-loop synthetic validation implicitly assumes that LLMs faithfully realize requested damage levels and that higher $\MC$ reflects higher data quality.
+% P1.3
+MC rests on two untested assumptions:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+  \item \textbf{A1, label validity:} the requested severity is realized in the text (violated when identical texts receive conflicting labels).
+  \item \textbf{A2, estimand alignment:} pooled correlation reflects within-reference damage sensitivity (violated when cross-reference heterogeneity obscures it).
+\end{itemize}
 
-Auditing released synthetic benchmarks reveals the opposite: \emph{label noise can artificially improve $\MC$}. First, in LLM-prompted short-text QA, 17.8--59.7\% of MOCHA references (and 14.3--76.1\% across multilingual CUS-QA) contain byte-identical text at two or more distinct damage levels, including 27 cases where Level~0 (``clean paraphrase'') is byte-identical to Level~5 (``total hallucination''). Paradoxically, Qwen3-30B zero-shot---the generator with the highest collision-pair density (1.37 colliding pairs/ref; 58.8\% collided refs)---obtains the baseline's highest reported MOCHA $\MC$ (0.872), which collapses to 0.541 once colliding references are removed ($\DeltaMC = -0.331$) and flips the top generator to Qwen3-30B few-shot (0.807). Second, cross-reference pooling mixes reference difficulty with damage sensitivity: even on RoSE summarization (0\% collisions), pooled $\MC$ collapses to 0.091 on Qwen3-30B zero-shot. Third, auditing two Rank~A/A* perturbation benchmarks---DHP \citep{wang-etal-2025-dhp} and Dual-Perspective \citep{hu-etal-2025-dual}---establishes distinct failure modes: DHP avoids verbatim collisions (0--1\%) via hybrid rule-based and LLM edits but lacks human-score grounding and confidence intervals (CIs), while Dual-Perspective avoids collisions via synthetic balanced global sets (0\%) but depends on an English anchor set with no few-shot human debiasing.
+% P1.4
+Collisions and aggregation each move MC in released data (Figure~\ref{fig:teaser}).
+Removing colliding references lowers MC for 2 of 6 MOCHA generators (Qwen3-30B zero-shot: 0.872 to 0.541) and raises it for 4 of 6; on CUS-QA it moves MC by at most 0.014 despite 28.1--69.2\% collisions. % L009, L012, L1763, L1764, L1765, L222, L223
+Controlled injections of adjacent-level collisions ($R{=}200$) raise MC on 5 of 6 MOCHA generators in the forward direction (Llama~3.3~70B fs: 0.730 to 0.790; Llama~4~Scout fs: $+0.192$) and lower it on all 6 in reverse, while reliability weighting neutralizes both shifts. % X1
+Collisions thus make MC unreliable in direction and size; where noise raises it, the score improves, not the evaluation.
+On RoSE, with 0--1\% collisions, aggregation alone moves Qwen3-30B zero-shot from 0.091 (pooled) to 0.825 (reference-stratified), and three of six generators move the other way. % L217, L218, L380, L382, L541
 
-To address these gaps without author-biased manual relabeling or distribution mismatch, we propose \textbf{Noise-Aware and Debiased Meta-Evaluation} (Figure~\ref{fig:pipeline}), released as an anonymized supplementary toolkit. Our contributions are:
+% P1.5
+We propose a two-stage, reliability-aware evaluation protocol.
+Stage I audits label integrity and reports reliability-weighted and reference-stratified MC.
+Stage II grounds metric estimates in a few human labels with a \PPIstyle{} power-tuned estimator (Section~\ref{sec:reliable}).
 
-\begin{enumerate}
-  \item \textbf{Audit, Boundary Conditions \& Causal Proof (\S\ref{sec:audit}):} We reproduce the baseline within $|\Delta\rhum| \le 0.0003$ and $|\Delta\rsyn| \le 0.0006$, rule out hard-filtering selection bias via the 134-reference common clean intersection ($0.872 \to 0.508$), prove causally via 0--60\% noise injection that adjacent collapses monotonically inflate $\MC$ ($0.730 \to 0.786$), and establish boundary conditions across MOCHA, multilingual CUS-QA, RoSE, DHP, and Dual-Perspective.
-  \item \textbf{Tier~1 Noise-Aware Estimators (\S\ref{sec:method}, \S\ref{sec:results}):} We introduce exponential reliability weights $w_i = e^{-\alpha n_{\mathrm{dup}}}$ (stable across $\alpha \in [1, 5]$ for $\RWMC$), $\SRWMC$, and 7-family $\FamMC$ with 1{,}000-replicate paired cluster bootstrap 95\% CIs. $\RWMC$ removes collision inflation without dropping data ($0.872 \to 0.535$), while $\SRWMC$ eliminates pooling confounds (rescuing Llama~4 Scout on MOCHA from $0.211$ to $0.601$ and Qwen3-zs on RoSE from $0.091$ to $0.825$), complementing adapted DHP and Dual-Perspective meta-correlations.
-  \item \textbf{Tier~2 Cross-Fitted $\PPI$ Debiasing (\S\ref{sec:method}, \S\ref{sec:results}):} We adapt cross-fitted Prediction-Powered Inference \citep{angelopoulos-etal-2024-ppipp} to rank-correlation meta-evaluation on real human-rated outputs ($n \in \{20, 50, 100, 200\}$) across MOCHA ($N=4{,}009$), SummEval ($N=1{,}600$), and Vietnamese SEAHORSE ($N=1{,}462$--$4{,}887$). Whereas uncalibrated proxy-only evaluation suffers unpredictable bias ($0.033$--$0.562$ RMSE) with no CIs and standard $\mathrm{PPI}$ ($\lambda=1$) degrades on discrete 1--5 LLM judges, cross-fitted $\PPI$ achieves valid 90--97\% CI coverage everywhere, cuts RMSE by up to 14.6\% on continuous neural proxies, and safely protects against variance blow-up under collapsed 4-bit LLM judges (\texttt{Qwen2.5-7B}, \texttt{Llama-3.1-8B}).
-  \item \textbf{Vietnamese Case Study \& Accent-Aware ROUGE Patch (\S\ref{sec:vietnamese}):} On 4{,}887 real Vietnamese SEAHORSE summaries, standard \texttt{[a-z0-9]} ROUGE inflates raw ROUGE-1 by $+0.197$; our syllable-safe Unicode tokenizer improves $\rhum$ on ROUGE-1 ($+0.030$) and ROUGE-L ($+0.021$), while transparently documenting the $n$-gram sparsity trade-off on ROUGE-2/4 and rating-scale collapse in \texttt{Llama-3.1-8B}.
-\end{enumerate}
+% P1.6
+Within the released sets and tested combinations, we make three contributions.
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+  \item \textbf{C1. Empirical discovery.} We identify two complementary failure modes in synthetic metric validation: noise-induced reliability inflation and aggregation-induced ranking distortion.
+  \item \textbf{C2. Mechanistic evidence.} Through exact reproduction, cross-dataset audits, shared-subset comparisons, and controlled perturbation experiments, we characterize when and how these distortions emerge.
+  \item \textbf{C3. Practical mitigation.} We evaluate collision-aware and reference-stratified estimators alongside low-budget human-grounded calibration, establishing their benefits and boundary conditions across languages and judge models.
+\end{itemize}
+The Vietnamese study (Section~\ref{sec:multilingual}) is a case study, not a fourth contribution.

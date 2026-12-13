@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[review]{../../acl}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[english]{babel}
+\babelprovide[import]{vietnamese}
+\babelfont{rm}{TeXGyreTermesX}
+\newcommand{\rsyn}{r_{\mathrm{syn}}}
+\newcommand{\rhum}{r_{\mathrm{hum}}}
+\newcommand{\MC}{\mathrm{MC}}
+\newcommand{\DeltaMC}{\Delta\mathrm{MC}}
+\newcommand{\RWMC}{\mathrm{RW\text{-}MC}}
+\newcommand{\SRWMC}{\mathrm{Stratified\text{-}RW\text{-}MC}}
+\newcommand{\FamMC}{\mathrm{Family\text{-}MC}}
+\newcommand{\PPI}{\mathrm{PPI\text{++}}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\tbd}[1]{\textcolor{blue}{[TBD: #1]}}
+\input{../palette}
+\newcommand{\figdir}{..}
+\begin{document}
+\typeout{COLUMNWIDTH=\the\columnwidth}
+\noindent Body text sample to compare type size with the figure. Body text sample to compare type size with the figure.
+Body text sample to compare type size with the figure.
+
+\begin{figure}[!t]
+\centering
+\input{../fig3-offsets}
+\caption{Test caption at column width.}
+\end{figure}
+\end{document}

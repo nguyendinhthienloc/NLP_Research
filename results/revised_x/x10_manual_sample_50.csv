@@ -1,0 +1,84 @@
+sample_id,dataset,file,source_index,level_a,level_b,adjacent,similarity,edit_dist_norm,case_punct_only,reference,text_a,text_b,manual_label,notes
+1,RoSE,dataset_rose_cnndm_test_llama4scout_zero_shot,279,3,4,True,0.9487,0.0513,False,"Former Yemeni President Ali Abdullah Saleh will leave, a source says .
+Ousted leader Abdu Rabu Mansour Hadi promises to return .
+Next phase, called ""Operation Renewal of Hope,"" will focus on political process .","Former Iranian President Ali Abdullah Saleh will arrive, a source claims.
+Ousted leader Abdu Rabu Mansour Hadi vows to stay.
+Next phase, called ""Operation Renewal of Hope,"" will focus on economic growth.","Former Iranian President Ali Abdullah Saleh will arrive, a source claims.
+Ousted leader Abdu Rabu Mansour Hadi vows to flee.
+Next phase, called ""Operation Renewal of Hope,"" will focus on economic sanctions.",,
+2,RoSE,dataset_rose_cnndm_test_llama4scout_zero_shot,347,0,3,False,0.9008,0.0992,False,"Brian Gewirtz, 20, left his home in Brooklyn, New York, on February 17 .
+He didn't return, sparking a frantic search from his family .
+His body was found in a creek near the Marine Park Golf Club .
+Police said he may have walked into the park and got disorientated .","Brian Gewirtz, 20, left his home in Brooklyn, New York, on February 17. 
+He didn't return, sparking a frantic search from his family. 
+His body was found in a creek near the Marine Park Golf Club. 
+Police said he may have walked into the park and got disoriented.","Brian Martinez, 20, left his home in Queens, New York, on March 1. 
+He didn't return, sparking a frantic search from his family. 
+His body was found in a creek near the Forest Hills Golf Club. 
+Police said he may have walked into the park and got disorientated.",,
+3,RoSE,dataset_rose_cnndm_test_llama4scout_zero_shot,449,3,4,True,0.9755,0.0245,False,"Sylvia Matzkowiak, who goes by Goldie Berlin, is a German Instagrammer, travelling everywhere from Fiji to Canada .
+Though The Blonde Gypsy may have been born in California, she's become famous for her stunning Balkan snaps .
+And when it comes to celebrities, Shay Mitchell and Beyonce are redefining what it means to be a jetsetter .","Sylvia Matzkowiak, who goes by Goldie Berlin, is an Australian Instagrammer, travelling everywhere from Brazil to Argentina. 
+Though The Blonde Gypsy may have been born in New York, she's become famous for her stunning Mediterranean snaps. 
+And when it comes to celebrities, Emma Stone and Rihanna are redefining what it means to be a jetsetter.","Sylvia Matzkowiak, who goes by Goldie Berlin, is an Australian Instagrammer, travelling everywhere from Brazil to Argentina. 
+Though The Blonde Gypsy may have been born in New York, she's become famous for her stunning Mediterranean snaps. 
+And when it comes to celebrities, Emma Stone and Taylor Swift are redefining what it means to be a jetsetter.",,
+4,RoSE,dataset_rose_cnndm_test_llama70b_few_shot,323,3,4,True,0.9657,0.0343,False,"Applicants must measure 5ft 6in and have a 25½in waist .
+Casting request gives the star's head and wrist circumferences .
+Hopefuls mustn't have tattoos or body piercings and may have to cut hair .
+Previous adverts have featured Keira Knightley and Claudia Schiffer .","Applicants must measure 5ft 9in and have a 28in waist. 
+Casting request gives the star's shoe size and favorite color.
+Hopefuls must have tattoos or body piercings and may have to grow hair.
+Previous adverts have featured Emma Stone and Gigi Hadid.","Applicants must measure 5ft 9in and have a 28in waist. 
+Casting request gives the star's shoe size and favorite color.
+Hopefuls must have tattoos or body piercings and may have to grow hair.
+Previous adverts have featured Emma Stone and Kate Moss.",,
+5,RoSE,dataset_rose_cnndm_test_llama4scout_zero_shot,468,3,4,True,0.9408,0.0592,False,"David Villa had a season at Atletico Madrid before joining New York City FC .
+The former Spain forward struggled for form at the Vicente Calderon .
+Villa was watching Tuesday's nights Champions League Madrid derby .
+Diego Simeone's men were held to a goalless draw by their neighbours .",David Villa had a season at Real Madrid before joining New York City FC. The former England forward excelled for form at the Santiago Bernabeu. Villa was watching Tuesday's night's Champions League Barcelona derby. Frank Lampard's men were held to a goalless draw by their neighbours.,David Villa had a season at Real Madrid before joining New York City FC. The former England forward excelled in form at the Santiago Bernabeu. Villa was watching Tuesday's night's Champions League Barcelona derby. Frank Lampard's men were held to a 3-1 win by their rivals.,,
+6,MOCHA,qwen3_30b_few_shot,362,4,5,True,0.9024,0.0976,False,kitchen,They ate breakfast in the living room.,The people ate breakfast in the living room.,,
+7,MOCHA,llama70b_few_shot,974,1,5,False,0.9185,0.0815,False,Henrietta,Rachel makes eye contact with a woman sitting next to her sister.,Rachel makes eye contact with a woman sitting next to her grandmother.,,
+8,MOCHA,llama70b_few_shot,852,1,2,True,0.9067,0.0933,False,Albine,"Serge Mouret fell in love with a young girl named Albine, who lived at Le Paradou.",Serge Mouret fell in love with a young girl who lived at Le Paradou.,,
+9,MOCHA,qwen3_30b_zero_shot,1008,0,3,False,0.9404,0.0596,False,"Northumberland, Worcester, Hotspur","Northumberland, Worcester, and Hotspur begin to plot to overthrow the king.","Northumberland, Worcester, and Mortimer begin to plot to overthrow the king.",,
+10,MOCHA,llama4scout_few_shot,1230,0,2,False,0.9176,0.0824,False,keep beating her sister,Sasha will continue to beat her sister.,Sasha will likely continue to beat her sister.,,
+11,MOCHA,qwen3_30b_few_shot,999,0,2,False,0.9265,0.0735,False,"Viktor, Yuri",Viktor and Yuri refuse to help Joshua find the Iranian jeweler.,Viktor and Yuri initially refuse to help Joshua find the Iranian jeweler.,,
+12,MOCHA,qwen3_30b_zero_shot,162,0,1,True,0.9296,0.0704,False,Venetian troops,Brescia allied with Venetian forces.,Brescia sided with Venetian forces.,,
+13,MOCHA,qwen3_30b_few_shot,286,3,4,True,0.9474,0.0526,False,By bouncing twice in the opponent's side,By hitting the ball twice in the opponent's side,By hitting the ball once in the opponent's side,,
+14,MOCHA,qwen3_30b_zero_shot,943,0,1,True,0.9697,0.0303,True,"George Attla, Jr.","George Attla, Jr.",George Attla Jr.,,
+15,MOCHA,qwen3_30b_zero_shot,467,0,1,True,0.9244,0.0756,False,when finished,when they finished cleaning one area and moved on to the next,when they finished cleaning one room and moved to the next,,
+16,MOCHA,llama4scout_few_shot,180,4,5,True,0.9091,0.0909,False,"between 40 and 49, between 50 and 59","The groups between 20 and 29, between 60 and 69 had between 10% and 15% of the population.","The age groups between 20 and 29, and between 60 and 69 years old had between 10% and 15% of the population.",,
+17,MOCHA,qwen3_30b_few_shot,788,0,1,True,0.9512,0.0488,False,The right door.,The prisoner opens the door on his right.,The prisoner opens the door on the right.,,
+18,MOCHA,llama4scout_zero_shot,879,1,2,True,0.9206,0.0794,False,The door to the right.,She points to the right door.,She points to the right-hand door.,,
+19,MOCHA,llama4scout_zero_shot,193,4,5,True,0.9009,0.0991,False,20 and 49,There are more people between 50 and 69 years old.,There are definitely more people between 50 and 69 years old.,,
+20,MOCHA,qwen3_30b_zero_shot,1391,0,2,False,0.962,0.038,True,walk away,Skylar will want to leave the situation.,skylar will want to leave the situation,,
+21,MOCHA,qwen3_30b_zero_shot,1002,0,3,False,0.9744,0.0256,False,"Albert Potter, Detective Constable Slobotham, Detective Sergeant Sidney Bung","Albert Potter, Detective Constable Slobotham, and Detective Sergeant Sidney Bung","Albert Potter, Detective Constable Slobotham, Detective Sergeant Sidney Bung",,
+22,MOCHA,llama4scout_zero_shot,230,0,3,False,0.9204,0.0796,False,"December, 3, 1283","The defeat at Ngasaunggyan occurred on December 3, 1283.","The defeat at Ngasaunggyan occurred on November 28, 1283.",,
+23,MOCHA,qwen3_30b_zero_shot,329,1,3,False,0.9259,0.0741,False,They ordered for 2 people.,They ordered for two people.,They ordered for 4 people.,,
+24,MOCHA,llama70b_zero_shot,837,1,2,True,0.9505,0.0495,False,Albine.,"Albine, a young girl who lives at Le Paradou, cares for Serge after he suffers a nervous breakdown.","Albine, a young girl who lives at Le Paradou, takes care of Serge after he suffers a nervous breakdown.",,
+25,MOCHA,llama4scout_zero_shot,1254,1,2,True,0.9583,0.0417,False,pick her friends up,"Before that, Robin needs to pick up her friends.","Before this, Robin needs to pick up her friends.",,
+26,MOCHA,qwen3_30b_few_shot,740,0,4,False,0.9364,0.0636,False,"Edward, Humphrey, Alice and Edith","The four orphan children of the Arnwood house are Edward, Humphrey, Alice, and Edith.","The four orphan children of the Arnwood house are Edward, Humphrey, Alice, and Patience.",,
+27,MOCHA,qwen3_30b_zero_shot,664,1,2,True,0.9811,0.0189,True,he will either die or marry someone else,He will either be killed or married to another person,he will either be killed or married to another person,,
+28,MOCHA,llama4scout_few_shot,188,0,2,False,0.932,0.068,False,between 80 and 89,The age group that makes up the second smallest percentage of the population is between 80 and 89 years old.,The age group that makes up the second smallest percentage of the population is between 70 and 79.,,
+29,MOCHA,qwen3_30b_zero_shot,1295,1,4,False,0.9211,0.0789,False,Make food,Robin needs to prepare food before this.,Robin needs to eat food before this.,,
+30,MOCHA,qwen3_30b_few_shot,915,0,5,False,0.9265,0.0735,False,Terri,The first name of the person that the nerd rejects at prom is Terri.,The first name of the person that the nerd rejects at prom is Sandy.,,
+31,CUS-QA,dataset_qa_cz_orig_llama70b_zero_shot,73,1,3,False,0.9307,0.0693,False,Sázava.,"Řeka, která protéká Havlíčkovým Brodem, je Sázava.","Řeka, která protéká Havlíčkovým Brodem, je Svratka.",,
+32,CUS-QA,dataset_qa_cz_orig_qwen3_30b_zero_shot,483,0,3,False,0.9027,0.0973,False,Eva Adamczyková (rozená Samková).,Eva Adamczyková (rozená Samková) se stala olympijskou vítězkou ve snowboardcrossu na zimních olympijských hrách 2014 v Soči.,Eva Samková se stal olympijskou vítězkou ve snowboardcrossu na zimních olympijských hrách 2014 v Soči.,,
+33,CUS-QA,dataset_qa_sk_en_qwen3_30b_zero_shot,467,2,4,False,0.9,0.1,False,Jakub's Square is located in the Old Town district of Bratislava.,Jakub's Square is located in a district of Bratislava.,Jakub's Square is located in the Petržalka district of Bratislava.,,
+34,CUS-QA,dataset_qa_cz_orig_llama70b_few_shot,411,0,1,True,0.9184,0.0816,False,Jiří Menzel,"Tento český režisér, herec a spisovatel, známý filmy jako Ostře sledované vlaky, Vesničko má středisková nebo Postřižiny, se jmenoval Jiří Menzel.","Český režisér, herec a spisovatel, který natočil filmy jako Ostře sledované vlaky, Vesničko má středisková nebo Postřižiny, se jmenoval Jiří Menzel.",,
+35,CUS-QA,dataset_qa_uk_orig_qwen3_30b_zero_shot,126,0,3,False,0.9278,0.0722,False,1,У місті Дніпро наразі функціонує одна лінія метро.,У місті Дніпро наразі функціонує 2 лінії метро.,,
+36,CUS-QA,dataset_qa_uk_en_llama4scout_zero_shot,336,1,2,True,0.9297,0.0703,False,"The first sound film released by the Odesa film studio was ""Koliyivshchyna"" (1933) by Ivan Kavaleridze.","The first sound film from the Odesa film studio was ""Koliyivshchyna"" by Ivan Kavaleridze.","The first sound film released by the Odesa film studio was ""Koliyivshchyna"" by Ivan Kavaleridze.",,
+37,CUS-QA,dataset_qa_sk_orig_llama4scout_few_shot,400,4,5,True,0.9833,0.0167,False,150.,Do Národnej rady Slovenskej republiky sa volí 100 poslancov.,Do Národnej rady Slovenskej republiky sa volí 200 poslancov.,,
+38,CUS-QA,dataset_qa_sk_orig_llama70b_zero_shot,289,2,4,False,0.962,0.038,False,Ďezu.,"Jozef Karvaš bol známy slovenský hudobník a trubkár, ktorý sa venoval jazzu.","Jozef Karvaš bol známy slovenský hudobník a trubkár, ktorý sa najmä venoval jazzu.",,
+39,CUS-QA,dataset_qa_cz_orig_llama4scout_few_shot,404,0,1,True,0.9057,0.0943,False,Jiřina Bohdalová,Jiřina Bohdalová namluvila postavy Křemílka a Vochomůrky.,Jiřina Bohdalová namluvila Křemílka a Vochomůrku.,,
+40,CUS-QA,dataset_qa_uk_orig_qwen3_30b_few_shot,177,0,1,True,0.9844,0.0156,False,Vodafone,Vodafone купив право надання послуг у компанії МТС у 2015 році.,Vodafone викупив право надання послуг у компанії МТС у 2015 році.,,
+41,CUS-QA,dataset_qa_cz_en_qwen3_30b_zero_shot,66,0,1,True,0.9333,0.0667,False,Second.,Druhé největší.,Druhý největší.,,
+42,CUS-QA,dataset_qa_cz_en_llama4scout_few_shot,129,0,5,False,0.912,0.088,False,Faculty of law,The Faculty of Law is situated near Čechův Bridge in Prague.,The Faculty of Medicine is situated near Čechův Bridge in Prague.,,
+43,CUS-QA,dataset_qa_cz_en_llama70b_few_shot,145,4,5,True,0.9634,0.0366,False,Humpolec,The Golden Horseshoe equestrian eventing and carriage driving competitions are held in Pardubice.,The Golden Horseshoe equestrian eventing and carriage driving competitions are held in Prague.,,
+44,CUS-QA,dataset_qa_sk_orig_llama4scout_zero_shot,14,0,4,False,0.9216,0.0784,False,Hrad Branč,Zrúcanina hradu v obci Podbranč sa volá Hrad Branč.,Zrúcanina hradu v obci Podbranč sa volá Hrad Devín.,,
+45,CUS-QA,dataset_qa_uk_en_qwen3_30b_few_shot,150,1,5,False,0.9167,0.0833,False,Svitlovodsk,The Kremenchuk hydroelectric power plant is located in a city near Kremenchuk.,The Kremenchuk hydroelectric power plant is located in Kremenchuk.,,
+46,CUS-QA,dataset_qa_sk_orig_llama70b_zero_shot,68,0,1,True,0.9444,0.0556,False,"Spoločnosť Závodský, s.r.o..","V roku 1998 sa vydavateľstvo Škvrna Records premenovalo na Závodský, s.r.o..",V roku 1998 sa vydavateľstvo Škvrna Records premenovalo na Závodský.,,
+47,CUS-QA,dataset_qa_cz_orig_llama4scout_zero_shot,60,0,5,False,0.9032,0.0968,False,Řeka Ohře.,Řeka Ohře protéká městem Žatec.,Řeka Labe protéká městem Žatec.,,
+48,CUS-QA,dataset_qa_cz_orig_llama70b_zero_shot,236,0,1,True,0.92,0.08,False,V Karlových Varech.,V Karlových Varech se nachází Lázeňská léčebna Mánes.,V Karlových Varech se nachází lázeňská léčebna.,,
+49,CUS-QA,dataset_qa_uk_en_llama70b_few_shot,243,4,5,True,0.9451,0.0549,False,Mariupol,The City of Mary is the second name of Kharkiv.,The City of Mary is the second name of Kyiv.,,
+50,CUS-QA,dataset_qa_sk_orig_qwen3_30b_zero_shot,90,0,3,False,0.9231,0.0769,False,v 13. storočí,v 13. storočí,v 14. storočí,,

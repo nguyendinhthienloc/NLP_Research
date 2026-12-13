@@ -1,0 +1,142 @@
+% Fig 1 (teaser, figure*, page 1). Bare tikzpicture; the section file wraps it in figure*.
+% Suggested caption (the S6 framer writes figures/fig1-caption.tex from this; take every number from the macros in
+%   data/fig1_numbers.tex, shown in brackets):
+%   "A high MC with human metric rankings can be inflated by label noise, and a low MC can come from pooling alone: for
+%   Qwen3-30B zero-shot, MC (meta-correlation) falls from 0.872 to 0.508 once colliding MOCHA references are removed
+%   [\figdMCall, \figdMCinter], and rises from 0.091 pooled to 0.825 stratified on RoSE [\figdRosePooled, \figdRoseStrat].
+%   (a) A real MOCHA reference (one of 844 colliding references, 58.8%; ledger L105): levels 0-2 and levels 3-4 carry
+%   byte-identical text under different labels. Bars: MC on all 1,436 references and on the 134-reference shared collision-free subset;
+%   whiskers: 95% CIs, references resampled independently, B = 1000 [\figdMCallLo..\figdMCinterHi; D1]. (b) Illustrative
+%   toy, not experimental data: scores fall perfectly with level inside each reference, and reference offsets weaken the
+%   pooled correlation (toy Spearman with negated level: pooled 0.62, within each reference 1.00 [\toyRhoPooled,
+%   \toyRhoWithin]); it shows the mechanism, not MC. Bars: Strat-RW-MC, equal to Strat-MC here because RoSE Qwen3-30B
+%   zero-shot has no collisions (L620), over K = 12 metric configurations; point estimates, no CI.
+%   Selection: Qwen3-30B zero-shot is 1 of 6 generators and the only one whose interval for MC_inter minus MC_all
+%   (-0.364, [-0.447, -0.196]; L018-L020) excludes 0 [\figdNgenExcl of \figdNgen]; on RoSE it has the largest of the 6
+%   pooled-to-stratified changes, and stratification lowers MC for 3 of 6 generators [\figdRoseNdown of 6]
+%   (Table~\ref{tab:aggregation})."
+% (No \tbd needed: nothing in this figure is pending.)
+% Needs: palette.tex, pgfplots; optional \usepackage{fontawesome5} in main.tex (band icons \faClone, \faBalanceScale; omitted if absent), (compat 1.18), TikZ libs from main.tex.
+% Data: data/fig1_numbers.tex (from results/e2/intersection_mc.csv, results/e3/cross_dataset_tier1.csv,
+%   results/e1/examples.md) and data/toy_offsets.dat, data/toy_meta.tex (illustrative toy), made by
+%   data/make_fig_data.py. Set \figdir (default "figures", i.e. relative to paper/) before \input.
+%
+% GRID (cm), drawn 1:1, full width 16.0: height 5.30
+%   panel a [0,7.85], panel b [8.15,16.0]; panels y [0.62,5.20] (band 4.74-5.20); footer y [0.04,0.46]
+%   a: example card y [2.06,4.62]; bars block y [0.80,1.95].  b: toy axes y [2.72,4.55]; bars as in a.
+\providecommand{\figdir}{figures}
+\input{\figdir/data/fig1_numbers}
+\input{\figdir/data/toy_meta}
+\providecommand{\fOneS}{\fontsize{7}{8.4}\selectfont}
+\providecommand{\fOneM}{\fontsize{8}{9.6}\selectfont}
+\providecommand{\fOneSoft}[4]{% x0 y0 x1 y1: opaque grey ramp, no transparency
+  \foreach \e/\g in {0.11/3,0.08/5,0.055/8,0.03/11}{%
+    \fill[black!\g,rounded corners=4.5pt] (#1-\e,#2-\e-0.03) rectangle (#3+\e,#4+\e-0.03);}%
+}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fOneS,line cap=round,line join=round,
+  lab/.style={anchor=west,inner sep=0pt},
+  rule/.style={draw=cRule,line width=0.45pt,line cap=butt}]
+\useasboundingbox (0,0) rectangle (16,5.3);
+
+% ---------- block 1: panels (shadow, body, heading band, titles) ----------
+\foreach \xa/\xb/\band in {0/7.85/cNoisyWash, 8.15/16.0/cPooledWash}{
+  \fOneSoft{\xa}{0.62}{\xb}{5.20}
+  \fill[white,rounded corners=4.5pt] (\xa,0.62) rectangle (\xb,5.20);
+  \begin{scope}
+    \clip[rounded corners=4.5pt] (\xa,0.62) rectangle (\xb,5.20);
+    \fill[\band] (\xa,4.74) rectangle (\xb,5.20);
+  \end{scope}
+}
+\node[lab,font=\fOneM\bfseries] at (0.42,4.97) {(a) Noise-induced inflation};
+\node[font=\fOneM,text=cInk] at (0.22,4.97) {\ifdefined\faClone\faClone\fi};
+\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (7.68,4.97) {false reassurance};
+\node[lab,font=\fOneM\bfseries] at (8.72,4.97) {(b) Aggregation distortion};
+\node[font=\fOneM,text=cInk] at (8.43,4.97) {\ifdefined\faBalanceScale\faBalanceScale\fi};
+\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (15.83,4.97) {potential false rejection};
+% footer: flat region
+\fill[cPanel,rounded corners=4.5pt] (0,0.04) rectangle (16,0.46);
+\node[font=\fOneM\itshape,text=cInk] at (8,0.25) {High agreement is not sufficient evidence of benchmark validity.};
+
+% ---------- block 2: panel contents ----------
+% (a) real MOCHA example: one reference, six requested severity levels (text verbatim from results/e1/examples.md)
+\fOneSoft{0.15}{2.06}{7.70}{4.62}
+\fill[white,rounded corners=3pt] (0.15,2.06) rectangle (7.70,4.62);
+\pgfmathsetmacro{\fOneRowPitch}{0.30}
+\foreach \r/\rlabel in {0/question,1/reference}{%
+  \pgfmathsetmacro{\yy}{4.46-\fOneRowPitch*\r}
+  \node[lab,text=black!65,font=\fOneS\itshape] at (0.30,\yy) {\rlabel};
+}
+\node[lab] at (1.30,4.46) {\figdExQuestion};
+\node[lab] at (1.30,4.16) {\figdExReference};
+\foreach \l in {0,...,5}{%
+  \pgfmathsetmacro{\yy}{3.86-\fOneRowPitch*\l}
+  \node[lab,text=black!65] at (0.30,\yy) {level \l};
+}
+% collision runs (levels with byte-identical text): wash + bracket + tag
+\foreach \a/\b in \figdExRuns{%
+  \pgfmathsetmacro{\yt}{3.86-\fOneRowPitch*\a+0.14}
+  \pgfmathsetmacro{\yb}{3.86-\fOneRowPitch*\b-0.14}
+  \fill[cNoisyWash,rounded corners=1.2pt] (1.22,\yb) rectangle (5.62,\yt);
+  \draw[cNoisy,line width=0.7pt,rounded corners=1pt] (5.74,\yt-0.03) -- (5.84,\yt-0.03) -- (5.84,\yb+0.03) -- (5.74,\yb+0.03);
+  \node[lab,text=cInk,font=\fOneS\itshape] at (5.94,{(\yt+\yb)/2}) {identical text};
+}
+\foreach \l in {0,...,5}{%
+  \pgfmathsetmacro{\yy}{3.86-\fOneRowPitch*\l}
+  \node[lab] at (1.30,\yy) {\csname figdExL\l\endcsname};
+}
+% (a) result bars: MC on all references vs shared collision-free subset; whiskers = 95% CI (results/e2/intersection_mc.csv, D1)
+\node[lab,font=\fOneS\bfseries] at (0.30,1.76) {MC, Qwen3-30B zero-shot, MOCHA};
+\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (7.55,1.76) {whiskers: 95\% CI};
+\pgfmathsetmacro{\fOneBarL}{3.2}
+\foreach \y/\val/\vt/\lo/\hi/\col/\txt in {1.42/\figdMCallRaw/\figdMCall/\figdMCallLoRaw/\figdMCallHiRaw/cNoisy/{all \figdNall{} references},
+    1.06/\figdMCinterRaw/\figdMCinter/\figdMCinterLoRaw/\figdMCinterHiRaw/cCorrected/{\figdNinter{} shared collision-free refs}}{%
+  \pgfmathsetmacro{\bl}{\val*\fOneBarL}
+  \pgfmathsetmacro{\xl}{3.95+\lo*\fOneBarL}
+  \pgfmathsetmacro{\xh}{3.95+\hi*\fOneBarL}
+  \fill[\col,rounded corners=1.2pt] (3.95,\y-0.105) rectangle (3.95+\bl,\y+0.105);
+  \draw[cInk,line width=0.6pt,line cap=butt] (\xl,\y) -- (\xh,\y) (\xl,\y-0.065) -- (\xl,\y+0.065) (\xh,\y-0.065) -- (\xh,\y+0.065);
+  \node[lab] at (0.30,\y) {\txt};
+  \node[lab,font=\fOneS\bfseries] at (\xh+0.07,\y) {\vt};
+}
+\draw[rule] (3.95,0.90) -- (3.95,1.58);
+
+% (b) illustrative toy: three references, perfect order inside each, offsets across references
+\begin{axis}[at={(8.95cm,2.72cm)},anchor=south west,scale only axis,width=3.85cm,height=1.83cm,
+    xmin=-0.95,xmax=5.35,ymin=-0.4,ymax=\toyYmax,axis lines=left,
+    axis line style={cRule,line width=0.45pt,line cap=butt},
+    xtick={0,1,2,3,4,5},xticklabels={0,,,,,5},ytick=\empty,major tick length=1.6pt,
+    tick style={cRule,line width=0.4pt},
+    xlabel={requested severity level},ylabel={metric score},
+    label style={font=\fOneS},xlabel style={yshift=2pt},ylabel style={yshift=-3pt},
+    clip=false]
+  \addplot[cCorrected,thick,mark=*,mark size=1.3pt] table[x=level,y=A] {\figdir/data/toy_offsets.dat};
+  \addplot[cCorrected,thick,mark=square*,mark size=1.3pt] table[x=level,y=B] {\figdir/data/toy_offsets.dat};
+  \addplot[cCorrected,thick,mark=triangle*,mark size=1.6pt] table[x=level,y=C] {\figdir/data/toy_offsets.dat};
+  \draw[cPooled,dashed,line width=0.6pt] (axis cs:-0.1,\toyShared) -- (axis cs:5.1,\toyShared);
+  \draw[cPooled,line width=0.7pt] (axis cs:0,\toyShared) circle (2.2pt) (axis cs:5,\toyShared) circle (2.2pt);
+  \node[anchor=east,inner sep=1pt,font=\fOneS\bfseries] at (axis cs:-0.15,8.0) {A};
+  \node[anchor=east,inner sep=1pt,font=\fOneS\bfseries] at (axis cs:-0.15,6.0) {B};
+  \node[anchor=east,inner sep=1pt,font=\fOneS\bfseries] at (axis cs:-0.15,4.0) {C};
+\end{axis}
+\node[draw=cPending,dashed,rounded corners=2pt,inner xsep=3pt,inner ysep=2pt,font=\fOneS\itshape,text=cInk,fill=white]
+  at (11.95,4.33) {Illustrative};
+% (b) toy correlations (computed by make_fig_data.py from the toy; ledger L1759, L1760) and annotations
+\node[lab,align=left] at (12.95,4.33) {toy $\rho(\mathrm{score},-\ell)$:\\[-1pt]pooled $\toyRhoPooled$; within $\toyRhoWithin$};
+\draw[cCorrected,thick] (12.95,3.50) -- (13.30,3.50);
+\fill[cCorrected] (13.125,3.50) circle (1.3pt);
+\node[lab,align=left] at (13.40,3.50) {perfect order\\[-1pt]within each reference};
+\draw[cPooled,dashed,line width=0.6pt] (12.95,2.80) -- (13.30,2.80);
+\draw[cPooled,line width=0.7pt] (13.125,2.80) circle (2.2pt);
+\node[lab,align=left] at (13.40,2.80) {pooled: C's level 0 ties\\[-1pt]A's level 5};
+% (b) result bars: real RoSE numbers
+\node[lab,font=\fOneS\bfseries] at (8.45,1.76) {MC, Qwen3-30B zero-shot, RoSE};
+\foreach \y/\val/\vt/\col/\txt in {1.42/\figdRosePooledRaw/\figdRosePooled/cPooled/{pooled},
+                               1.06/\figdRoseStratRaw/\figdRoseStrat/cCorrected/{stratified}}{%
+  \pgfmathsetmacro{\bl}{\val*\fOneBarL}
+  \fill[\col,rounded corners=1.2pt] (9.60,\y-0.105) rectangle (9.60+\bl,\y+0.105);
+  \node[lab] at (8.45,\y) {\txt};
+  \node[lab,font=\fOneS\bfseries] at (9.60+\bl+0.07,\y) {\vt};
+}
+\draw[rule] (9.60,0.90) -- (9.60,1.58);
+\node[lab,align=left,font=\fOneS\itshape] at (13.10,1.24) {point estimates (no CI),\\[-1pt]K = \figdRoseK{} configurations};
+\end{tikzpicture}

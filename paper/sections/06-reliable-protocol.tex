@@ -1,0 +1,49 @@
+% Owner: B (Triet)
+\section{Towards Reliable Synthetic Meta-Evaluation}
+\label{sec:reliable}
+
+% P6.1
+Sections~\ref{sec:noise} and~\ref{sec:aggregation} suggest a three-step, reliability-aware evaluation protocol (Stage I: steps 1--2; Stage II: step 3):
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+  \item \textbf{Audit label integrity.} Report collision rate, label conflicts and semantic drift in sampled perturbations.
+  \item \textbf{Estimate reference-level sensitivity.} Report reliability-weighted, reference-stratified and Family-MC next to pooled MC.
+  \item \textbf{Ground the estimates in human judgments.} With labeled human judgments, apply a \PPIstyle{} power-tuned estimator (Section~\ref{sec:calibration}).
+\end{enumerate}
+The output is an audited metric ranking (agreement, uncertainty, robustness, human-grounded validity).
+The Step 2 estimators are sensitivity analyses, not corrections, and we claim no new framework.
+
+\subsection{Collision-Aware Reliability Weighting}
+\label{subsec:rw}
+
+% P6.2
+Reliability-weighted MC (RW-MC) uses the weighted Spearman correlation of Equation~\eqref{eq:rsyn} with weight $w_i=\exp(-\alpha C_i)$, $\alpha=2$, for reference $i$. % L1345
+The weight is a heuristic discount per colliding pair, not a calibrated probability that the synthetic label is correct.
+RW-MC lies within 0.03 of $\MCfilt$ for all six generators, is flat over $\alpha\in\{1,2,3,5\}$ for \GenQwen{} zs but not \GenScout{} zs, and cannot see near-duplicates (Appendix~\ref{app:stats}). % L1608, L1345
+
+\subsection{Reference-Stratified Correlation}
+\label{subsec:strat}
+
+% P6.3
+Reference-stratified correlation averages the per-reference Spearman correlations $\rho_i^{(k)}$ of the six scores with $-\ell$. % L1538
+Strat-RW-MC correlates the $w_i$-weighted average with the unchanged pooled $\rhum^{(k)}$, and Strat-MC sets $w_i=1$:
+\begin{equation}
+  \rsynsw^{(k)} = \frac{\sum_{i} w_i\,\rho_i^{(k)}}{\sum_{i} w_i}.
+  \label{eq:strat-rw}
+\end{equation}
+As implemented, a reference on which a metric is constant contributes $\rho_i^{(k)}=0$ and stays in the denominator.
+By Proposition~\ref{prop:invariance}, stratification removes cross-reference score offsets by construction.
+It isolates within-reference sensitivity of the synthetic side without improving the estimate (Table~\ref{tab:aggregation}).
+
+\subsection{Factorial Ablation}
+\label{subsec:ablation}
+
+% P6.4
+In the ablation block of Table~\ref{tab:aggregation}, $\MCall$, $\RWMC$, $\SMC$ and $\SRWMC$ are 0.872, 0.535, 0.698 and 0.615 on MOCHA \GenQwen{} zs and 0.091, 0.091, 0.825 and 0.825 on RoSE, where all weights equal 1. % L608, L380, L381, L382, L620
+Weighting acts only where collisions exist, whereas stratification acts with or without them: the two rest on different assumptions (A1 and A2).
+Paired bootstrap 95\% CIs ($B{=}1{,}000$) cover all four cells in Table~\ref{tab:aggregation} (MOCHA $\SMC$ [0.588, 0.831]; RoSE [$-0.042, 0.287$] vs.\ [0.580, 0.888], $\Delta{=}+0.734$ [$+0.462, +0.832$]). % X4, X11
+Family-MC and intervals: Appendices~E and~F.
+
+% P6.5
+\paragraph{What the protocol cannot do.}
+The weights track hard filtering by construction (Section~\ref{subsec:rw}), and stratified MC has no external reference value.
+The protocol reports sensitivity and uncertainty and does not certify validity (Audit Card, Table~\ref{tab:audit-card}).

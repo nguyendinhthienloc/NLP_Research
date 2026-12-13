@@ -1,0 +1,87 @@
+% Fig 4 (column width, 7.7 cm). Bare tikzpicture; the section file wraps it in figure.
+% Suggested caption (S6 framer: take numbers from the macros in data/fig4_facts.tex, shown in brackets):
+%   "With a strong proxy the power-tuned estimator lowers RMSE relative to human-only; with a weak proxy it does not.
+%   RMSE (top) and empirical 95% CI coverage (bottom) against the label budget n; R = 200 draws per point, no error
+%   bars. (a) MOCHA with the BLEURT-large proxy (proxy-human Spearman 0.623 [\figdFourMochaRho]): the largest gain among the
+%   seven settings, 12.1-14.6% lower RMSE than human-only [\figdFourMochaRedMin-\figdFourMochaRedMax; maximum 14.6% at n = 200,
+%   L1169]. (b) SEAHORSE VI with the Llama-3.1-8B proxy (0.268 [\figdFourSeahorseRho]): the power-tuned estimator is within 4%
+%   of human-only and worse at n <= 50 (-3.7% at n = 20, L1150), differences within Monte Carlo noise; standard PPI is worse
+%   than human-only throughout. Proxy-only has no CI and an n-independent RMSE: it is the lowest in (b) and at n = 20 in (a),
+%   and ranges from 0.033 to 0.562 across the seven settings [\figdFourProxyMin-\figdFourProxyMax; L1178], so the y limit of
+%   0.26 clips it elsewhere. Empirical coverage is below the nominal 95% (dashed) at 23 of the 24 plotted points
+%   [\figdFourBelow of \figdFourPlotted; L1756, L1757] (23 of 28 cells overall, L1575). Same y scale in both columns."
+% Data: data/fig4_mocha_bleurt.dat, data/fig4_seahorse_llama.dat, data/fig4_facts.tex from results/phase2/ppi_unified_all.csv
+%   (benchmark == MOCHA & proxy == BLEURT-large; benchmark == SEAHORSE VI & proxy == Llama-3.1-8B; methods proxy_only,
+%   human_only, ppi, ppipp; n in {20,50,100,200}; columns rmse_mean, ci95_coverage, proxy_rho), written by data/make_fig_data.py.
+% Names follow terms.md: human-only, proxy-only, standard PPI (lambda = 1), power-tuned (code: ppipp).
+% Grayscale: human-only is the darkest line (dash-dot, hollow square), power-tuned blue (solid, filled circle), standard PPI the
+%   lightest (dashed, triangle); proxy-only dotted, no marker.
+% GRID (cm): width 7.70, height 5.35 (S10 float pass, chair D18f: was 5.75). axes x (a) [1.00,4.15], (b) [4.50,7.65]; coverage row y [0.78,1.98];
+%   RMSE row y [2.20,3.95]; panel headers y 4.02-4.60; legend above, y 4.60-5.35.
+\providecommand{\figdir}{figures}
+\input{\figdir/data/fig4_facts}
+\providecommand{\fFourS}{\fontsize{7}{8.4}\selectfont}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fFourS,line cap=round,line join=round]
+\useasboundingbox (0,0) rectangle (7.7,5.35);
+\pgfplotsset{
+  fFourAx/.style={scale only axis,width=3.15cm,xmin=16,xmax=250,
+    xtick={20,50,100,200},xminorticks=false,
+    axis line style={cRule,line width=0.45pt,line cap=butt},
+    tick style={cRule,line width=0.4pt},major tick length=1.6pt,
+    tick label style={font=\fFourS},label style={font=\fFourS},
+    ymajorgrids,major grid style={cGrid,line width=0.3pt}},
+  fFourHum/.style={cPooledDark,line width=0.8pt,dash pattern=on 4pt off 1.3pt on 0.8pt off 1.3pt,mark=square,mark size=1.9pt,mark options={solid,fill=none,line width=0.7pt}},
+  fFourPPI/.style={cHumanAlt,dashed,line width=0.8pt,mark=triangle*,mark size=1.7pt,mark options={solid}},
+  fFourPT/.style={cHuman,line width=1.0pt,mark=*,mark size=1.5pt},
+  fFourProxy/.style={cNoisy,densely dotted,line width=1.0pt,no marks}}
+\newcommand{\fFourYfmt}[1]{\pgfmathprintnumber[fixed,fixed zerofill,precision=#1,assume math mode=true]{\tick}}
+% ---------------- top row: RMSE (linear y from 0; same scale in both columns)
+\begin{axis}[xmode=log,fFourAx,at={(1.00cm,2.20cm)},anchor=south west,height=1.75cm,
+    ymin=0,ymax=0.26,ytick={0,0.1,0.2},yticklabel={\fFourYfmt{1}},xticklabels={},ylabel={RMSE},ylabel style={yshift=-2pt},
+    legend to name=figFourLeg,legend columns=2,legend cell align=left,
+    legend style={draw=none,font=\fFourS,column sep=3pt,inner sep=1pt,/tikz/every even column/.append style={column sep=4pt}}]
+  \addlegendimage{fFourHum}
+  \addlegendentry{human-only}
+  \addlegendimage{fFourPPI}
+  \addlegendentry{standard PPI}
+  \addlegendimage{fFourPT}
+  \addlegendentry{power-tuned}
+  \addlegendimage{fFourProxy}
+  \addlegendentry{proxy-only}
+  \addplot[fFourPPI,forget plot] table[x=n,y=ppi] {\figdir/data/fig4_mocha_bleurt.dat};
+  \addplot[fFourProxy,forget plot] table[x=n,y=proxy_only] {\figdir/data/fig4_mocha_bleurt.dat};
+  \addplot[fFourPT,forget plot] table[x=n,y=ppipp] {\figdir/data/fig4_mocha_bleurt.dat};
+  \addplot[fFourHum,forget plot] table[x=n,y=human_only] {\figdir/data/fig4_mocha_bleurt.dat};
+\end{axis}
+\begin{axis}[xmode=log,fFourAx,at={(4.50cm,2.20cm)},anchor=south west,height=1.75cm,
+    ymin=0,ymax=0.26,ytick={0,0.1,0.2},yticklabels={},xticklabels={}]
+  \addplot[fFourPPI] table[x=n,y=ppi] {\figdir/data/fig4_seahorse_llama.dat};
+  \addplot[fFourProxy] table[x=n,y=proxy_only] {\figdir/data/fig4_seahorse_llama.dat};
+  \addplot[fFourPT] table[x=n,y=ppipp] {\figdir/data/fig4_seahorse_llama.dat};
+  \addplot[fFourHum] table[x=n,y=human_only] {\figdir/data/fig4_seahorse_llama.dat};
+\end{axis}
+% ---------------- bottom row: empirical coverage of the 95% CI (proxy-only has no CI)
+\begin{axis}[xmode=log,fFourAx,at={(1.00cm,0.78cm)},anchor=south west,height=1.20cm,
+    ymin=0.88,ymax=0.98,ytick={0.90,0.95},yticklabel={\fFourYfmt{2}},
+    xticklabels={20,50,100,200},
+    xlabel={label budget $n$},ylabel={CI coverage},ylabel style={yshift=-2pt}]
+  \addplot[cRule,dashed,line width=0.6pt,no marks] coordinates {(16,0.95) (250,0.95)};
+  \addplot[fFourPPI] table[x=n,y=cov_ppi] {\figdir/data/fig4_mocha_bleurt.dat};
+  \addplot[fFourPT] table[x=n,y=cov_ppipp] {\figdir/data/fig4_mocha_bleurt.dat};
+  \addplot[fFourHum] table[x=n,y=cov_human_only] {\figdir/data/fig4_mocha_bleurt.dat};
+  \node[anchor=south west,inner sep=1pt,font=\fFourS\itshape] at (axis cs:17,0.952) {nominal 95\%};
+\end{axis}
+\begin{axis}[xmode=log,fFourAx,at={(4.50cm,0.78cm)},anchor=south west,height=1.20cm,
+    ymin=0.88,ymax=0.98,ytick={0.90,0.95},yticklabels={},
+    xticklabels={20,50,100,200},xlabel={label budget $n$}]
+  \addplot[cRule,dashed,line width=0.6pt,no marks] coordinates {(16,0.95) (250,0.95)};
+  \addplot[fFourPPI] table[x=n,y=cov_ppi] {\figdir/data/fig4_seahorse_llama.dat};
+  \addplot[fFourPT] table[x=n,y=cov_ppipp] {\figdir/data/fig4_seahorse_llama.dat};
+  \addplot[fFourHum] table[x=n,y=cov_human_only] {\figdir/data/fig4_seahorse_llama.dat};
+  \node[anchor=south west,inner sep=1pt,font=\fFourS\itshape] at (axis cs:17,0.952) {nominal 95\%};
+\end{axis}
+% ---------------- panel headers and shared legend
+\node[anchor=south,inner sep=0pt,align=center,font=\fFourS] at (2.575,4.02) {\textbf{(a)} MOCHA\\[-1pt]BLEURT-large, $\rho_{f,h}=\figdFourMochaRho$};
+\node[anchor=south,inner sep=0pt,align=center,font=\fFourS] at (6.075,4.02) {\textbf{(b)} SEAHORSE VI\\[-1pt]Llama-3.1-8B, $\rho_{f,h}=\figdFourSeahorseRho$};
+\node[anchor=south,inner sep=0pt] at (3.85,4.60) {\pgfplotslegendfromname{figFourLeg}};
+\end{tikzpicture}

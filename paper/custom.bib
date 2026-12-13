@@ -65,13 +65,14 @@
 
 @inproceedings{rei-etal-2020-comet,
   title     = {{COMET}: A Neural Framework for {MT} Evaluation},
-  author    = {Rei, Ricardo and Stewart, Craig and Farinha, Ana C. and Lavie, Alon},
+  author    = {Rei, Ricardo and Stewart, Craig and Farinha, Ana C and Lavie, Alon},
   booktitle = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
   year      = {2020},
   pages     = {2685--2702},
   url       = {https://aclanthology.org/2020.emnlp-main.213/}
 }
 
+% VERIFY: the OpenReview URL could not be fetched (bot challenge); title, authors and year match arXiv 1904.09675.
 @inproceedings{zhang-etal-2020-bertscore,
   title     = {{BERTScore}: Evaluating Text Generation with {BERT}},
   author    = {Zhang, Tianyi and Kishore, Varsha and Wu, Felix and Weinberger, Kilian Q. and Artzi, Yoav},
@@ -137,12 +138,217 @@
   doi     = {10.1126/science.adi6000}
 }
 
-@inproceedings{angelopoulos-etal-2024-ppipp,
-  title     = {{PPI++}: Efficient Prediction-Powered Inference},
-  author    = {Angelopoulos, Anastasios N. and Duchi, John C. and Zrnic, Tijana},
-  booktitle = {Proceedings of the 41st International Conference on Machine Learning (ICML)},
+% VERIFY: venue, volume, pages and year come from the Crossref record 10.1214/26-aoas2215; the publisher page was not read. The earlier ICML 2024 (PMLR 235) venue is not supported: PMLR v235 has no such paper. Preprint: arXiv 2311.01453. Key year kept; the published year is 2026.
+@article{angelopoulos-etal-2024-ppipp,
+  title   = {{PPI++}: Efficient Prediction-Powered Inference},
+  author  = {Angelopoulos, Anastasios N. and Duchi, John C. and Zrnic, Tijana},
+  journal = {The Annals of Applied Statistics},
+  volume  = {20},
+  number  = {3},
+  pages   = {2235--2252},
+  year    = {2026},
+  doi     = {10.1214/26-AOAS2215},
+  note    = {Preprint: arXiv:2311.01453}
+}
+
+% ---- Added from .scientistcrew/bib_candidates.bib (verified 2026-12-12, see .scientistcrew/literature.md) ----
+
+% (2.1) synthetic meta-evaluation
+@inproceedings{sai-etal-2021-perturbation,
+  title     = {Perturbation {C}heck{L}ists for Evaluating {NLG} Evaluation Metrics},
+  author    = {Sai, Ananya B. and Dixit, Tanay and Sheth, Dev Yashpal and Mohan, Sreyas and Khapra, Mitesh M.},
+  booktitle = {Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2021},
+  pages     = {7219--7234},
+  doi       = {10.18653/v1/2021.emnlp-main.575},
+  url       = {https://aclanthology.org/2021.emnlp-main.575/}
+}
+
+@inproceedings{he-etal-2023-blind,
+  title     = {On the Blind Spots of Model-Based Evaluation Metrics for Text Generation},
+  author    = {He, Tianxing and Zhang, Jingyu and Wang, Tianle and Kumar, Sachin and Cho, Kyunghyun and Glass, James and Tsvetkov, Yulia},
+  booktitle = {Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  year      = {2023},
+  pages     = {12067--12097},
+  doi       = {10.18653/v1/2023.acl-long.674},
+  url       = {https://aclanthology.org/2023.acl-long.674/}
+}
+
+% (2.2) statistical reliability of meta-evaluation
+@inproceedings{gao-etal-2025-analyzing,
+  title     = {Analyzing and Evaluating Correlation Measures in {NLG} Meta-Evaluation},
+  author    = {Gao, Mingqi and Hu, Xinyu and Lin, Li and Wan, Xiaojun},
+  booktitle = {Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  year      = {2025},
+  pages     = {2199--2222},
+  doi       = {10.18653/v1/2025.naacl-long.111},
+  url       = {https://aclanthology.org/2025.naacl-long.111/}
+}
+
+@inproceedings{deutsch-etal-2023-ties,
+  title     = {Ties Matter: Meta-Evaluating Modern Metrics with Pairwise Accuracy and Tie Calibration},
+  author    = {Deutsch, Daniel and Foster, George and Freitag, Markus},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2023},
+  pages     = {12914--12929},
+  doi       = {10.18653/v1/2023.emnlp-main.798},
+  url       = {https://aclanthology.org/2023.emnlp-main.798/}
+}
+
+@article{deutsch-etal-2021-statistical,
+  title   = {A Statistical Analysis of Summarization Evaluation Metrics Using Resampling Methods},
+  author  = {Deutsch, Daniel and Dror, Rotem and Roth, Dan},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume  = {9},
+  pages   = {1132--1146},
+  year    = {2021},
+  doi     = {10.1162/tacl_a_00417},
+  url     = {https://aclanthology.org/2021.tacl-1.67/}
+}
+
+@inproceedings{deutsch-etal-2022-examining,
+  title     = {Re-Examining System-Level Correlations of Automatic Summarization Evaluation Metrics},
+  author    = {Deutsch, Daniel and Dror, Rotem and Roth, Dan},
+  booktitle = {Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies},
+  year      = {2022},
+  pages     = {6038--6052},
+  doi       = {10.18653/v1/2022.naacl-main.442},
+  url       = {https://aclanthology.org/2022.naacl-main.442/}
+}
+
+@inproceedings{xiao-etal-2023-evaluating-evaluation,
+  title     = {Evaluating Evaluation Metrics: A Framework for Analyzing {NLG} Evaluation Metrics using Measurement Theory},
+  author    = {Xiao, Ziang and Zhang, Susu and Lai, Vivian and Liao, Q. Vera},
+  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  year      = {2023},
+  pages     = {10967--10982},
+  doi       = {10.18653/v1/2023.emnlp-main.676},
+  url       = {https://aclanthology.org/2023.emnlp-main.676/}
+}
+
+% (2.3) human-grounded LLM evaluation
+@inproceedings{gligoric-etal-2025-unconfident,
+  title     = {Can Unconfident {LLM} Annotations Be Used for Confident Conclusions?},
+  author    = {Gligori{\'c}, Kristina and Zrnic, Tijana and Lee, Cinoo and Cand{\`e}s, Emmanuel and Jurafsky, Dan},
+  booktitle = {Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  year      = {2025},
+  pages     = {3514--3533},
+  doi       = {10.18653/v1/2025.naacl-long.179},
+  url       = {https://aclanthology.org/2025.naacl-long.179/}
+}
+
+@inproceedings{fu-liu-2025-reliable,
+  title     = {How Reliable is Multilingual {LLM}-as-a-Judge?},
+  author    = {Fu, Xiyan and Liu, Wei},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2025},
+  year      = {2025},
+  pages     = {11040--11053},
+  doi       = {10.18653/v1/2025.findings-emnlp.587},
+  url       = {https://aclanthology.org/2025.findings-emnlp.587/}
+}
+
+@inproceedings{chen-etal-2026-efficient,
+  title     = {Efficient Inference for Noisy {LLM}-as-a-Judge Evaluation},
+  author    = {Chen, Yiqun T. and Lu, Sizhu and Li, Sijia and Guo, Moran and Li, Shengyi},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
   series    = {Proceedings of Machine Learning Research},
-  volume    = {235},
+  volume    = {306},
+  pages     = {15836--15860},
+  year      = {2026},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v306/chen26cq.html}
+}
+
+@inproceedings{boyeau-etal-2025-autoeval,
+  title     = {{A}uto{E}val Done Right: Using Synthetic Data for Model Evaluation},
+  author    = {Boyeau, Pierre and Angelopoulos, Anastasios Nikolas and Li, Tianle and Yosef, Nir and Malik, Jitendra and Jordan, Michael I.},
+  booktitle = {Proceedings of the 42nd International Conference on Machine Learning},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {267},
+  pages     = {5276--5290},
+  year      = {2025},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v267/boyeau25a.html}
+}
+
+@inproceedings{chatzi-etal-2024-prediction,
+  title     = {Prediction-Powered Ranking of Large Language Models},
+  author    = {Chatzi, Ivi and Straitouri, Eleni and Thejaswi, Suhas and Gomez Rodriguez, Manuel},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {37},
+  pages     = {113096--113133},
   year      = {2024},
-  url       = {https://arxiv.org/abs/2311.01453}
+  doi       = {10.52202/079017-3594},
+  url       = {https://papers.neurips.cc/paper_files/paper/2024/hash/cd47cd67caa87f5b1944e00f6781598f-Abstract-Conference.html}
+}
+
+% Metrics, datasets and models (resource citations)
+@inproceedings{banerjee-lavie-2005-meteor,
+  title     = {{METEOR}: An Automatic Metric for {MT} Evaluation with Improved Correlation with Human Judgments},
+  author    = {Banerjee, Satanjeev and Lavie, Alon},
+  booktitle = {Proceedings of the {ACL} Workshop on Intrinsic and Extrinsic Evaluation Measures for Machine Translation and/or Summarization},
+  year      = {2005},
+  pages     = {65--72},
+  url       = {https://aclanthology.org/W05-0909/}
+}
+
+%% FIXED: the Anthology BibTeX export drops the diacritics in Jindrich; restored from the paper byline.
+@article{libovicky-etal-2026-cus,
+  title   = {{CUS}-{QA}: Local-Knowledge-Oriented Open-Ended Question Answering Dataset},
+  author  = {Libovick{\'y}, Jind{\v{r}}ich and Helcl, Jind{\v{r}}ich and Manea, Andrei-Alexandru and Vico, Gianluca},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume  = {14},
+  pages   = {1482--1509},
+  year    = {2026},
+  doi     = {10.1162/tacl.a.737},
+  url     = {https://aclanthology.org/2026.tacl-1.67/}
+}
+
+@misc{qwen-team-2025-qwen3,
+  title         = {Qwen3 Technical Report},
+  author        = {{Qwen Team}},
+  year          = {2025},
+  eprint        = {2505.09388},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2505.09388}
+}
+
+@misc{qwen-team-2024-qwen25,
+  title         = {Qwen2.5 Technical Report},
+  author        = {{Qwen Team}},
+  year          = {2024},
+  eprint        = {2412.15115},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2412.15115}
+}
+
+% Covers Llama 3 and Llama 3.1; it does not describe Llama 3.3 (see the model card entry below).
+@misc{llama-team-2024-llama3,
+  title         = {The {Llama} 3 Herd of Models},
+  author        = {{Llama Team, AI @ Meta}},
+  year          = {2024},
+  eprint        = {2407.21783},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2407.21783}
+}
+
+% VERIFY: web page only (model card in Meta's llama-models repository); there is no Llama 3.3 paper. Developer and the 70B Instruct release date (December 6, 2024) were read in the card; the title is descriptive. Cite for the model identity only.
+@misc{meta-2024-llama33-card,
+  title = {{Llama} 3.3 Model Card},
+  author = {{Meta}},
+  year = {2024},
+  url = {https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md},
+  note = {Accessed 2026-12-12}
+}
+
+% VERIFY: web page only; no Meta Llama 4 paper found as of 2026-12-12. Developer, architecture and release date (April 5, 2025) were read in the card; the title is descriptive. Cite for the model identity only.
+@misc{meta-2025-llama4-card,
+  title = {{Llama} 4 Model Card ({Llama} 4 Scout and {Llama} 4 Maverick)},
+  author = {{Meta}},
+  year = {2025},
+  url = {https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md},
+  note = {Accessed 2026-12-12}
 }
