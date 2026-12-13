@@ -1,31 +1,18 @@
-% Owner: D
+% Owner: D (coordinated team revision, pending human review)
 \section{Related Work}
 \label{sec:related}
 
-% P2.1
-\paragraph{Synthetic meta-evaluation.}
-Synthetic benchmarks replace human judgments with perturbations of known severity.
-\citet{eigler-etal-2026-meta-judge} validate metrics by the meta-correlation between metric rankings on LLM-degraded and human-rated data.
-\citet{hu-etal-2025-dual} add global and local (adjacent-pair) perspectives and build benchmarks without new human annotation, testing 16 LLM evaluators. % L1544
-\citet{wang-etal-2025-dhp} test whether LLMs discern hierarchically perturbed text.
-Perturbation checklists \citep{sai-etal-2021-perturbation} and stress tests \citep{he-etal-2023-blind} probe metrics one error type at a time.
-These designs scale to languages without human ratings but, as far as we can tell, assume the requested severity is realized in the text, reading agreement with human rankings as evidence of it.
-While prior work investigates whether synthetic perturbations can reproduce human-derived evaluation rankings, we examine whether such agreement remains informative when the synthetic labels themselves are unreliable.
+\paragraph{Synthetic meta-evaluation and challenge sets.}
+Diagnostic perturbation suites---perturbation checklists \citep{sai-etal-2021-perturbation}, blind-spot stress tests \citep{he-etal-2023-blind}, DEMETR \citep{karpinska-etal-2022-demetr}, and ACES \citep{amrhein-etal-2022-aces}---construct minimal pairs with human verification or rule-based guarantees so label validity holds by construction.
+Recent work scales synthetic meta-evaluation with LLM-generated graded perturbations: \citet{wang-etal-2025-dhp} test hierarchical discernment, \citet{hu-etal-2025-dual} introduce global and local perspectives without new human labels, and \citet{eigler-etal-2026-meta-judge} validate metrics by meta-correlation (MC) with human rankings.
+Whereas prior work asks whether LLM perturbations reproduce human rankings, we test whether ranking agreement remains valid under invalid synthetic labels (A1) or cross-reference pooling (A2).
 
-% P2.2
-\paragraph{Statistical reliability of meta-evaluation.}
-Analysis choices change meta-evaluation conclusions.
-\citet{gao-etal-2025-analyzing} show that the correlation coefficient and grouping method change results, so aggregation sensitivity is not new here.
-\citet{deutsch-etal-2023-ties} show that Kendall variants handle metric-score ties poorly, \citet{deutsch-etal-2021-statistical} give bootstrap and permutation intervals for metric--human correlations, and \citet{deutsch-etal-2022-examining} redefine system-level correlation.
-\citet{xiao-etal-2023-evaluating-evaluation} frame metric reliability and validity in measurement theory, which we apply to the labels (A1) and pooled correlation (A2).
-Our setting differs: the conflict is between synthetic labels on identical perturbations, not ties in metric scores, and repeated perturbations of one reference make the estimand within-reference damage sensitivity.
-We do not claim that stratified correlation is better in general.
+\paragraph{Statistical reliability and aggregation.}
+Group-level pooling can distort or reverse within-unit relationships \citep[the ecological fallacy;][]{robinson-1950-ecological}.
+In NLG meta-evaluation, \citet{gao-etal-2025-analyzing} show that correlation and grouping choices alter metric rankings; \citet{deutsch-etal-2021-statistical,deutsch-etal-2022-examining,deutsch-etal-2023-ties} address resampling intervals, system-level correlation, and metric-score ties, while \citet{xiao-etal-2023-evaluating-evaluation} ground metric analysis in measurement theory.
+Our setting differs: under A1, conflicting synthetic labels attach to identical texts (not metric ties); under A2, perturbing each reference across severity levels explicitly defines a within-reference estimand, which we verify against a matched human side.
 
-% P2.3
 \paragraph{Human-grounded LLM evaluation.}
-\citet{fu-liu-2025-reliable} find LLM-judge agreement across languages modest on average and weaker for low-resource languages, a reason to anchor evaluation in human labels.
-Prediction-powered inference (PPI; \citealp{angelopoulos-etal-2023-ppi}) combines a small human-labeled set with many model predictions to give asymptotically valid intervals, and PPI++ \citep{angelopoulos-etal-2024-ppipp} adds a power-tuning weight that adapts to prediction quality.
-Variants choose annotations to collect from LLM confidence \citep{gligoric-etal-2025-unconfident}, correct measurement error in LLM-as-a-judge scores \citep{chen-etal-2026-efficient} or AI-label bias \citep{boyeau-etal-2025-autoeval}, and give rank-sets \citep{chatzi-etal-2024-prediction}.
-Their estimands are means, win rates or model rankings.
-We adapt the power-tuning idea to a rank correlation between metric rankings, where discrete judge scores create ties.
-The adaptation is not analyzed formally, so we evaluate the estimator empirically only.
+Because multilingual LLM judges show modest human agreement \citep{fu-liu-2025-reliable}, prediction-powered inference \citep[PPI/PPI++;][]{angelopoulos-etal-2023-ppi,angelopoulos-etal-2024-ppipp} and extensions \citep{fisch-etal-2024-stratified,gligoric-etal-2025-unconfident,chen-etal-2026-efficient,boyeau-etal-2025-autoeval,chatzi-etal-2024-prediction} combine small human samples with proxy predictions.
+\citet{dorner-etal-2025-limits} prove fundamental limits on data savings when judge accuracy is bounded.
+We evaluate a power-tuned Spearman adaptation empirically across five open-weight judge families, finding ceilings consistent with \citet{dorner-etal-2025-limits} and under-covering intervals motivating stratified inference \citep{fisch-etal-2024-stratified}.

@@ -47,12 +47,12 @@
     \fill[\band] (\xa,4.74) rectangle (\xb,5.20);
   \end{scope}
 }
-\node[lab,font=\fOneM\bfseries] at (0.42,4.97) {(a) Noise-induced inflation};
+\node[lab,font=\fOneM\bfseries] at (0.42,4.97) {(a) Label collisions and MC};
 \node[font=\fOneM,text=cInk] at (0.22,4.97) {\ifdefined\faClone\faClone\fi};
-\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (7.68,4.97) {false reassurance};
+\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (7.68,4.97) {unreliable agreement};
 \node[lab,font=\fOneM\bfseries] at (8.72,4.97) {(b) Aggregation distortion};
 \node[font=\fOneM,text=cInk] at (8.43,4.97) {\ifdefined\faBalanceScale\faBalanceScale\fi};
-\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (15.83,4.97) {potential false rejection};
+\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (15.83,4.97) {estimand mismatch};
 % footer: flat region
 \fill[cPanel,rounded corners=4.5pt] (0,0.04) rectangle (16,0.46);
 \node[font=\fOneM\itshape,text=cInk] at (8,0.25) {High agreement is not sufficient evidence of benchmark validity.};
@@ -84,21 +84,21 @@
   \pgfmathsetmacro{\yy}{3.86-\fOneRowPitch*\l}
   \node[lab] at (1.30,\yy) {\csname figdExL\l\endcsname};
 }
-% (a) result bars: MC on all references vs shared collision-free subset; whiskers = 95% CI (results/e2/intersection_mc.csv, D1)
+% (a) result bars: MC on all references vs row-drop (all 1,436 refs kept); whiskers = unified paired 95% CI
 \node[lab,font=\fOneS\bfseries] at (0.30,1.76) {MC, Qwen3-30B zero-shot, MOCHA};
 \node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (7.55,1.76) {whiskers: 95\% CI};
-\pgfmathsetmacro{\fOneBarL}{3.2}
+\pgfmathsetmacro{\fOneBarL}{3.0}
 \foreach \y/\val/\vt/\lo/\hi/\col/\txt in {1.42/\figdMCallRaw/\figdMCall/\figdMCallLoRaw/\figdMCallHiRaw/cNoisy/{all \figdNall{} references},
-    1.06/\figdMCinterRaw/\figdMCinter/\figdMCinterLoRaw/\figdMCinterHiRaw/cCorrected/{\figdNinter{} shared collision-free refs}}{%
+    1.06/\figdMCrowRaw/\figdMCrow/\figdMCrowLoRaw/\figdMCrowHiRaw/cCorrected/{row-drop (same \figdNall{} refs)}}{%
   \pgfmathsetmacro{\bl}{\val*\fOneBarL}
-  \pgfmathsetmacro{\xl}{3.95+\lo*\fOneBarL}
-  \pgfmathsetmacro{\xh}{3.95+\hi*\fOneBarL}
-  \fill[\col,rounded corners=1.2pt] (3.95,\y-0.105) rectangle (3.95+\bl,\y+0.105);
+  \pgfmathsetmacro{\xl}{4.10+\lo*\fOneBarL}
+  \pgfmathsetmacro{\xh}{4.10+\hi*\fOneBarL}
+  \fill[\col,rounded corners=1.2pt] (4.10,\y-0.105) rectangle (4.10+\bl,\y+0.105);
   \draw[cInk,line width=0.6pt,line cap=butt] (\xl,\y) -- (\xh,\y) (\xl,\y-0.065) -- (\xl,\y+0.065) (\xh,\y-0.065) -- (\xh,\y+0.065);
   \node[lab] at (0.30,\y) {\txt};
   \node[lab,font=\fOneS\bfseries] at (\xh+0.07,\y) {\vt};
 }
-\draw[rule] (3.95,0.90) -- (3.95,1.58);
+\draw[rule] (4.10,0.90) -- (4.10,1.58);
 
 % (b) illustrative toy: three references, perfect order inside each, offsets across references
 \begin{axis}[at={(8.95cm,2.72cm)},anchor=south west,scale only axis,width=3.85cm,height=1.83cm,
@@ -128,15 +128,18 @@
 \draw[cPooled,dashed,line width=0.6pt] (12.95,2.80) -- (13.30,2.80);
 \draw[cPooled,line width=0.7pt] (13.125,2.80) circle (2.2pt);
 \node[lab,align=left] at (13.40,2.80) {pooled: C's level 0 ties\\[-1pt]A's level 5};
-% (b) result bars: real RoSE numbers
+% (b) result bars: real RoSE numbers with unified paired 95% CIs
 \node[lab,font=\fOneS\bfseries] at (8.45,1.76) {MC, Qwen3-30B zero-shot, RoSE};
-\foreach \y/\val/\vt/\col/\txt in {1.42/\figdRosePooledRaw/\figdRosePooled/cPooled/{pooled},
-                               1.06/\figdRoseStratRaw/\figdRoseStrat/cCorrected/{stratified}}{%
+\node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (15.80,1.76) {whiskers: 95\% CI, $K=\figdRoseK$};
+\foreach \y/\val/\vt/\lo/\hi/\col/\txt in {1.42/\figdRosePooledRaw/\figdRosePooled/\figdRosePooledLoRaw/\figdRosePooledHiRaw/cPooled/{pooled},
+                               1.06/\figdRoseStratRaw/\figdRoseStrat/\figdRoseStratLoRaw/\figdRoseStratHiRaw/cCorrected/{stratified}}{%
   \pgfmathsetmacro{\bl}{\val*\fOneBarL}
-  \fill[\col,rounded corners=1.2pt] (9.60,\y-0.105) rectangle (9.60+\bl,\y+0.105);
+  \pgfmathsetmacro{\xl}{9.85+\lo*\fOneBarL}
+  \pgfmathsetmacro{\xh}{9.85+\hi*\fOneBarL}
+  \fill[\col,rounded corners=1.2pt] (9.85,\y-0.105) rectangle (9.85+\bl,\y+0.105);
+  \draw[cInk,line width=0.6pt,line cap=butt] (\xl,\y) -- (\xh,\y) (\xl,\y-0.065) -- (\xl,\y+0.065) (\xh,\y-0.065) -- (\xh,\y+0.065);
   \node[lab] at (8.45,\y) {\txt};
-  \node[lab,font=\fOneS\bfseries] at (9.60+\bl+0.07,\y) {\vt};
+  \node[lab,font=\fOneS\bfseries] at (\xh+0.07,\y) {\vt};
 }
-\draw[rule] (9.60,0.90) -- (9.60,1.58);
-\node[lab,align=left,font=\fOneS\itshape] at (13.10,1.24) {point estimates (no CI),\\[-1pt]K = \figdRoseK{} configurations};
+\draw[rule] (9.85,0.90) -- (9.85,1.58);
 \end{tikzpicture}

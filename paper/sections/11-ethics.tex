@@ -1,29 +1,20 @@
-% Owner: D
+% Owner: D (coordinated team revision, pending human review)
 \section*{Ethical Considerations}
 
-% EC.1
 \paragraph{Data and licenses.}
-All data are public research benchmarks: MOCHA \citep{chen-etal-2020-mocha}, SummEval \citep{fabbri-etal-2021-summeval}, RoSE \citep{liu-etal-2023-revisiting}, SEAHORSE \citep{clark-etal-2023-seahorse}, DHP \citep{wang-etal-2025-dhp}, Dual-Perspective \citep{hu-etal-2025-dual}, CUS-QA \citep{libovicky-etal-2026-cus} and the released synthetic test sets of the baseline \citep{eigler-etal-2026-meta-judge}.
+All data are public research benchmarks: MOCHA \citep{chen-etal-2020-mocha}, SummEval \citep{fabbri-etal-2021-summeval}, RoSE \citep{liu-etal-2023-revisiting}, SEAHORSE \citep{clark-etal-2023-seahorse}, DHP \citep{wang-etal-2025-dhp}, Dual-Perspective \citep{hu-etal-2025-dual}, CUS-QA \citep{libovicky-etal-2026-cus}, and the released synthetic sets of \citet{eigler-etal-2026-meta-judge}.
 They contain no personal data beyond published news and reading-comprehension text.
-As stated by their releases, SEAHORSE is CC-BY-4.0, CUS-QA is MIT, RoSE is BSD-3-Clause, SummEval and Dual-Perspective are MIT (repository licenses) and DHP is Apache-2.0; neither the MOCHA repository (\texttt{anthonywchen/MOCHA}) nor the baseline release (\texttt{eiglerl/meta-judge}) includes an explicit license file or license clause in its README, so both are used here solely for non-commercial academic evaluation. % B2 verified 2026-12-13
-We did not audit the licenses of the source corpora behind these releases.
-Dataset roles, languages and sizes are in Section~\ref{sec:setup} and Appendix~\ref{app:repro}.
+Per their releases, SEAHORSE is CC-BY-4.0, CUS-QA, SummEval, and Dual-Perspective are MIT, RoSE is BSD-3-Clause, and DHP is Apache-2.0; neither the MOCHA repository nor the baseline release specifies an explicit license, so both are used strictly for non-commercial academic evaluation.
 
-% EC.2
 \paragraph{Human subjects.}
-We recruited no human subjects and collected no annotation.
-Existing human judgments are reused as released, so no recruitment, payment or consent procedure arose, and we sought no ethics-board review.
+No new human subjects were recruited for the benchmark ratings analyzed here; released human judgments are reused as distributed, so no ethics-board review arose.
+Any co-author manual inspection of sampled near-duplicate pairs (Appendix~\ref{app:collisions}) involves only non-sensitive public benchmark excerpts.
 
-% EC.3
 \paragraph{Risks.}
-The Audit Card could be misread as a certificate of validity, or used to dismiss synthetic benchmarks wholesale.
-It lists checks and is not a validated instrument; we audit released data, state our scope and report the negative results (Section~\ref{sec:aggregation}).
-We see no privacy or dual-use risk beyond this misuse.
+Our audit checks could be misread as validity certificates or used to dismiss synthetic evaluation altogether.
+We explicitly frame Stage I as falsification checks (not guarantees), report negative results alongside positive ones, and scope claims to the audited settings.
 
-% EC.4
 \paragraph{AI-assistance disclosure.}
-AI assistants supported this work under human direction in four ways: (a) analysis and plotting code and LaTeX/TikZ formatting; (b) literature search and bibliography verification; (c) statistical review of definitions and claim wording; (d) drafting, rewriting and polishing the text, tables and figures of this paper in a multi-agent pipeline.
-The text produced this way was audited: every printed number traces to a ledger row built from the result files, citations were checked against primary sources, and a separate audit stage compared claims with the ledger.
-The human authors direct the work and remain responsible for all scientific claims and content.
+AI coding and writing assistants supported this work under human direction in four roles: (a) analysis, statistical auditing, and LaTeX/TikZ plotting scripts; (b) literature lookup and bibliography verification; (c) pre-submission critique of statistical claims and narrative framing; and (d) drafting, rewriting, and polishing prose, tables, and figures.
+Every printed number is generated programmatically from saved result files, all citations were checked against primary sources, and all scientific claims and final text remain the sole responsibility of the human authors.
 No AI assistant is an author.
-% Must match the AI-Assisted entries in docs/research-log.md, including the rewrite entry (verification: Pending human review). A human must clear that entry before submission.

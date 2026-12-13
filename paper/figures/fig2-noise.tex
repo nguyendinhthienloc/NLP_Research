@@ -27,8 +27,8 @@
   \addlegendentry{adj.\ collapse ($\ell{\to}\ell{+}1$)}
   \addplot[fTwoMech,cHuman,dashed,mark=o,mark options={solid,fill=white}] table[x=p,y=median] {\figdir/data/fig2_x1_adjacent_collapse_rev.dat};
   \addlegendentry{reverse ($\ell{+}1{\to}\ell$)}
-  \addplot[fTwoMech,cCorrected,mark=diamond*] table[x=p,y=rw_median] {\figdir/data/fig2_x1_adjacent_collapse.dat};
-  \addlegendentry{RW-MC (under fwd)}
+  \addplot[fTwoMech,cCorrected,mark=diamond*] table[x=p,y=median] {\figdir/data/fig2_x1_verbatim_copy.dat};
+  \addlegendentry{level-0 copy}
   \addplot[fTwoMech,line width=0.6pt,cNullA,densely dotted,mark=square,mark repeat=2,mark phase=1,mark options={solid,fill=white}] table[x=p,y=median] {\figdir/data/fig2_x1_random_swap.dat};
   \addlegendentry{random swap}
   \addplot[cPooled,line width=0.45pt,no marks] coordinates {(0,\figdNoiseBase) (0.6,\figdNoiseBase)};

@@ -1,12 +1,11 @@
-% Owner: D
+% Owner: D (coordinated team revision, pending human review)
 \begin{abstract}
-% Order: motivation; hidden assumption; rescoped thesis; two discoveries; controlled evidence; mitigation; pending slot; implication.
-Synthetic benchmarks, where a large language model (LLM) perturbs references to severity levels, validate metrics without human annotation.
-They are trusted when their metric ranking matches a human-derived one (meta-correlation, MC), but MC tests neither label validity nor whether pooling reflects within-reference sensitivity.
-We find that collisions make MC unreliable in direction and size, and that the estimand can reverse generator conclusions.
-First, identical texts carry different severity labels (collisions) in 14.3 to 76.1\% of references across MOCHA and CUS-QA files; removing colliding references lowers MC for 2 of 6 MOCHA generators (Qwen3-30B zero-shot: 0.872 to 0.541) and raises it for 4 of 6, and moves it by at most 0.014 on CUS-QA. % L220, L214, L221, L009, L012, L1763, L1764, L1765
-Second, on RoSE (0 to 1\% collisions), aggregation alone moves the same generator's MC from 0.091 (pooled) to 0.825 (reference-stratified), though stratifying lowers MC for three of six generators. % L217, L218, L380, L382, L541
-In controlled score-level injections across all six MOCHA generators ($R=200$), forward adjacent-level collapses ($\ell{\to}\ell{+}1$) raise median MC on 5 of 6 generators (up to $+0.192$), whereas reverse collapses ($\ell{+}1{\to}\ell$) lower all 6: noise can raise the score, not the validity. % X1
-A PPI++-style power-tuned estimator (few human labels) is a partial remedy: RMSE falls 8.3--14.6\% on MOCHA with continuous proxies, $\le 4.5\%$ on SummEval and SEAHORSE VI with 7B--8B judges (3 losses in 20 cells), and 16.7--28.2\% on MOCHA (8.4\% on SEAHORSE VI with Gemma-2-27B) across five open-weight judge families, where judge--human alignment governs efficiency ($\rho=0.961$). % X7, X8, X9
-Agreement with human rankings is not sufficient evidence of validity; synthetic meta-evaluation needs assumption-aware, uncertainty-grounded validation.
+Synthetic meta-evaluation validates natural language generation (NLG) metrics without human annotation: an LLM perturbs references to requested severity levels, and the benchmark is trusted when its metric ranking matches a human-derived one (meta-correlation, MC).
+Yet MC tests neither whether requested severity is realized in the text nor whether pooling reflects within-reference sensitivity.
+Auditing released sets from one protocol alongside four comparison benchmarks, we find that MC is not monotone in label quality.
+First, byte-identical perturbations with conflicting severity labels (collisions) affect 14.3--76.1\% of short-text QA references (MOCHA, CUS-QA), following a structural reference-length law ($\rho=-0.464$ across 48 files; 46.7\% on 1--3 words vs.\ 17.4\% on 11+ words).
+Holding all 1{,}436 MOCHA references fixed via row-drop reliably lowers MC for 1 of 6 generators (Qwen3-30B zs: 0.872 to 0.632, $\Delta$ 95\% CI [$-0.321$, $-0.119$]); in controlled score-level injections ($R=200$), forward adjacent collapses ($\ell{\to}\ell{+}1$) \emph{raise} median MC on 5 of 6 generators (up to $+0.192$) while reverse collapses lower all 6 ($-0.045$ to $-0.115$).
+Second, at 0--1\% collisions on RoSE summarization, switching from pooled to reference-stratified correlation moves Qwen3-30B zs from 0.091 to 0.825 while reliably lowering two generators, flipping the top generator; all decreases persist with a matched human side.
+Moreover, leave-one-family-out checks reveal severe metric-suite fragility (swings up to 0.567), and a power-tuned PPI++-style calibration estimator (100 human labels) cuts RMSE 16.7--28.2\% on MOCHA across five open-weight judges but gives no reliable gain on summarization with 7B--8B judges and under-covers.
+Agreement with human rankings is not sufficient evidence of benchmark validity.
 \end{abstract}

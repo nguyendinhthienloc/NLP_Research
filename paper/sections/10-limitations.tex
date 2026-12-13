@@ -1,44 +1,25 @@
-% Owner: D. Required by ACL; does not count toward the page limit.
+% Owner: D (coordinated team revision, pending human review). Required by ACL; does not count toward the page limit.
 \section*{Limitations}
 
-% LIM.1
-\paragraph{Exact collisions are a lower bound.}
-Collisions count byte-identical perturbations only.
-Our edit-similarity audit ($\ge 0.90$, Appendix~\ref{app:collisions}) confirms substantial near-duplicate mass above exact collisions (total 29.8--71.3\% on MOCHA, 29.4--84.8\% on CUS-QA), while semantic drift beyond lexical similarity remains unmeasured. % X10
+\paragraph{Single synthetic generation baseline.}
+All synthetic test sets showing high collision rates (MOCHA, CUS-QA) come from the released outputs of one baseline protocol \citep{eigler-etal-2026-meta-judge} across three open-weight generator families; DHP and Dual-Perspective show 0--1\% collisions.
+While our reference-length analysis across 48 files ($\rho = -0.464$) and within MOCHA (46.7\% on 1--3 words vs.\ 17.4\% on 11+ words) identifies a general structural driver, re-running perturbation generation with frontier commercial models and anti-collision prompts remains important future work to test how far stronger models mitigate short-text collapse.
 
-% LIM.2
-\paragraph{Metric coverage differs by dataset.}
-MOCHA is scored with 28 metric configurations; CUS-QA and RoSE use 12 lexical configurations, with no neural metrics and no Family-MC. % L1323, L1327
-CUS-QA MC exists only for the Czech original, so the cross-lingual replication of MC rests on one language. % D7
+\paragraph{Exact collisions and edit similarity are lower bounds.}
+Exact collisions detect byte-identical perturbations only, and our edit-similarity audit ($\ge 0.90$) captures lexical near-duplicates; semantic drift where distinct texts fail to realize the requested ordinal severity requires dedicated human validation.
+We reuse existing human judgments without auditing their inter-annotator quality.
 
-% LIM.3
-\paragraph{The intervention acts on cached scores.}
-Although our replicated injection ($R=200$, 95\% bands) covers all six MOCHA generators in both copy directions plus RW-MC and a 1{,}000-draw random-subset null, it operates by copying cached score vectors rather than re-generating text, and the empirical bands reflect injection randomness only (Appendix~\ref{app:noise}). % X1
+\paragraph{Score-level interventions.}
+Our replicated injection ($R=200$, 95\% bands) and empirical-pattern injection act on cached metric score vectors rather than regenerating text, and their bands reflect injection randomness only.
+As shown in Section~\ref{subsec:intervention}, empirical-pattern injection on clean references does not reproduce \GenQwen{} zs's full row-drop drop, pointing to qualitative and length differences between real colliding and clean references.
 
-% LIM.4
-\paragraph{The shared subset is small, and the data come from one baseline.}
-The shared collision-free subset is 9.3\% of the MOCHA references and may not be representative. % L003
-All synthetic test sets come from the released data of one baseline protocol, and we re-ran no generator.
+\paragraph{Metric coverage and suite dependence.}
+MOCHA is scored with 28 configurations across 7 families, whereas CUS-QA and RoSE use 12 lexical configurations across 3 families (no neural metrics), and CUS-QA MC exists only for Czech.
+Our LOFO and two-level bootstrap analyses confirm that generator rankings depend heavily on the metric suite.
 
-% LIM.5
-\paragraph{Neither estimand has an external reference value.}
-Proposition~\ref{prop:invariance} covers the synthetic side only; although our matched-estimand check (Table~\ref{tab:app-matched}) shows all three RoSE decreases persist under a within-source human side and unified bootstrap confirms 2 of 3 exceed resampling noise, stratified MC remains a different estimand rather than a ground-truth ranking. % X5, X11
+\paragraph{Approximate calibration intervals and open-weight judges.}
+Our Spearman adaptation of PPI++ is evaluated empirically without formal coverage guarantees, samples outputs rather than source articles (deviating from the original protocol's article-cluster sampling), and under-covers nominal 95\% in 23 of 28 full-pool cells (90.2--97.0\%).
+Our five-family judge suite evaluates quantized open-weight models up to 27B (4-bit/MXFP4) and excludes commercial frontier APIs; \texttt{gpt-oss-20b} incurred 4.8\% (SummEval) and 14.0\% (\SEAHORSEVI) parse failures under a 128-token cap.
 
-% LIM.6
-\paragraph{The calibration intervals ignore article clustering.}
-The power-tuned estimator samples outputs, not source articles, so its intervals ignore article clustering; this deviates from the written protocol, which described sampling by source article.
-The target is the finite pool of human-rated outputs.
-We do not analyze the Spearman adaptation of PPI++ formally; our simulation audit (Appendix~\ref{app:ppi}) confirms zero unlabeled-label leakage and small empirical bias ($\max_k |\mathrm{bias}_k| \le 0.017$ for $n\ge 50$), but empirical coverage remains below 95\% in 23 of 28 full-pool cells (and 88.5--92.8\% at $n=20$ on 500-item subsets). % L1575, L1532, X12
-
-% LIM.7
-\paragraph{Open-weight quantized judges only.}
-Our five-family matched judge suite covers open-weight models up to 27B (4-bit / MXFP4); closed commercial frontier APIs (e.g., GPT, Claude, Gemini) were not evaluated, and reasoning model \texttt{gpt-oss-20b} incurred 4.8\% (SummEval) and 14.0\% (\SEAHORSEVI) parse failures under our 128-token generation cap. % X7-X9
-
-% LIM.8
-\paragraph{No new human annotation.}
-We reuse existing human judgments as released and collected none; their quality is not audited here.
-
-% LIM.9
-\paragraph{Scope.}
-The results cover English, Czech, Slovak, Ukrainian and Vietnamese and two tasks, QA and summarization.
-The Vietnamese case is a single tokenizer comparison without intervals; we make no claim for other languages, scripts or tasks.
+\paragraph{Task and language scope.}
+Our audit covers QA and summarization across English, Czech, Slovak, Ukrainian, and Vietnamese; the Vietnamese tokenization comparison (Appendix~\ref{app:multilingual}) is a descriptive case study without confidence intervals.

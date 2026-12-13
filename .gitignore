@@ -34,6 +34,7 @@ Thumbs.db
 
 # model and package caches (kept on D:, C: is nearly full)
 .cache/
+*.npz
 
 # Secrets / API keys (never commit)
 .env

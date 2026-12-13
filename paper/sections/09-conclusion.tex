@@ -1,11 +1,8 @@
-% Owner: all (D edits)
+% Owner: all (coordinated team revision, pending human review)
 \section{Conclusion}
 \label{sec:conclusion}
 
-% P9.1
-Synthetic meta-evaluation offers scalability, not validity.
-Collisions make MC unreliable in direction and size: filtering lowers MC for 2 of 6 MOCHA generators and raises it for 4 of 6, while forward adjacent-collapse injections raise MC on 5 of 6 and reverse collapses lower all 6. % L1763, L1764, X1
-The estimand matters too (RoSE: 0.091 pooled vs.\ 0.825 stratified; 2 of 3 decreases exceed bootstrap noise and all 3 persist under a within-source human side). % L380, L382, L541, X5, X11
-% P9.2
-Collision audits, reference-level estimation and human-grounded calibration are checks, not certificates: power-tuned PPI++ cuts MOCHA RMSE by 16.7--28.2\% across five open-weight judge families (8.4\% on \SEAHORSEVI with Gemma-2-27B; efficiency tracks alignment, $\rho=0.961$), yet loses in weak small-budget cells. % X7, X8, X9
-Reliability must rest on stated assumptions, interventions and uncertainty, not agreement scores alone.
+High agreement between synthetic and human metric rankings is not sufficient evidence of benchmark validity.
+Across released synthetic sets and controlled interventions, two failure modes emerge: (1) byte-identical label collisions in short-text QA (14.3--76.1\%, driven by reference length, $\rho=-0.464$) \emph{raise} MC under forward adjacent collapse on 5 of 6 MOCHA generators while lowering all 6 under reverse collapse, and composition-preserving row-drop reliably lowers the top generator from 0.872 to 0.632; (2) even at 0--1\% collisions on RoSE, pooling distorts within-reference sensitivity (0.091 pooled vs.\ 0.825 stratified for Qwen3-30B zs, while two generators drop reliably and all decreases persist with a matched human side).
+Compounding both, MC shows severe metric-suite fragility (LOFO swings up to 0.567), while power-tuned human calibration cuts error on MOCHA (16.7--28.2\%) but gives no reliable gain on summarization with 7B--8B judges and under-covers.
+Synthetic meta-evaluation must therefore be paired with assumption-aware audits rather than trusted on agreement scores alone.

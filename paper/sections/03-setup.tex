@@ -1,54 +1,45 @@
-% Owner: B (Triet)
-\section{Problem Formulation and Experimental Setup}
+% Owner: B (coordinated team revision, pending human review)
+\section{Problem Formulation and Setup}
 \label{sec:setup}
 
-\subsection{Three Evaluation Levels}
+\subsection{Three Evaluation Levels and Hidden Assumptions}
 \label{subsec:levels}
 
-% P3.1
-At generation, an LLM perturbs each reference $r_i$ ($i=1,\ldots,N_{\mathrm{ref}}$) into $x_{i,\ell}$ at a requested severity level $\ell\in\{0,\ldots,5\}$ (Appendix~\ref{app:generation}). % L1538
-At evaluation, a metric configuration $m_k$ ($k=1,\ldots,K$) scores every perturbation.
-At meta-evaluation, the baseline \citep{eigler-etal-2026-meta-judge} compares two correlations per configuration, on the perturbations and on human-rated outputs $y$ with judgments $h(y)$:
+At \emph{generation}, an LLM perturbs each reference $r_i$ ($i=1,\ldots,N_{\mathrm{ref}}$) into text $x_{i,\ell}$ at a requested severity level $\ell\in\{0,\ldots,5\}$ (Appendix~\ref{app:generation}).
+At \emph{evaluation}, each metric configuration $m_k$ ($k=1,\ldots,K$) scores every perturbation.
+At \emph{meta-evaluation}, \citet{eigler-etal-2026-meta-judge} compare each metric's correlation on the synthetic perturbations against its correlation on human-rated outputs $y$ with human scores $h(y)$:
 \begin{align}
   \rsyn^{(k)} &= \rho\big(m_k(x_{i,\ell}),\,-\ell\big), \label{eq:rsyn}\\
   \rhum^{(k)} &= \rho\big(m_k(y),\,h(y)\big), \label{eq:rhum}\\
-  \MC &= \rho\big(\{\rsyn^{(k)}\}_{k=1}^{K},\,\{\rhum^{(k)}\}_{k=1}^{K}\big). \label{eq:mc}
+  \MCall &= \rho\big(\{\rsyn^{(k)}\}_{k=1}^{K},\,\{\rhum^{(k)}\}_{k=1}^{K}\big). \label{eq:mc}
 \end{align}
-Here $\rho$ is Spearman correlation with average ranks, $\rsyn^{(k)}$ pools all $6N_{\mathrm{ref}}$ perturbations, and $-\ell$ makes a metric that falls with severity correlate positively. % L1538
-We audit the third level: MC measures only agreement between two metric rankings.
+Here $\rho$ is Spearman correlation with average ranks, $\rsyn^{(k)}$ pools all $6N_{\mathrm{ref}}$ perturbations, $-\ell$ orients higher degradation negatively, and $\MCall$ denotes pooled meta-correlation on all references.
 
-% P3.2
-MC does not directly measure four things, so each needs an MC-independent diagnostic:
-\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-  \item whether the synthetic labels are correct (exact collisions, Section~\ref{sec:noise});
-  \item the semantic validity of perturbations, which collisions bound only from below; % X10
-  \item within-reference error discrimination (stratification, Section~\ref{sec:aggregation});
-  \item the statistical stability of the metric ranking: intervals of $\MCall$, the MC on all references, are 0.18--0.29 wide (Table~\ref{tab:collision-audit}). % L103
-\end{enumerate}
+Because $\MCall$ summarizes only rank agreement across $K$ metric configurations, it cannot directly verify four properties:
+(1) whether synthetic labels are valid (auditable via exact and near-duplicate collisions, Section~\ref{sec:noise});
+(2) semantic validity beyond lexical overlap (bounded only from below by collisions);
+(3) within-reference damage discrimination (Section~\ref{sec:aggregation}); and
+(4) statistical and metric-suite stability (Section~\ref{subsec:conceal}).
+Assumption \textbf{A1} is observably violated whenever two distinct requested levels of the same reference yield byte-identical text, forcing any deterministic metric to tie against different labels.
+Assumption \textbf{A2} is analyzed in Section~\ref{subsec:invariance}.
 
-% P3.3
-A1 (label validity) is observably violated by a collision (byte-identical perturbations of one reference), a forced tie against different synthetic labels for any deterministic metric. % L1326
-A2 (estimand alignment) is formalized in Section~\ref{subsec:invariance}.
-
-\subsection{Experimental Scope}
+\subsection{Benchmarks, Generators, and Reproduction Check}
 \label{subsec:scope}
 
-% P3.4
-Among seven benchmarks, MOCHA \citep{chen-etal-2020-mocha} (English QA) is the primary audit. % L1336, L1328, L1338
-CUS-QA \citep{libovicky-etal-2026-cus} (Czech, Slovak, Ukrainian QA) replicates it: collisions are counted in 36 files, MC exists only for the Czech original. % L226, D7
-RoSE \citep{liu-etal-2023-revisiting} (English summarization) carries the aggregation analysis, SummEval \citep{fabbri-etal-2021-summeval} (English) and SEAHORSE VI \citep{clark-etal-2023-seahorse} (Vietnamese) the calibration, DHP \citep{wang-etal-2025-dhp} a boundary-condition audit, and Dual-Perspective \citep{hu-etal-2025-dual} an alternative construction protocol.
-Six generators, \GenQwen{} \citep{qwen-team-2025-qwen3}, \GenLlama{} \citep{meta-2024-llama33-card} and \GenScout{} \citep{meta-2025-llama4-card}, each zero-shot (zs) or few-shot (fs), produce the test sets. % L1322
-MOCHA is scored with 28 metric configurations (Appendix~\ref{app:repro}), CUS-QA and RoSE with 12 lexical configurations. % L1323, L1324, L1327
-Reproducing the baseline on MOCHA's released data, our $\rhum$ match within 0.0003 for all 28 configurations and our unfiltered $\rsyn$ within 0.0006 in all 168 generator--configuration pairs. % L1309, L1311, L1312, L1323
+We audit seven public benchmarks:
+\textbf{MOCHA} \citep{chen-etal-2020-mocha} (English QA, 1{,}436 refs, 4{,}009 human outputs, 28 metric configs in 7 families; Appendix~\ref{app:repro});
+\textbf{CUS-QA} \citep{libovicky-etal-2026-cus} (Czech/Slovak/Ukrainian QA, 36 collision files; Czech MC on 530 refs, 12 lexical configs);
+\textbf{RoSE} \citep{liu-etal-2023-revisiting} (English summarization, 500 refs, 12 lexical configs);
+\textbf{DHP} \citep{wang-etal-2025-dhp} (4 splits) and \textbf{Dual-Perspective} \citep{hu-etal-2025-dual} (9 splits) for boundary-condition collision checks; and
+\textbf{SummEval} \citep{fabbri-etal-2021-summeval} (1{,}600 outputs) plus \textbf{\SEAHORSEVI} \citep{clark-etal-2023-seahorse} (4{,}887 Vietnamese summaries; 1{,}500 judge-scored) for calibration (Section~\ref{sec:calibration}) and preprocessing checks (Appendix~\ref{app:multilingual}).
+All MOCHA, CUS-QA, and RoSE synthetic sets are the released outputs of \citet{eigler-etal-2026-meta-judge} across six generators---\GenQwen{} \citep{qwen-team-2025-qwen3}, \GenLlama{} \citep{meta-2024-llama33-card}, and \GenScout{} \citep{meta-2025-llama4-card} (zero-shot zs and few-shot fs).
+Exact reproduction on MOCHA matches released $\rhum$ within 0.0003 (28 configs) and unfiltered $\rsyn$ within 0.0006 (168 generator--config pairs; Appendix~\ref{app:repro}).
 
-\subsection{Statistical Protocol}
+\subsection{Unified Statistical Protocol}
 \label{subsec:stats}
 
-% P3.5
-Intervals are percentile bootstrap 95\% intervals ($B=1{,}000$) over fixed metric configurations. % L1346, L004, L103, L1532
-Table~\ref{tab:collision-audit} resamples references independently per generator.
-Tables of RW-MC (collision-weighted MC), Strat-RW-MC (reference-stratified and collision-weighted, Section~\ref{subsec:strat}) and Family-MC use paired resampling across generators. % L1322
-Family-MC (a coarse 7-point analysis) is in Appendix~\ref{app:extended}. % L1324, L685, L686
-
-% P3.6
-Next to MC, we evaluate decision-level stability via pairwise metric-ranking agreement (Kendall $\tau_b$ and concordant pair share) and top-$k$ metric overlap ($k\in\{1,3,5\}$) across pooled, filtered and stratified estimators, testing whether practitioners select different metrics. % X6
+To eliminate inconsistencies across tables, all main-text confidence intervals use one \textbf{unified paired 95\% percentile bootstrap} ($B=1{,}000$, seed 20261205) that jointly resamples synthetic references and human source units across all six generators.
+We keep four core estimators in the main text: pooled $\MCall$, composition-preserving \textbf{row-drop} ($\MCrow$, dropping only duplicated perturbation rows while keeping all references), reference-filtered $\MCfilt$ (and shared clean subset $\MCinter$), and reference-stratified $\SMC$.
+Collision-weighted ($\RWMC$, $\SRWMC$) and family-level ($\FamMC$) variants appear in Appendices~\ref{app:stats}--\ref{app:extended}.
+Because fixed-suite resampling ignores metric-suite choice, we additionally report leave-one-family-out (LOFO) ranges, two-level (reference $+$ family) bootstrap CIs, and decision-level metric-selection checks (pairwise concordance and top-$k$ human overlap).
+Outcomes of all three pre-specified internal protocol checks (H1--H3), including deviations, are audited in Appendix~\ref{app:repro} (Table~\ref{tab:app-h123}).

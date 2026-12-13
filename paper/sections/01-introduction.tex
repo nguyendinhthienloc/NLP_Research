@@ -1,38 +1,29 @@
-% Owner: D
+% Owner: D (coordinated team revision, pending human review)
 \section{Introduction}
 \label{sec:intro}
 
-% P1.1
-Automatic metrics and large language model (LLM) judges are useful only once validated against human judgments, costly and missing for many languages.
-% P1.2
-Synthetic meta-evaluation avoids that cost \citep{hu-etal-2025-dual}: an LLM perturbs references at requested severity levels \citep{eigler-etal-2026-meta-judge}, and if its metric ranking resembles the human-based one, the benchmark is treated as a substitute for human annotation.
-The meta-correlation (MC) between the two rankings never inspects the texts.
-We show that high agreement with human-derived rankings is not sufficient evidence of benchmark validity.
+Automatic evaluation metrics and LLM judges require validation against human judgments, which are expensive to collect and scarce outside English.
+Synthetic meta-evaluation offers an appealing shortcut \citep{hu-etal-2025-dual,eigler-etal-2026-meta-judge}: an LLM degrades each reference text across requested severity levels, metrics are ranked by how strongly they correlate with severity, and if that ranking matches a human-derived ranking---yielding a high \emph{meta-correlation} (MC)---the synthetic benchmark is trusted as a proxy for human validation.
 
-% P1.3
-MC rests on two untested assumptions:
+Yet MC never inspects the generated texts or how scores are aggregated.
+Because MC is used to certify a synthetic benchmark before deploying it in languages or domains without human labels, a minimal validity requirement is that worse labels should not look like a better benchmark.
+In this paper, we show that \textbf{MC is not monotone in label quality} and rests on two untested assumptions:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-  \item \textbf{A1, label validity:} the requested severity is realized in the text (violated when identical texts receive conflicting labels).
-  \item \textbf{A2, estimand alignment:} pooled correlation reflects within-reference damage sensitivity (violated when cross-reference heterogeneity obscures it).
+  \item \textbf{A1 (Label validity):} each perturbation realizes its requested severity level, violated when identical texts receive conflicting severity labels.
+  \item \textbf{A2 (Estimand alignment):} pooled correlation across all items measures within-reference damage sensitivity, violated when cross-reference score offsets distort the pooled ranking.
 \end{itemize}
 
-% P1.4
-Collisions and aggregation each move MC in released data (Figure~\ref{fig:teaser}).
-Removing colliding references lowers MC for 2 of 6 MOCHA generators (Qwen3-30B zero-shot: 0.872 to 0.541) and raises it for 4 of 6; on CUS-QA it moves MC by at most 0.014 despite 28.1--69.2\% collisions. % L009, L012, L1763, L1764, L1765, L222, L223
-Controlled injections of adjacent-level collisions across all six MOCHA generators ($R=200$) raise median MC on 5 of 6 generators under forward collapse ($\ell{\to}\ell{+}1$, up to $+0.192$) and lower it on all 6 under reverse collapse ($\ell{+}1{\to}\ell$). % X1
-Collisions thus make MC unreliable in direction and size; where noise raises it, the score improves, not the evaluation.
-On RoSE, with 0--1\% collisions, aggregation alone moves Qwen3-30B zero-shot from 0.091 (pooled) to 0.825 (reference-stratified), and three of six generators move the other way. % L217, L218, L380, L382, L541
+In the released data of \citet{eigler-etal-2026-meta-judge} across MOCHA, CUS-QA, and RoSE, both assumptions break in ways that can reverse conclusions about generators and metrics (Figure~\ref{fig:teaser}).
+Under A1, byte-identical \emph{collisions} affect 14.3--76.1\% of references in short-text QA, following a structural reference-length law across all 48 audited files ($\rho=-0.464$, $p<0.001$): short 1--3 word answers cannot sustain six distinct degradation levels (46.7\% collision rate vs.\ 17.4\% for 11+ words).
+Holding all 1{,}436 MOCHA references fixed by dropping only duplicated rows lowers MC reliably for the top-scoring generator, Qwen3-30B zero-shot (0.872 to 0.632), while the remaining five generators lie within resampling noise.
+In controlled score-level injections across all six MOCHA generators, forward adjacent-level collapses ($\ell{\to}\ell{+}1$) \emph{increase} median MC on 5 of 6 generators (up to $+0.192$), whereas reverse collapses ($\ell{+}1{\to}\ell$) decrease all 6: label noise can improve the agreement score without improving the benchmark.
 
-% P1.5
-We propose a two-stage, reliability-aware evaluation protocol.
-Stage I audits label integrity and reports reliability-weighted and reference-stratified MC.
-Stage II grounds metric estimates in a few human labels with a \PPIstyle{} power-tuned estimator (Section~\ref{sec:reliable}).
+Under A2, even when collisions vanish on RoSE summarization (0--1\%), switching from pooled correlation to reference-stratified correlation moves Qwen3-30B zero-shot from 0.091 to 0.825 while reliably lowering two other generators, flipping the top generator and changing which metric a practitioner selects.
+We also show that MC itself is highly sensitive to the choice of metric suite (dropping one metric family swings MC by up to 0.567) and examine how far a small budget of human labels can rescue evaluation via a power-tuned \PPIstyle{} estimator.
 
-% P1.6
-Within the released sets and tested combinations, we make three contributions.
+Within the audited benchmarks and generators, we make three contributions:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-  \item \textbf{C1. Empirical discovery.} We identify two complementary failure modes in synthetic metric validation: noise-induced reliability inflation and aggregation-induced ranking distortion.
-  \item \textbf{C2. Mechanistic evidence.} Through exact reproduction, cross-dataset audits, shared-subset comparisons, and controlled perturbation experiments, we characterize when and how these distortions emerge.
-  \item \textbf{C3. Practical mitigation.} We evaluate collision-aware and reference-stratified estimators alongside low-budget human-grounded calibration, establishing their benefits and boundary conditions across languages and judge models.
+  \item \textbf{C1 (Failure modes and causes).} Collisions (driven by short reference length) and pooling distort MC in both directions; controlled injections, variance decomposition, and LOFO checks expose how these distortions and metric-suite fragility arise.
+  \item \textbf{C2 (Audit protocol).} We assemble a low-cost diagnostic suite (collision/near-duplicate audits, row-drop, $\SMC$, LOFO) and argue that within-reference estimation matches the synthetic perturbation design.
+  \item \textbf{C3 (Limits of human rescue).} Across five open-weight judge families, we show where power-tuned calibration cuts error (16.7--28.2\% on MOCHA) and where weak judges and under-covering intervals limit it.
 \end{itemize}
-The Vietnamese study (Section~\ref{sec:multilingual}) is a case study, not a fourth contribution.

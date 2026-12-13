@@ -16,13 +16,13 @@
   \addplot[draw=none,fill=cNoisy,fill opacity=0.18,forget plot] table[x=x,y=y] {\figdir/data/fig3_x3_band_scout.dat} -- cycle;
   \addplot[draw=none,fill=cPooled,fill opacity=0.15,forget plot] table[x=x,y=y] {\figdir/data/fig3_x3_band_llama.dat} -- cycle;
   \addplot[cNoisy,line width=0.8pt,mark=square*,mark size=1.4pt] table[x=x,y=pooled] {\figdir/data/fig3_x3_scout.dat};
-  \addlegendentry{Scout fs pooled}
+  \addlegendentry{Llama 4 Scout fs pooled}
   \addplot[cCorrected,line width=0.8pt,mark=o,mark size=1.5pt,mark options={solid,fill=white}] table[x=x,y=strat] {\figdir/data/fig3_x3_scout.dat};
-  \addlegendentry{Scout fs strat.\ (drift 0)}
+  \addlegendentry{Llama 4 Scout fs strat.\ (0)}
   \addplot[cPooled,dashed,line width=0.75pt,mark=triangle*,mark size=1.5pt,mark options={solid}] table[x=x,y=pooled] {\figdir/data/fig3_x3_llama.dat};
-  \addlegendentry{Llama 3.3 fs pooled}
+  \addlegendentry{Llama 3.3 70B fs pooled}
   \addplot[cHuman,densely dotted,line width=0.8pt,mark=diamond*,mark size=1.5pt,mark options={solid}] table[x=x,y=strat] {\figdir/data/fig3_x3_llama.dat};
-  \addlegendentry{Llama 3.3 fs strat.\ (drift 0)}
+  \addlegendentry{Llama 3.3 70B fs strat.\ (0)}
 \end{axis}
 \node[anchor=south,inner sep=0pt] at (3.85,2.62) {\pgfplotslegendfromname{figThreeLeg}};
 \end{tikzpicture}

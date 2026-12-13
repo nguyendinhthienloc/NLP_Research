@@ -1,0 +1,46 @@
+{
+  "git_commit": "c1a6f1f",
+  "elapsed_sec": 1.8,
+  "scout_0403_check": {
+    "scout_fs_mc_inter_exact": 0.4033935413245758,
+    "scout_zs_mc_inter_exact": 0.4033935413245758,
+    "diff_mc_inter": 0.0,
+    "exact_text_match_share_on_134": 0.10074626865671642,
+    "max_abs_rsyn_diff_on_134": 0.08716071839342104,
+    "spearman_between_scout_fs_zs_rsyn_on_134": 0.9359605911330049,
+    "same_rank_order_of_28_configs": false
+  },
+  "length_law_summary": {
+    "n_files": 48,
+    "spearman_48files_words_vs_exact_coll": -0.4641518350824467,
+    "pvalue_48files_words_vs_exact_coll": 0.0008903686187072709,
+    "spearman_48files_words_vs_anydup090": -0.41151939250633573,
+    "mocha_mean_words": 3.7917827298050137,
+    "cusqa_mean_words": 3.4400937887427996,
+    "rose_mean_words": 54.69,
+    "mocha_bin_avg_coll_rate": {
+      "1-3": 0.46716541978387366,
+      "4-6": 0.35149313962873285,
+      "7-10": 0.25211505922165817,
+      "11-20": 0.17391304347826084,
+      "21+": 0.16666666666666666
+    }
+  },
+  "expD_summary": {
+    "n_gen_cells": 12,
+    "rho_gen12_mean_icc_vs_abs_delta_mc": -0.32867132867132864,
+    "p_gen12": 0.2969041156887641,
+    "rho_rose6_mean_icc_vs_abs_delta_mc": -0.5428571428571429,
+    "p_rose6": 0.26570262390670546,
+    "rho_cfg_all_icc_vs_rsyn_gap": 0.575775621104533,
+    "p_cfg_all": 1.3648225584171706e-22,
+    "rho_cfg_rose72_icc_vs_rsyn_gap": 0.5121551225159175,
+    "p_cfg_rose72": 4.251839130819833e-06,
+    "rho_cfg_mocha168_icc_vs_rsyn_gap": 0.5430398712296457,
+    "p_cfg_mocha168": 2.855126058913338e-14
+  },
+  "rose_rhum_min": 0.46563243689680733,
+  "rose_rhum_max": 0.7053395581786367,
+  "mocha_rhum_min": 0.015418348731787303,
+  "mocha_rhum_max": 0.623495843884981
+}
