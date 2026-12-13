@@ -38,9 +38,8 @@ It isolates within-reference sensitivity of the synthetic side without improving
 \label{subsec:ablation}
 
 % P6.4
-In the ablation block of Table~\ref{tab:aggregation}, $\MCall$, $\RWMC$, $\SMC$ and $\SRWMC$ are 0.872, 0.535, 0.698 and 0.615 on MOCHA \GenQwen{} zs and 0.091, 0.091, 0.825 and 0.825 on RoSE, where all weights equal 1. % L608, L380, L381, L382, L620
+In the ablation block of Table~\ref{tab:aggregation}, $\MCall$, $\RWMC$, $\SMC$ and $\SRWMC$ are 0.872, 0.535, 0.698 ([0.588, 0.831]) and 0.615 on MOCHA \GenQwen{} zs and 0.091 ([$-0.042$, 0.287]), 0.091, 0.825 ([0.580, 0.888]) and 0.825 on RoSE, where all weights equal 1. % L608, L380, L381, L382, L620, X4, X11
 Weighting acts only where collisions exist, whereas stratification acts with or without them: the two rest on different assumptions (A1 and A2).
-Paired bootstrap 95\% CIs ($B{=}1{,}000$) cover all four cells in Table~\ref{tab:aggregation} (MOCHA $\SMC$ [0.588, 0.831]; RoSE [$-0.042, 0.287$] vs.\ [0.580, 0.888], $\Delta{=}+0.734$ [$+0.462, +0.832$]). % X4, X11
 Family-MC and intervals: Appendices~E and~F.
 
 % P6.5

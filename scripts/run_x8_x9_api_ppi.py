@@ -130,10 +130,17 @@ def main() -> int:
         ("qwen25_7b", "Qwen2.5-7B (4-bit)"),
         ("llama31_8b", "Llama-3.1-8B (4-bit)"),
         ("llama31_8b_bf16", "Llama-3.1-8B (bf16)"),
-        ("qwen25_32b", "Qwen2.5-32B"),
-        ("gemma2_27b", "Gemma-2-27B"),
-        ("mistral_24b", "Mistral-Small-24B"),
-        ("llama33_70b", "Llama-3.3-70B"),
+        ("gpt_oss_20b", "gpt-oss-20b (OpenAI)"),
+        ("gpt_oss_120b", "gpt-oss-120b (OpenAI)"),
+        ("gemma4_26b", "Gemma-4-26B-A4B (Google)"),
+        ("gemma4_31b", "Gemma-4-31B (Google)"),
+        ("gemma2_27b", "Gemma-2-27B (Google)"),
+        ("mistral_24b", "Mistral-Small-24B (Mistral)"),
+        ("qwen25_32b", "Qwen2.5-32B (Qwen)"),
+        ("llama33_70b", "Llama-3.3-70B (Llama)"),
+        ("vulcan_qwen38_27b", "Qwen3.8-27B (Vulcan)"),
+        ("vulcan_gpt_oss_120b", "gpt-oss-120b (Vulcan)"),
+        ("vulcan_gemma4_31b", "Gemma-4-31B (Vulcan)"),
         ("gpt_mini", "GPT mini"),
         ("claude_sonnet", "Claude Sonnet"),
         ("gemini_flash", "Gemini Flash"),
@@ -212,11 +219,26 @@ def main() -> int:
                     }
                 )
 
-    pd.DataFrame(t15_rows).to_csv(OUT_DIR / "x7_table15_matched500.csv", index=False)
-    pd.DataFrame(t17_rows).to_csv(OUT_DIR / "x8_table17_api_ppi.csv", index=False)
+    df_t15 = pd.DataFrame(t15_rows)
+    df_t17 = pd.DataFrame(t17_rows)
     df_x9 = pd.DataFrame(x9_rows)
+    df_t15.to_csv(OUT_DIR / "x7_table15_matched500.csv", index=False)
+    df_t17.to_csv(OUT_DIR / "x8_table17_api_ppi.csv", index=False)
     df_x9.to_csv(OUT_DIR / "x9_reliability_vs_efficiency.csv", index=False)
-    print(f"Saved X7 ({len(t15_rows)} rows), X8 ({len(t17_rows)} rows), X9 ({len(x9_rows)} rows)")
+    print(f"Saved X7 ({len(df_t15)} rows), X8 ({len(df_t17)} rows), X9 ({len(df_x9)} rows)")
+    print("\n=== TABLE 15 (X7): 5-Family Matched 500-Item Judge Reliability ===")
+    print(df_t15[["judge", "benchmark", "n_valid", "parse_fail_pct", "rho_human", "modal_share_pct", "norm_entropy"]].round(3).to_string(index=False))
+    print("\n=== TABLE 17 (X8): Power-Tuned PPI++ at n=20 and n=100 ===")
+    print(df_t17[df_t17["n"].isin([20, 100])][["benchmark", "judge", "n", "proxy_only_rmse", "human_only_rmse", "ppi_rmse", "power_tuned_rmse", "cov95_pct", "lambda_mean", "rmse_red_pct"]].round(3).to_string(index=False))
+    print("\n=== X9: Reliability vs. PPI++ Efficiency (n=100) ===")
+    s100 = df_x9[df_x9["n"] == 100]
+    print("  All 15 cells Spearman(rho_human, rmse_red_pct):", round(float(spearmanr(s100["rho_human"], s100["rmse_red_pct"])[0]), 3))
+    print("  All 15 cells Spearman(rho_human, lambda_mean): ", round(float(spearmanr(s100["rho_human"], s100["lambda_mean"])[0]), 3))
+    print("  All 15 cells Spearman(norm_entropy, rmse_red): ", round(float(spearmanr(s100["norm_entropy"], s100["rmse_red_pct"])[0]), 3))
+    for b, g in s100.groupby("benchmark"):
+        rv = float(spearmanr(g["rho_human"], g["rmse_red_pct"])[0])
+        bi = g["rmse_red_pct"].idxmax()
+        print(f"  [{b}] Spearman(rho, rmse_red)={rv:.3f} | best={g.loc[bi, 'judge']} ({g.loc[bi, 'rmse_red_pct']:.1f}% RMSE red, lambda={g.loc[bi, 'lambda_mean']:.2f})")
     return 0
 
 

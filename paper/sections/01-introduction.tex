@@ -19,7 +19,7 @@ MC rests on two untested assumptions:
 % P1.4
 Collisions and aggregation each move MC in released data (Figure~\ref{fig:teaser}).
 Removing colliding references lowers MC for 2 of 6 MOCHA generators (Qwen3-30B zero-shot: 0.872 to 0.541) and raises it for 4 of 6; on CUS-QA it moves MC by at most 0.014 despite 28.1--69.2\% collisions. % L009, L012, L1763, L1764, L1765, L222, L223
-Controlled injections of adjacent-level collisions ($R{=}200$) raise MC on 5 of 6 MOCHA generators in the forward direction (Llama~3.3~70B fs: 0.730 to 0.790; Llama~4~Scout fs: $+0.192$) and lower it on all 6 in reverse, while reliability weighting neutralizes both shifts. % X1
+Controlled injections of adjacent-level collisions across all six MOCHA generators ($R=200$) raise median MC on 5 of 6 generators under forward collapse ($\ell{\to}\ell{+}1$, up to $+0.192$) and lower it on all 6 under reverse collapse ($\ell{+}1{\to}\ell$). % X1
 Collisions thus make MC unreliable in direction and size; where noise raises it, the score improves, not the evaluation.
 On RoSE, with 0--1\% collisions, aggregation alone moves Qwen3-30B zero-shot from 0.091 (pooled) to 0.825 (reference-stratified), and three of six generators move the other way. % L217, L218, L380, L382, L541
 

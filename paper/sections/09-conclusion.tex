@@ -3,9 +3,9 @@
 \label{sec:conclusion}
 
 % P9.1
-Synthetic meta-evaluation promises scalability, not validity.
-Collisions make MC unreliable in direction and size: removing them lowers MC for 2/6 MOCHA generators and raises it for 4/6, while controlled injections move MC in both directions. % L1763, L1764, X1
-Estimand choice matters equally (RoSE: 0.091 pooled vs.\ 0.825 stratified; 3/6 generators move downward, persisting under matched within-source human ratings). % L380, L382, L541, X5
+Synthetic meta-evaluation offers scalability, not validity.
+Collisions make MC unreliable in direction and size: filtering lowers MC for 2 of 6 MOCHA generators and raises it for 4 of 6, while forward adjacent-collapse injections raise MC on 5 of 6 and reverse collapses lower all 6. % L1763, L1764, X1
+The estimand matters too (RoSE: 0.091 pooled vs.\ 0.825 stratified; 2 of 3 decreases exceed bootstrap noise and all 3 persist under a within-source human side). % L380, L382, L541, X5, X11
 % P9.2
-Collision audits, reference-level estimation, and low-budget human calibration are complementary checks, not certificates: power tuning cuts RMSE by 8.3--14.6\% on MOCHA but loses in three small-judge cells. % L1748, L1749, L1743
-Reliability should rest on stated assumptions, controlled interventions, and statistical uncertainty rather than agreement scores alone.
+Collision audits, reference-level estimation and human-grounded calibration are checks, not certificates: power-tuned PPI++ cuts MOCHA RMSE by 16.7--28.2\% across five open-weight judge families (8.4\% on \SEAHORSEVI with Gemma-2-27B; efficiency tracks alignment, $\rho=0.961$), yet loses in weak small-budget cells. % X7, X8, X9
+Reliability must rest on stated assumptions, interventions and uncertainty, not agreement scores alone.

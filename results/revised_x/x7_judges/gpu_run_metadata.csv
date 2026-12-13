@@ -1,0 +1,12 @@
+tag,model_id,precision,benchmark,n_items,n_valid,rho_human,modal_share_pct,elapsed_sec,gpu_name
+qwen25_7b,Qwen/Qwen2.5-7B-Instruct,4bit_nf4,mocha,500,500,0.7715162108987615,36.4,9.9,NVIDIA A100-SXM4-40GB
+llama31_8b,NousResearch/Meta-Llama-3.1-8B-Instruct,4bit_nf4,mocha,500,498,0.6277385031366364,39.75903614457831,10.5,NVIDIA A100-SXM4-40GB
+mistral_24b,mistralai/Mistral-Small-24B-Instruct-2501,4bit_nf4,mocha,500,500,0.7567086823698489,31.8,20.1,NVIDIA A100-SXM4-40GB
+mistral_24b,mistralai/Mistral-Small-24B-Instruct-2501,4bit_nf4,summeval,500,500,0.3914938548921943,45.4,35.4,NVIDIA A100-SXM4-40GB
+mistral_24b,mistralai/Mistral-Small-24B-Instruct-2501,4bit_nf4,seahorse_vi,500,500,0.4047197967223446,35.2,40.6,NVIDIA A100-SXM4-40GB
+gpt_oss_20b,openai/gpt-oss-20b,prequant_native,mocha,500,499,0.7237724138076507,59.91983967935872,431.1,NVIDIA A100-SXM4-40GB
+gpt_oss_20b,openai/gpt-oss-20b,prequant_native,summeval,500,476,0.377904274914338,35.50420168067227,671.5,NVIDIA A100-SXM4-40GB
+gpt_oss_20b,openai/gpt-oss-20b,prequant_native,seahorse_vi,500,430,0.3537390263549071,47.906976744186046,711.7,NVIDIA A100-SXM4-40GB
+gemma2_27b,unsloth/gemma-2-27b-it-bnb-4bit,prequant_native,mocha,500,500,0.7585401200062301,39.2,61.6,NVIDIA A100-SXM4-40GB
+gemma2_27b,unsloth/gemma-2-27b-it-bnb-4bit,prequant_native,summeval,500,500,0.47748656961092373,50.4,81.9,NVIDIA A100-SXM4-40GB
+gemma2_27b,unsloth/gemma-2-27b-it-bnb-4bit,prequant_native,seahorse_vi,500,500,0.46006278850571786,41.199999999999996,83.6,NVIDIA A100-SXM4-40GB

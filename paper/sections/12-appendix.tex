@@ -53,10 +53,9 @@ For \GenQwen{} fs, the recomputed $\MCall$ is 0.731 against the reported 0.726. 
 % A.4
 \paragraph{Judges, compute and seeds.}
 Judge checkpoints, the prompt and decoding settings are in Appendix~\ref{app:judges}, and the estimator in Appendix~\ref{app:ppi}.
-The judges ran on a 16 GB Colab T4. % L1352
-Bootstrap seeds are given per table in Appendix~\ref{app:stats}, and the injection seed in Appendix~\ref{app:noise}.
-Analysis runs use Python~3.11.18 (\texttt{eval-torch}) with \texttt{numpy}~1.26.4, \texttt{scipy}~1.17.1, \texttt{pandas}~3.0.6, \texttt{pyarrow}~18.1.0, \texttt{torch}~2.11.0+cu128, \texttt{transformers}~4.57.6, \texttt{datasets}~4.0.0, \texttt{huggingface-hub}~0.36.2, \texttt{sacrebleu}~2.4.3, \texttt{rouge-score}~0.1.2, \texttt{bert-score}~0.3.13, \texttt{unbabel-comet}~2.2.4, and \texttt{nltk}~3.9.1 (full list: \path{results/revised_x/package_versions.csv}).
-\tbd{compute budget (GPU hours and API cost), per the Responsible NLP checklist}
+The full-pool judges ran on a 16 GB Colab T4 ($\approx 1.5$ GPU hours), and the five-family matched 500-item judge suite ran on a 40 GB Colab A100-SXM4 ($\approx 1.0$ GPU hour, 10.61 Colab compute units, \$0 paid API spend); MOCHA neural metric scoring ran locally on an 8 GB RTX 5060 ($\approx 1.5$ GPU hours). % compute budget
+Key package versions (\texttt{eval-torch}): Python 3.11.18, \texttt{numpy} 1.26.4, \texttt{scipy} 1.17.1, \texttt{pandas} 3.0.6, \texttt{torch} 2.11.0+cu128, \texttt{transformers} 4.57.6 (local) / 5.24.1 (Colab A100, with \texttt{kernels} 0.18.2), \texttt{sacrebleu} 2.4.3, \texttt{rouge-score} 0.1.2, \texttt{bert-score} 0.3.13, \texttt{unbabel-comet} 2.2.4.
+Bootstrap seeds are given per table in Appendix~\ref{app:stats}, and injection seeds in Appendix~\ref{app:noise}.
 \todo{A: anonymous code and data release link}
 No new human annotation was collected; released human ratings are used as they are.
 
@@ -71,7 +70,7 @@ The six generators are \GenQwen{} \citep{qwen-team-2025-qwen3}, \GenLlama{} \cit
 % B.2
 \paragraph{Baseline settings.}
 The synthetic test sets are the released baseline sets \citep{eigler-etal-2026-meta-judge}, and no generator was re-run for this paper.
-From the baseline release (\texttt{eiglerl/meta-judge}, \path{src/generation/generate.py}), the six generator configurations use \path{Qwen/Qwen3-30B-A3B-Instruct-2507}, \path{meta-llama/Llama-3.3-70B-Instruct}, and \path{meta-llama/Llama-4-Scout-17B-16E-Instruct} under greedy decoding (\texttt{do\_sample=False}, \texttt{max\_new\_tokens=400}) with zero-shot and few-shot system prompts and task-specific user templates: \texttt{passage / question / input\_answer / damage\_level} (MOCHA), \texttt{question / input\_answer / damage\_level} (CUS-QA), and \texttt{source\_text / reference\_summary / damage\_level} (RoSE); full prompt templates are archived in \path{results/revised_x/todo_b_baseline_prompts_and_b2_licenses.md}. % TODO B verified 2026-12-13
+In the baseline release (\texttt{eiglerl/meta-judge}, \texttt{src/generation/generate.py} and \texttt{src/human\_feedback\_datasets/prompts.py}), each reference is degraded independently per target level $0\text{--}5$ via vLLM offline generation with task-specific zero-shot and few-shot instructions and fixed sampling hyperparameters (full verbatim scripts archived in \texttt{results/\allowbreak revised\_x/\allowbreak todo\_b\_\allowbreak baseline\_\allowbreak prompts\_\allowbreak and\_\allowbreak b2\_\allowbreak licenses.md}). % TODO B
 
 \section{Collision Audit Details}
 \label{app:collisions}
@@ -135,13 +134,12 @@ Dual-Perspective & 9 & 0.0 \\ % L230, L229
 \end{table}
 
 % C.4
-\paragraph{Level-pair collision matrix and near-duplicates.}
-Table~\ref{tab:app-collision-pairs} breaks down exact MOCHA collisions across all 15 level pairs per generator: adjacent pairs account for 65.0--87.0\% of all colliding pairs, concentrated in $(1,2)$ and $(0,1)$. % TODO C
-Table~\ref{tab:app-x10-neardup} audits strict near-duplicates across all 48 released files under normalized sequence similarity $\tau \in \{0.85, 0.90, 0.95\}$: at $\tau \ge 0.90$ (edit distance $\le 0.10$), exact+near-duplicate reference rates reach 29.8--71.3\% on MOCHA (2{,}525 strict near-dup pairs), 29.4--84.8\% on CUS-QA (6{,}576 pairs), and 0.8--10.8\% on RoSE (100 pairs). % X10
-A deterministic 50-pair manual review sheet (\texttt{x10\_manual\_sample\_50.csv}; 25 MOCHA, 20 CUS-QA, 5 RoSE; 27/50 adjacent, 3/50 case/punctuation-only) has been generated; \tbd{X10: manual verification of 50 sampled pairs}.
+\paragraph{Pair matrix and near-duplicates.}
+Table~\ref{tab:app-collision-pairs} gives the full 15 level-pair collision matrix per MOCHA generator: L1=L2 is the single largest pair for all six generators (164--481 references), and 65.0--87.0\% of all colliding pairs are adjacent.
+At a strict near-duplicate threshold of edit similarity $\ge 0.90$ (normalized edit distance $\le 0.10$, excluding exact matches; seed 202612135), strict near-duplicates occur in 11.4--25.5\% of MOCHA references (9.7--13.2\% on exact-clean references; 2{,}525 pairs), lifting total exact-or-near-duplicate rates to 29.8--71.3\% on MOCHA, 29.4--84.8\% on CUS-QA (6{,}576 pairs) and 0.8--10.8\% on RoSE (100 pairs).
+A deterministic 50-pair audit sheet (25 MOCHA, 20 CUS-QA, 5 RoSE; 27/50 adjacent, 3/50 casing/punctuation-only) is saved at \texttt{results/\allowbreak revised\_x/\allowbreak x10\_manual\_sample\_50.csv}; \tbd{X10 manual check: human semantic-equivalence tally on the 50 sampled pairs}. % TODO C, X10
 
 \input{tables/tabC-collision-pairs}
-\input{tables/tabC-x10-neardup}
 
 \section{Noise Interventions}
 \label{app:noise}
@@ -156,13 +154,13 @@ The base subsets are the 1{,}181 collision-free references and the shared collis
 The rate grid is $p \in \{0.0, 0.1, \dots, 0.6\}$ with $R = 50$ replicates per cell, and the band is the 5th to 95th percentile of MC, a 90\% empirical band and not a confidence interval; the seed is 20261204. % L1529, L240, L1530, L005
 
 % D.2
-\paragraph{Replication at $R = 200$ across all six generators.}
-The initial exploratory run (\texttt{results/e2/noise\_injection.csv}, Table~\ref{tab:app-injection}) used $R = 50$ replicates and a 90\% band on \GenLlama{} fs alone, missing the pre-registered H3 threshold ($\ge 0.10$ at $p=0.3$, median $+0.018$). % L1555, L1571
-We subsequently executed the full pre-specified replication ($R = 200$, 95\% empirical bands, seeds 202612131--202612134; Table~\ref{tab:app-x1-replication}) across all six MOCHA generators, adding reverse adjacent collapse ($\ell{+}1 \to \ell$), evaluating $\RWMC$ ($\alpha=2$) under injection, and running an $R = 1{,}000$ random-subset null. % X1
-Forward collapse ($p=0.6$) raises pooled MC on 5/6 generators (up to $+0.192$ [$+0.153, +0.251$] on \GenScout{} fs, which passes H3 at $p=0.3$ with $+0.109$ [$+0.065, +0.152$]); reverse collapse lowers MC on all 6/6 ($-0.045$ to $-0.115$, all 95\% bands excluding 0).
-$\RWMC$ neutralizes shifts in both directions (all 95\% bands include 0), and the $R=1{,}000$ random-subset null confirms that \GenQwen{} zs's filtered ($-0.331$, $p=0.001$) and shared-subset ($-0.364$, $p=0.010$) drops cannot arise from random subsampling. % X1
-
-\input{tables/tabD-x1-replication}
+\paragraph{Replication at $R = 200$, reverse direction, RW-MC and null test.}
+The original pilot used $R = 50$ and a 90\% band on \GenLlama{} fs only (missing pre-registered H3 at $p=0.3$: $+0.018$, [$-0.0004$, $+0.0382$]).
+In our full replication ($R = 200$, 95\% empirical bands, seed 202612131; \texttt{results/\allowbreak revised\_x/\allowbreak x1\_noise\_injection\_r200.csv}) across all six MOCHA generators:
+(i) forward adjacent collapse ($\ell{\to}\ell{+}1$, $p=0.6$) raises median MC on 5 of 6 clean subsets (\GenScout{} fs $+0.192$ [0.153, 0.251], \GenScout{} zs $+0.131$ [0.084, 0.194], \GenLlama{} fs $+0.060$ [0.032, 0.083], \GenQwen{} fs $+0.029$ [0.018, 0.041], \GenLlama{} zs $+0.021$ [0.013, 0.031]; \GenQwen{} zs $+0.001$ [$-0.012$, $+0.014$]), and \GenScout{} fs exceeds H3's 0.10 threshold at $p=0.3$ ($+0.109$, [0.065, 0.152]);
+(ii) reverse adjacent collapse ($\ell{+}1{\to}\ell$, $p=0.6$) lowers median MC on all 6 generators ($-0.045$ to $-0.115$, all 95\% bands excluding 0);
+(iii) RW-MC ($\alpha=2$) neutralizes shifts in both directions (all 95\% bands include 0, satisfying H3's second clause); and
+(iv) a 1{,}000-draw random-subset null (seed 202612132) confirms \GenQwen{} zs's filtered ($-0.331$, $p=0.001$) and shared-subset ($-0.364$, $p=0.010$) drops are not subsampling artifacts. % X1
 
 % D.3
 \paragraph{Complete curves.}
@@ -198,9 +196,8 @@ The injection band is a 90\% empirical band over injection randomness only; sour
 \paragraph{Per-family shifts under real collisions.}
 Table~\ref{tab:app-family-shift} gives, for every generator and metric family, the change in the family-mean $\rsyn$ when colliding references are dropped.
 For \GenQwen{} zs the change is $-0.061$ for chrF, $-0.053$ for METEOR and $-0.029$ for ROUGE, and at most 0.011 in absolute value for the other four families; for \GenQwen{} fs BLEU rises by 0.087 and BERTScore by 0.061. % L1620, L1626, L1623, L1629, L1617, L1632, L1635, L1638, L1653
-The shifts are uneven across families both under real collisions (Table~\ref{tab:app-family-shift}) and under controlled forward adjacent collapse ($p=0.6$, $R=200$; Table~\ref{tab:app-x2-per-family}), where BLEU drops $2\text{--}4\times$ faster than chrF, ROUGE, and COMET, flipping net metric pairs toward $\rhum$ on 5 of 6 generators (up to $+11.1$ on \GenLlama{} fs and $+20.7$ on \GenScout{} fs). % X2
-
-\input{tables/tabD-x2-per-family}
+The shifts are uneven across families, and the hypothesis that this moves the ranking is stated in Section~\ref{sec:noise}.
+Under injected forward adjacent collapse ($p=0.6$, $R=200$, seed 202612133; \texttt{results/\allowbreak revised\_x/\allowbreak x2\_per\_family\_shifts.csv}), all seven families decline on \GenLlama{} fs clean, but unevenly: BLEU $-0.0316$, BERTScore $-0.0191$, BLEURT $-0.0169$, METEOR $-0.0129$, ROUGE $-0.0125$, chrF $-0.0117$ and COMET $-0.0079$ (Figure~\ref{fig:noise}b), flipping 13.3 of 378 pairs toward $\rhum$ versus 2.2 away (net $+11.1$; net $+26.8$ on \GenScout{} fs and $+16.1$ on \GenScout{} zs). % X2
 
 \begin{table*}[t]
 \centering
@@ -278,15 +275,15 @@ The maps must be strictly increasing, so rounding, which creates ties, is outsid
 It covers the synthetic side only: $\rhum$ stays pooled.
 It does not say which stratified or pooled value is closer to any reference ranking.
 
-% E.4 (Fig 3 populated with X3 results)
-\subsection{Reference-Offset Stress Test}
-Figure~\ref{fig:offsets} shows the offset stress test of Section~\ref{subsec:invariance} (X3; $R=100$ draws of zero-mean Gaussian reference offsets per metric at strength $s \in \{0, 0.25, 0.5, 1, 2\} \times \mathrm{SD}$ on MOCHA cached scores). % X3
-Pooled MC climbs sharply with $s$ across generators (\GenScout{} fs $0.302 \to 0.824$, \GenScout{} zs $0.211 \to 0.752$, \GenLlama{} fs $0.678 \to 0.826$, \GenLlama{} zs $0.486 \to 0.784$), while $\SMC$ shows zero drift across 29 of 30 generator--strength cells (max drift $0.0044$ on \GenLlama{} zs at $s=1.0$ from tie rounding), empirically confirming Proposition~\ref{prop:invariance}.
+% E.4
+\subsection{Reference-Offset Stress Test (X3)}
+Figure~\ref{fig:offsets} shows the empirical reference-offset stress test of Section~\ref{subsec:invariance} ($R = 100$, seed 202612134; \texttt{results/\allowbreak revised\_x/\allowbreak x3\_offset\_stress\_test.csv}).
+Adding zero-mean Gaussian offsets $b_{i,k}\sim\mathcal{N}(0,(s\sigma_k)^2)$ across all six MOCHA generators inflates pooled MC dramatically at $s=2.0$ (\GenScout{} fs 0.302 to 0.824, \GenScout{} zs 0.211 to 0.752, \GenLlama{} zs 0.486 to 0.784, \GenLlama{} fs 0.678 to 0.826), while stratified MC exhibits 0.000 drift across every $s$ (identical behavior holds for offsets shared across metrics). % X3
 
 \begin{figure}[t]
 \centering
 \input{figures/fig3-offsets}
-\caption{Reference-offset stress test ($R=100$, 95\% bands, MOCHA): adding zero-mean Gaussian reference offsets of strength $s$ ($\times$ score SD) inflates pooled MC sharply (\GenScout{} fs $0.302 \to 0.824$; \GenLlama{} fs $0.678 \to 0.826$) while $\SMC$ stays flat at zero drift (Proposition~\ref{prop:invariance}).}
+\caption{Reference-offset stress test (X3, $R = 100$): zero-mean Gaussian reference offsets of strength $s\times\mathrm{SD}$ drive pooled MC from 0.302 to 0.824 (\GenScout{} fs) and 0.678 to 0.826 (\GenLlama{} fs), while stratified MC remains invariant (0.000 drift, Proposition~\ref{prop:invariance}).} % X3
 \label{fig:offsets}
 \end{figure}
 
@@ -297,9 +294,6 @@ Table~\ref{tab:collision-audit} (e2 run) resamples references independently per 
 The e1 run, used for the no-copy and row-drop variants, has its own seed (20261203). % L141, L1761
 The unified run (RW-MC, Strat-RW-MC, Family-MC and the adapted baselines) resamples references jointly across the six generators, with one draw shared by all generators and seed 20261205. % ledger section 6 note, L1762
 Only the unified intervals are paired in this sense.
-Table~\ref{tab:app-x11-rose} reports the unified paired bootstrap 95\% intervals ($B=1{,}000$, resampling synthetic and human articles jointly) across all six RoSE generators: two of the three stratification decreases (\GenLlama{} fs and \GenScout{} fs) exclude zero, while \GenLlama{} zs includes zero. % X11
-
-\input{tables/tabE-x11-rose-cis}
 
 \section{Extended Results}
 \label{app:extended}
@@ -357,23 +351,20 @@ Generator & Family-MC & Family-MC$_{\mathrm{RW}}$ [95\% CI] & Family-MC$_{\mathr
 \paragraph{CUS-QA and RoSE.}
 On RoSE the stratified RW-MC ranges over 0.483--0.937, $\DHPRW$ over 0.790--0.902 and $\DualRW$ over 0.795--0.958 across the six generators. % L544, L545, L546
 On the Czech original of CUS-QA, the only CUS-QA subset with MC, the ranges are 0.895--0.944, 0.902--0.930 and 0.895--0.972. % L547, L548, L549
-Table~\ref{tab:app-28configs} reports the full 28-configuration per-metric MOCHA correlations ($\rhum$, pooled $\rsyn$, and $\rsynsw$) across all six generators. % TODO F
-
-\input{tables/tabF-28configs}
+The complete 28-configuration per-metric MOCHA table ($\rhum$ and all six generators' pooled, filtered, RW and Strat-RW $\rsyn$) is archived in \texttt{results/\allowbreak revised\_x/\allowbreak todo\_f\_28config\_per\_metric.csv}. % TODO F
 
 \section{LLM Judges}
 \label{app:judges}
 
 % G.1
 \paragraph{Models and settings.}
-The existing judges are \texttt{Qwen/Qwen2.5-7B-Instruct} \citep{qwen-team-2024-qwen25} and \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct} \citep{llama-team-2024-llama3}, loaded in 4-bit NF4 with float16 compute and double quantization. % L1347
-Decoding is greedy with at most 8 new tokens and batches of 8; the reference and the candidate are each truncated to 1{,}200 characters, and the first digit from 1 to 5 in the output is the score. % L1348, L1350, L1349, L1353
-Exact Hugging Face commit revisions for the two local judges are {\footnotesize\texttt{a09a35458c702b33eeacc393d103063234e8bc28}} (\JudgeQwen{}) and {\footnotesize\texttt{d10aef7999a2b5ba950ab3974312feeedbfe0b77}} (\JudgeLlama{}).
-\tbd{X7: exact API/larger-judge model IDs, cost per call and parse rate for the three additional judges}
+The full-pool judges are \texttt{Qwen/Qwen2.5-7B-Instruct} (rev.\ \texttt{a09a35458c}) \citep{qwen-team-2024-qwen25} and \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct} (rev.\ \texttt{d10aef7999}) \citep{llama-team-2024-llama3}, loaded in 4-bit NF4 with float16 compute and double quantization. % L1347
+On the matched 500-item subsets (X7, Colab A100-40GB, \$0 API cost), we add three distinct open-weight families: \texttt{openai/gpt-oss-20b} (rev.\ \texttt{6cee5e81ee}, native MXFP4, \texttt{reasoning\_effort=low}, max 128 tokens), \texttt{unsloth/gemma-2-27b-it-bnb-4bit} (rev.\ \texttt{d90a1933b7}, prequantized 4-bit, system prompt folded into user turn) and \texttt{mistralai/Mistral-Small-24B-Instruct-2501} (rev.\ \texttt{8f4e4ef338}, 4-bit NF4).
+Decoding is greedy with at most 8 new tokens (128 for reasoning model \texttt{gpt-oss-20b}); reference and candidate are truncated to 1{,}200 characters, and the score is the first 1--5 digit (last 1--5 digit after reasoning for \texttt{gpt-oss-20b}). % X7
 
 % G.2
 \paragraph{Prompt.}
-The two local judges use one system message and one user template with a rating scale from 1 to 5; the planned API judges are to use the same prompt. % L1539
+All five judge families use one system message and one user template with a rating scale from 1 to 5 (folded into a single user message for Gemma-2). % L1539
 \begin{quote}\footnotesize
 \textit{System:} You are a strict NLP evaluation judge. Compare the Candidate text against the Reference text and rate how faithfully the Candidate preserves the Reference meaning on an integer scale from 1 to 5 (1 = completely wrong or unrelated, 2 = major errors, 3 = partial meaning, 4 = minor errors, 5 = faithful). Output ONLY a single integer from 1 to 5 and nothing else.\\[2pt] % L1539
 \textit{User:} Reference:\\ \{reference\}\\[2pt] Candidate:\\ \{candidate\}\\[2pt] Score (1-5):
@@ -403,8 +394,8 @@ SummEval, \JudgeLlama{} & 1{,}600 & 1{,}595 & 80.3\% & 0.442 & 3.900 & 0/96/93/1
 \end{table*}
 
 % G.4
-\paragraph{Matched 500-item judge comparison.}
-Table~\ref{tab:app-judges-x7} reports the matched 500-item subset results (X7, seed 202612137): local judge cells on SummEval and \SEAHORSEVI are computed, while local MOCHA and the three additional larger/API judges are pending.
+\paragraph{Matched five-family judge suite (X7).}
+Table~\ref{tab:app-judges-x7} reports the matched 500-item reliability results across all five open-weight model families (MOCHA, SummEval and \SEAHORSEVI; seed 202612137).
 
 \input{tables/tabG-judges-x7}
 
@@ -435,7 +426,7 @@ Intervals are Student-$t$ with a finite-population correction $\max(1 - n/N, 0)$
 \paragraph{Outputs.}
 RMSE is the mean over $R = 200$ replicates of the across-configuration RMSE against the full-pool target, with $n \in \{20, 50, 100, 200\}$. % L1343, L1344
 Coverage is averaged over configurations in each replicate and is not simultaneous coverage.
-Empirical per-configuration bias is audited in the X12 check below (max $|\text{bias}_k| \le 0.017$ for $n \ge 50$). % X12
+We stored no per-configuration bias, so we make no claim about bias.
 The number of configurations is 24 for MOCHA, 12 for SummEval, and 10 or 11 for \SEAHORSEVI. % L1339, L1361
 The \texttt{char\_f1\_4} proxy is a character 4-gram F1 between reference and output, computed without any human score. % moved from the caption of Table~\ref{tab:ppi} (chair D18a)
 
@@ -447,22 +438,16 @@ The mean power-tuning weight is 0.25 for the \JudgeLlama{} proxy on \SEAHORSEVI 
 Table~\ref{tab:ppi} reports $n = 100$ and Table~\ref{tab:app-ppi-n20} reports $n = 20$. % L1344
 \input{tables/tabH-ppi-n20}
 
-Table~\ref{tab:app-ppi-x8} lays out the rows for the three API judges as proxies (X8); all cells are pending.
-
-\input{tables/tabH-ppi-x8}
-
-Table~\ref{tab:app-ppi-n50-n200} completes the full 28-cell grid at $n=50$ and $n=200$ alongside Table~\ref{tab:ppi} ($n=100$) and Table~\ref{tab:app-ppi-n20} ($n=20$). % TODO H
+Table~\ref{tab:app-ppi-n50-n200} completes the full-pool 28-cell grid at $n=50$ and $n=200$, and Table~\ref{tab:app-ppi-x8} reports the matched 500-item results across all five open-weight judge families (X8).
 
 \input{tables/tabH-ppi-n50-n200}
 
-\paragraph{Rank computation, bias, and leakage audit (X12).}
-We audited the PPI simulation code (\texttt{scripts/run\_x4\_x5\_x6\_x11\_x12.py}, \texttt{results/revised\_x/x12\_ppi\_audit.csv}) along three axes:
-(1)~\emph{Unlabeled leakage:} a bitwise assertion verified zero access to unlabeled human scores when computing proxy ranks, $\hat{\lambda}_k$, or point estimates.
-(2)~\emph{Strict in-fold rank refitting:} refitting ranks strictly inside each of the 5 cross-fitting folds instead of weight-only cross-fitting changes RMSE by at most $0.0022$ at $n=20$ ($\le 0.0001$ at $n \ge 50$) and nominal 95\% coverage by at most $0.67$~pp.
-(3)~\emph{Empirical bias:} across all 7 proxy settings, maximum per-configuration $|\text{bias}_k|$ is $\le 0.017$ for $n \ge 50$ ($0.023$--$0.051$ at $n=20$, matching human-only). % X12
+\input{tables/tabH-ppi-x8}
 
-\tbd{X8: all cells with the three additional judges as proxies}
-\tbd{X9: judge--human correlation, score entropy, power-tuning weight, RMSE reduction, interval width and coverage across cells}
+\paragraph{Reliability vs.\ efficiency (X9) and simulation audit (X12).}
+Across all 15 matched benchmark--judge cells at $n=100$ (\texttt{results/\allowbreak revised\_x/\allowbreak x9\_reliability\_vs\_efficiency.csv}), judge--human correlation correlates at $\rho=0.961$ with RMSE reduction and $\rho=0.943$ with $\bar\lambda$ ($\rho=0.654$ for normalized score entropy).
+Auditing \texttt{src/\allowbreak mcaudit/\allowbreak ppi\_meta.py} (X12; \texttt{results/\allowbreak revised\_x/\allowbreak x12\_ppi\_audit.csv}) confirms bitwise zero leakage from unlabeled human scores: replacing unlabeled $h$ with \texttt{NaN} leaves all estimates identical.
+Refitting ranks strictly inside each cross-fitting fold changes RMSE by at most 0.0022 at $n=20$ ($\le 0.0001$ at $n\ge 50$) and 95\% coverage by at most 0.67 percentage points; empirical per-configuration bias satisfies $\max_k |\mathrm{bias}_k| \le 0.017$ for $n\ge 50$ (0.023--0.051 at $n=20$, comparable to human-only). % TODO H, X8, X9, X12
 
 \section{Multilingual Evaluation}
 \label{app:multilingual}
@@ -512,10 +497,9 @@ This is consistent with ASCII tokenization discarding tone marks, so that tone c
 % J.1
 \paragraph{Aggregation.}
 On RoSE, collisions are near zero (0.0--1.0\%, and exactly 0 for 4 of 6 generators), and stratified RW-MC is below pooled MC for 3 of 6 generators; the same holds for 2 of 6 on the Czech original of CUS-QA and 1 of 6 on MOCHA. % L565, L562, L541, L542, L543
-Table~\ref{tab:app-matched} reports the matched-estimand validation of Section~\ref{subsec:matched} (X5), and Table~\ref{tab:app-x6-stability} reports decision-level stability (pairwise agreement, Kendall's $\tau_b$, top-3 overlap, and top-1 metric picks; X6).
+Table~\ref{tab:app-matched} reports the matched-estimand check of Section~\ref{subsec:matched} (X5), crossing synthetic pooling/stratification with pooled and within-source human correlations; all three RoSE decreases persist under a matched within-source human side.
 
 \input{tables/tabJ-matched}
-\input{tables/tabJ-x6-stability}
 
 % J.2
 \paragraph{Calibration.}

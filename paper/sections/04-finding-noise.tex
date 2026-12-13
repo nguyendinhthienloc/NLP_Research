@@ -24,8 +24,9 @@ DHP \citep{wang-etal-2025-dhp} shows 0--1\% over four splits, and Dual-Perspecti
 Collisions concentrate in short-text question answering (Appendix~\ref{app:collisions}).
 
 % P4.3
-Exact collisions do not exclude semantic drift: RoSE has near-zero collisions and high mean adjacent edit distance (0.822--0.891), making A1 an unlikely, not excluded, cause of its low pooled MC (Section~\ref{sec:aggregation}). % L233, L234, L235
-Adding near-duplicates at similarity $\tau \ge 0.90$ (edit distance $\le 0.10$) lifts affected reference rates across all 48 files to 29.8--71.3\% on MOCHA, 29.4--84.8\% on CUS-QA, and 0.8--10.8\% on RoSE (Appendix~\ref{app:collisions}; \tbd{X10: 50-pair manual check}). % X10
+Exact collisions do not exclude semantic drift.
+RoSE has near-zero collisions and a large mean normalized edit distance between adjacent levels (0.822--0.891), so A1 is an unlikely, not excluded, cause of its low pooled MC (Section~\ref{sec:aggregation}). % L233, L234, L235
+At a strict near-duplicate threshold of edit similarity $\ge 0.90$ (normalized edit distance $\le 0.10$, excluding exact matches), total exact-or-near-duplicate references rise to 29.8--71.3\% on MOCHA, 29.4--84.8\% on CUS-QA and 0.8--10.8\% on RoSE (Appendix~\ref{app:collisions}). % X10
 
 \subsection{High Meta-Correlation Can Conceal Invalid Labels}
 \label{subsec:conceal}
@@ -46,32 +47,31 @@ Only \GenQwen{} zs has a change from $\MCall$ to $\MCinter$ whose interval exclu
 % P4.6
 By $\MCall$ the top generator is \GenQwen{} zs, by $\MCfilt$ \GenQwen{} fs (0.807), and \GenQwen{} zs moves from rank 1 to rank 3. % L147, L148, L150
 These are point-estimate ranks: the $\MCall$ intervals of the two Qwen3-30B generators overlap. % L010, L011, L025, L026, L103
-These rank shifts alter practical metric choice: on \GenQwen{} zs, filtering disagrees with pooled ranking on 20.4\% of metric pairs while doubling top-3 human overlap from 0.33 to 0.67 (Appendix~\ref{app:robustness}). % X6
+Decision-level checks confirm practical impact: on MOCHA \GenQwen{} zs, filtering disagrees on 20.4\% of metric pairs while doubling top-3 human overlap ($0.333\to 0.667$); on RoSE \GenQwen{} zs, pooled MC picks ROUGE-2 (0/3 top-3 human overlap) whereas stratified picks chrF (3/3 overlap, 83.3\% vs.\ 53.0\% pairwise agreement). % X6
 
 \subsection{Controlled Intervention: When Adding Noise Improves Evaluation}
 \label{subsec:intervention}
 
 % P4.7
-We inject collision-type noise into cached score tensors of all six MOCHA collision-free subsets ($R = 200$, 95\% empirical bands; Appendix~\ref{app:noise}). % X1
-Four mechanisms edit a share $p \in [0, 0.6]$ of references: forward ($\ell \to \ell{+}1$) and reverse ($\ell{+}1 \to \ell$) adjacent collapse, random swap, and level-0 copy.
-Adjacent collapse mirrors real data (65.0--87.0\% of colliding pairs are adjacent; Appendix~\ref{app:collisions}), and because scores are text-hashed, copying a score vector equals a text duplicate across all 28 deterministic configurations. % L1323
+We test whether adding noise raises MC by editing cached scores on each generator's collision-free subset (e.g.\ \GenLlama{} fs: 1{,}181 references, baseline $\MC=0.730$; $R=200$, 95\% bands over injection randomness; Appendix~\ref{app:noise}). % L238, L239, X1
+Four mechanisms each edit a share $p$ of references: forward adjacent collapse ($\ell{\to}\ell{+}1$), reverse collapse ($\ell{+}1{\to}\ell$), random swap and level-0 copy.
+Adjacent collapse mirrors real data (65.0--87.0\% of colliding pairs are adjacent; Appendix~\ref{app:collisions}), and copied score vectors match text duplicates for deterministic metrics. % L1528, L1529, L1766, L1767, L1323
 
 \begin{figure}[t]
 \centering
 \input{figures/fig2-noise}
-\caption{Controlled injection ($R{=}200$, 95\% band, \GenLlama{} fs clean, 1{,}181 refs): (a)~forward collapse raises MC (0.730$\to$0.790), reverse lowers it (0.614), swap/copy stay flat; (b)~per-family $\Delta\rsyn$ at $p{=}0.6$ drops unevenly (BLEU $-0.032$ vs.\ COMET $-0.008$).}
+\caption{Controlled injection ($R=200$, 95\% band; \GenLlama{} fs clean subset): (a) forward adjacent collapses ($\ell{\to}\ell{+}1$) raise MC ($0.730\to 0.790$), reverse collapses ($\ell{+}1{\to}\ell$) lower it ($0.730\to 0.614$), and RW-MC neutralizes the shift; (b) per-family $\Delta\rsyn$ at $p=0.6$ drops BLEU $4\times$ faster than COMET.} % X1, X2
 \label{fig:noise}
 \end{figure}
 
 % P4.8
-Injection reproduces bidirectional distortion across generators (Table~\ref{tab:app-x1-replication}). % X1
-At $p = 0.6$, forward collapse raises median pooled MC on 5/6 generators: \GenScout{} fs $+0.192$ (95\% band [$+0.153, +0.251$]; already $+0.109$ [$+0.065, +0.152$] at $p{=}0.3$, passing H3 $\ge 0.10$), \GenScout{} zs $+0.131$, \GenLlama{} fs $+0.060$ ($0.730 \to 0.790$, Figure~\ref{fig:noise}a; $+0.019$ at $p{=}0.3$), \GenQwen{} fs $+0.029$, and \GenLlama{} zs $+0.021$. % X1
-Reverse collapse lowers MC on all 6 generators ($-0.045$ to $-0.115$, all bands excluding 0), explaining bidirectional real-collision effects.
-$\RWMC$ ($\alpha=2$) neutralizes both directions (all 95\% bands include 0), and an $R=1{,}000$ random-subset null rules out subsampling for \GenQwen{} zs's filtered ($-0.331$, $p{=}0.001$) and shared-subset ($-0.364$, $p{=}0.010$) drops (Appendix~\ref{app:noise}). % X1
+Across all six MOCHA generators at $p=0.6$ (Appendix~\ref{app:noise}), forward collapses raise median MC on 5 of 6 clean subsets (95\% bands excluding 0): \GenScout{} fs ($+0.192$), \GenScout{} zs ($+0.131$), \GenLlama{} fs ($+0.060$; Figure~\ref{fig:noise}a), \GenQwen{} fs ($+0.029$) and \GenLlama{} zs ($+0.021$), with \GenQwen{} zs flat ($+0.001$). % X1
+Reversing direction ($\ell{+}1{\to}\ell$) \emph{lowers} MC on all 6 generators ($-0.045$ to $-0.115$, bands excluding 0), explaining why real collisions move MC both ways; random swaps, level-0 copies and RW-MC ($\alpha=2$) stay near zero. % X1
+A 1{,}000-draw random-subset null confirms \GenQwen{} zs's filtered ($-0.331$, $p=0.001$) and shared ($-0.364$, $p=0.010$) drops are not subsampling artifacts; H3 ($\Delta\MC\ge 0.10$ at $p=0.3$) holds on \GenScout{} fs ($+0.109$) but not \GenLlama{} fs ($+0.019$). % X1
 
-\subsection{Mechanism: Uneven Per-Family Shifts}
+\subsection{How Noise Raises MC: Uneven Family Shifts}
 \label{subsec:mechanism}
 
 % P4.10
-Noise raises MC by degrading metric families unevenly (Table~\ref{tab:app-x2-per-family}). % X2
-Under forward collapse ($p{=}0.6$, \GenLlama{} fs), every family's $\rsyn$ falls, but BLEU drops $-0.032$ versus $-0.019$ (BERTScore), $-0.017$ (BLEURT), $-0.013$ (METEOR/ROUGE), $-0.012$ (chrF), and $-0.008$ (COMET; Figure~\ref{fig:noise}b), flipping 13.3 pairs toward $\rhum$ vs.\ 2.2 away (net $+11.1$/378) while degrading label fidelity. % X2
+Injected noise lowers every metric family's $\rsyn$, but unevenly (Figure~\ref{fig:noise}b): on \GenLlama{} fs ($p=0.6$), BLEU drops $-0.0316$ and BERTScore $-0.0191$, vs.\ $-0.0117$ for chrF, $-0.0125$ for ROUGE and $-0.0079$ for COMET ($4\times$ less). % X2
+As BLEU sinks in $\rsyn$, 13.3 of 378 pairs flip toward $\rhum$ vs.\ 2.2 away (net $+11.1$, led in 200/200 draws by BLEU vs.\ chrF/ROUGE/BERTScore), raising MC as labels degrade (Appendix~\ref{app:noise}). % X2

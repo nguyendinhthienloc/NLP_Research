@@ -256,6 +256,26 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Verification:** Live `HfApi` + `config.json` check verified all 4 repos are `gated=False` and standard causal-LM architectures; notebook JSON validated. Pending GPU execution on user's L4/A100.
 
 
+### 2026-12-13 — Experiment: Completed 5-Family Open-Weight Judge Suite (`X7`–`X9`) on Colab A100-40GB & Handoff Summary
+- **Category:** `Experiment` | `Finding` | `AI-Assisted`
+- **What / Artifacts:**
+  - Provisioned Colab `NVIDIA A100-SXM4-40GB` (`x7-judges`, `transformers 5.24.1`, `kernels 0.18.2`, `bitsandbytes`, `accelerate`) via `google-colab-cli`, uploaded deterministic matched 500-item subsets (`data/interim/x7_matched_500/`, seed `202612137`), executed all 5 distinct model families, downloaded all 11 new parquets + `gpu_run_metadata.csv` to `results/revised_x/x7_judges/`, and terminated the VM (`10.61` compute units used; `$0` API spend; `0.00/hr` active).
+  - **`X7` (`results/revised_x/x7_table15_matched500.csv`, 15 cells):**
+    - `Qwen/Qwen2.5-7B-Instruct` (4-bit NF4): MOCHA $\rho=0.772$ (`500/500`), SummEval `0.373`, SEAHORSE VI `0.364`.
+    - `NousResearch/Meta-Llama-3.1-8B-Instruct` (4-bit NF4): MOCHA `0.628` (`498/500`, modal `39.8%` — no QA collapse), SummEval `0.258` (`80.1%` collapse), SEAHORSE VI `0.266` (`73.5%` collapse).
+    - `openai/gpt-oss-20b` (native MXFP4, `max_new_tokens=128`, `reasoning_effort=low`): MOCHA `0.724` (`499/500`), SummEval `0.378` (`476/500`, `4.8%` parse fail), SEAHORSE VI `0.354` (`430/500`, `14.0%` parse fail).
+    - `unsloth/gemma-2-27b-it-bnb-4bit` (prequant 4-bit; chosen after `google/gemma-4-26B-A4B-it` MoE OOM'd 40GB under bnb-4bit): MOCHA `0.759`, SummEval `0.477`, SEAHORSE VI `0.460` (`500/500` on all 3).
+    - `mistralai/Mistral-Small-24B-Instruct-2501` (4-bit NF4): MOCHA `0.757`, SummEval `0.391`, SEAHORSE VI `0.405` (`500/500` on all 3).
+  - **`X8` & `X9` (`results/revised_x/x8_table17_api_ppi.csv`, `x9_reliability_vs_efficiency.csv`, 60 cells each; seed `202612138`, $R=200$):**
+    - On MOCHA ($n=100$), power-tuned PPI++ reduces RMSE by `16.7%–28.2%` across all 5 LLM judges (up to `−28.2%` for `Qwen2.5-7B`, `−26.6%` for `Mistral-Small-24B`, `−24.6%` for `Gemma-2-27B`).
+    - On SEAHORSE VI ($n=100$), `Gemma-2-27B` achieves `−8.4%` RMSE reduction (`0.069 → 0.063`, `96.4%` coverage), nearly doubling the prior non-MOCHA ceiling (`4.5%`).
+    - Across all 15 cells ($n=100$), $\rho(\text{judge }\rho, \text{RMSE reduction \%}) = 0.961$ and $\rho(\text{judge }\rho, \bar{\lambda}) = 0.943$ (within-benchmark: SEAHORSE VI `1.000`, MOCHA `0.900`, SummEval `0.700`).
+  - Compiled complete verified handoff report `results/revised_x/HANDOFF_SUMMARY_X1_TO_X12.md` and updated `TODO.md`.
+- **Rationale / Alternatives:** Selected 3 completely new open-weight families (`OpenAI gpt-oss-20b`, `Google Gemma-2-27B`, `Mistral-Small-24B`) alongside existing `Qwen2.5-7B` and `Llama-3.1-8B` (5 families total, zero paid API calls). Documented fallback from `gemma-4-26B-A4B-it` (MoE OOM on 40GB A100 under bnb-4bit) to `unsloth/gemma-2-27b-it-bnb-4bit`.
+- **AI Usage:** AI agent operated Colab A100 via `colab` CLI, ran `scripts/run_x7_open_judges_gpu.py` and `scripts/run_x8_x9_api_ppi.py`, compiled `HANDOFF_SUMMARY_X1_TO_X12.md`, and updated `TODO.md` under human direction.
+- **Verification:** All 11 parquets downloaded and verified non-empty; Colab session confirmed terminated (`Active assignments: 0`, `0.00/hr`); `run_x8_x9_api_ppi.py` exited 0 with clean 15/60-row outputs. Pending human author review and LaTeX integration.
+
+
 ### 2026-12-13 — Paper Sync: Integrated `paper_Tloc` Revised LaTeX Sources & Populated Completed `X1`–`X6`, `X10`–`X12`, `TODO B/C/F/H`, `B2` Results
 - **Category:** `AI-Assisted` | `Audit`
 - **What / Artifacts:**
@@ -266,3 +286,15 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale / Alternatives:** Brings `paper/` up to the co-researcher's revised ACL structure while immediately integrating every verified local CPU experiment, audit, table, and provenance check in a script-reproducible workflow.
 - **AI Usage:** AI agent unpacked and verified the revised LaTeX archive, wrote `scripts/sync_revised_x_to_paper.py`, updated figures/tables/prose, ran `latexmk`, and visually inspected rendered pages via `pdftoppm` under human direction.
 - **Verification:** `latexmk` exited 0 (`paper/build/main.pdf`, 21 pages: exact 8-page main body Sections 1–9, Limitations/Ethics/References pp. 9–10, Appendices A–J pp. 11–21; zero `Overfull \hbox`, zero undefined citations/references); visually inspected Pages 4, 5, 6, 8, 9, 14, 15 via `pdftoppm`. Pending human review.
+
+
+### 2026-12-13 — Final Paper Integration (`X1`–`X12`), Promotion of `paper_Tloc/` to Official `paper/`, and Workspace Cleanup
+- **Category:** `Decision` | `AI-Assisted` | `Audit`
+- **What / Artifacts:**
+  - Populated all verified `X1`–`X12` + `TODO B/C/F/H` + `B2` + metadata results (including the 5-family open-weight Colab A100 judge suite `X7`–`X9`, GPU compute budget `10.61` CU / `\$0` API spend) into the revised manuscript via [`scripts/update_paper_assets.py`](../scripts/update_paper_assets.py) (renamed from `update_paper_tloc_assets.py` and pointed to `paper/`).
+  - Updated figures (`paper/figures/fig2-noise.tex`, `fig3-offsets.tex` + `.dat` files in `paper/figures/data/`), tables (`tab2-aggregation.tex`, `tab6-audit-card.tex`, `tabG-judges-x7.tex`, `tabH-ppi-x8.tex`, `tabJ-matched.tex`, `tabC-collision-pairs.tex`, `tabH-ppi-n50-n200.tex`), and sections (`00-abstract.tex` through `12-appendix.tex`).
+  - Promoted `paper_Tloc/` to become the official [`paper/`](../paper/) directory (replacing prior `paper/` whose history remains preserved in git).
+  - Orchestrated two parallel `flash_lite` maintenance subagents to audit and clean strictly temporary/redundant clutter (~16.6 MB freed): removed `paper_Tloc-20261213T060437Z-1-001.zip`, `Alliance llm-v1.zip`, stale `revised.pdf`, temporary `build/` smoke logs/bundles, and `src/mcaudit/__pycache__` while keeping all research code, data, `results/e1/`, `results/revised_x/`, `docs/`, `notes/`, `notebooks/`, and `slides/` intact.
+- **Rationale / Alternatives:** Establishes `paper/` as the single canonical ACL manuscript source with all `X1`–`X12` findings integrated and removes redundant zips/temp logs that risked version confusion during handoff to senior co-author Hoang Loc.
+- **AI Usage:** AI agent generated tables/figure `.dat` files via `scripts/update_paper_assets.py`, updated LaTeX prose/figures/tables, visually checked rendered pages via `pdftoppm`, and orchestrated cheap `flash_lite` subagents for folder diffing, promotion, and clutter cleanup under human direction.
+- **Verification:** Clean `latexmk -C; latexmk` build inside `paper/` exited `0` (`paper/build/main.pdf`, 21 pages). Verified zero undefined citations/references, zero `Overfull \hbox > 5pt`, zero `\tbdv` placeholders (only 2 explicit human-pending markers remain in `12-appendix.tex`: `TODO A` anonymous release link and `X10` 50-pair manual semantic-equivalence tally), and exact 8.0-page ACL main body via visual PNG inspection (Conclusion ends flush at line 600 on Page 8; Limitations begins at line 601 on Page 9). Pending human author review and `X10` 50-pair manual labeling.

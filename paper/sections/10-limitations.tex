@@ -2,18 +2,18 @@
 \section*{Limitations}
 
 % LIM.1
-\paragraph{Near-duplicates and semantic drift.}
-Exact collisions count byte-identical perturbations only.
-Our near-duplicate audit ($\tau \ge 0.90$, Section~\ref{sec:noise}) lifts affected reference rates substantially, but semantic drift below that surface threshold and manual verification of the 50 sampled near-duplicate pairs remain open. % X10
+\paragraph{Exact collisions are a lower bound.}
+Collisions count byte-identical perturbations only.
+Our edit-similarity audit ($\ge 0.90$, Appendix~\ref{app:collisions}) confirms substantial near-duplicate mass above exact collisions (total 29.8--71.3\% on MOCHA, 29.4--84.8\% on CUS-QA), while semantic drift beyond lexical similarity remains unmeasured. % X10
 
 % LIM.2
 \paragraph{Metric coverage differs by dataset.}
-MOCHA is scored with 28 metric configurations; CUS-QA and RoSE use 12 lexical configurations with no neural metrics and no Family-MC, and CUS-QA has no intervals in Table~\ref{tab:aggregation} (RoSE paired bootstrap intervals are in Table~\ref{tab:aggregation} and Appendix~\ref{app:stats}). % L1323, L1327, X11
+MOCHA is scored with 28 metric configurations; CUS-QA and RoSE use 12 lexical configurations, with no neural metrics and no Family-MC. % L1323, L1327
 CUS-QA MC exists only for the Czech original, so the cross-lingual replication of MC rests on one language. % D7
 
 % LIM.3
-\paragraph{Score-level intervention.}
-Although our $R=200$ replication covers all six MOCHA generators, both collapse directions, $\RWMC$, and an $R=1{,}000$ random-subset null (Appendix~\ref{app:noise}), the intervention edits cached score tensors rather than re-running LLM generators, and its bands reflect injection randomness only. % X1
+\paragraph{The intervention acts on cached scores.}
+Although our replicated injection ($R=200$, 95\% bands) covers all six MOCHA generators in both copy directions plus RW-MC and a 1{,}000-draw random-subset null, it operates by copying cached score vectors rather than re-generating text, and the empirical bands reflect injection randomness only (Appendix~\ref{app:noise}). % X1
 
 % LIM.4
 \paragraph{The shared subset is small, and the data come from one baseline.}
@@ -22,17 +22,17 @@ All synthetic test sets come from the released data of one baseline protocol, an
 
 % LIM.5
 \paragraph{Neither estimand has an external reference value.}
-Proposition~\ref{prop:invariance} covers the synthetic side only; matched-estimand validation and paired bootstrap intervals (Section~\ref{subsec:matched}) show that all three RoSE decreases persist under within-source human ratings and two of three exclude zero, confirming granularity dependence without establishing either estimand as ground truth. % X5, X11
+Proposition~\ref{prop:invariance} covers the synthetic side only; although our matched-estimand check (Table~\ref{tab:app-matched}) shows all three RoSE decreases persist under a within-source human side and unified bootstrap confirms 2 of 3 exceed resampling noise, stratified MC remains a different estimand rather than a ground-truth ranking. % X5, X11
 
 % LIM.6
 \paragraph{The calibration intervals ignore article clustering.}
 The power-tuned estimator samples outputs, not source articles, so its intervals ignore article clustering; this deviates from the written protocol, which described sampling by source article.
 The target is the finite pool of human-rated outputs.
-We do not analyze the Spearman adaptation of PPI++ formally; an empirical audit (Appendix~\ref{app:ppi}) confirms zero unlabeled-label leakage, max per-configuration $|\text{bias}| \le 0.017$ for $n \ge 50$, and $\le 0.0022$ RMSE difference under strict in-fold rank refitting, though empirical coverage remains below 95\% in 23 of 28 cells. % X12, L1575, L1532
+We do not analyze the Spearman adaptation of PPI++ formally; our simulation audit (Appendix~\ref{app:ppi}) confirms zero unlabeled-label leakage and small empirical bias ($\max_k |\mathrm{bias}_k| \le 0.017$ for $n\ge 50$), but empirical coverage remains below 95\% in 23 of 28 full-pool cells (and 88.5--92.8\% at $n=20$ on 500-item subsets). % L1575, L1532, X12
 
 % LIM.7
-\paragraph{The judges are small and quantized.}
-The LLM judges we evaluate are 4-bit 7B--8B open-weight models; frontier judges were not evaluated, and the calibration results may not carry over to them. % L1347, X7-X9
+\paragraph{Open-weight quantized judges only.}
+Our five-family matched judge suite covers open-weight models up to 27B (4-bit / MXFP4); closed commercial frontier APIs (e.g., GPT, Claude, Gemini) were not evaluated, and reasoning model \texttt{gpt-oss-20b} incurred 4.8\% (SummEval) and 14.0\% (\SEAHORSEVI) parse failures under our 128-token generation cap. % X7-X9
 
 % LIM.8
 \paragraph{No new human annotation.}

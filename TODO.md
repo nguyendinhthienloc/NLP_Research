@@ -1,9 +1,9 @@
-# Action Checklist for `revised.pdf`
+# Action Checklist for Official Manuscript (`paper/`)
 
 Last updated: 2026-12-13  
-Source manuscript: [`revised.pdf`](revised.pdf) · Project plan: [`docs/plan.md`](docs/plan.md) · Protocol: [`docs/protocol.md`](docs/protocol.md) · Results folder: [`results/revised_x/`](results/revised_x/)
+Official compiled PDF: [`paper/build/main.pdf`](paper/build/main.pdf) · Project plan: [`docs/plan.md`](docs/plan.md) · Protocol: [`docs/protocol.md`](docs/protocol.md) · Results folder: [`results/revised_x/`](results/revised_x/)
 
-This checklist tracks every model run, local CPU experiment, table/figure fill, and ARR reproducibility item marked `[TBD: ...]`, `[TODO: ...]`, or `?.???` in `revised.pdf`.
+This checklist tracks every model run, local CPU experiment, table/figure fill, and ARR reproducibility item required by the revised ACL manuscript.
 
 ---
 
@@ -25,10 +25,10 @@ This checklist tracks every model run, local CPU experiment, table/figure fill, 
 | **TODO H** | Full 28-cell PPI table for $n \in \{20, 50, 100, 200\}$ (+ LaTeX for $n=50, 200$) | Scripted | `results/revised_x/todo_h_ppi_28cells.csv`, `todo_h_ppi_n50_n200.tex` | **Done** (extend after X8) |
 | **B2** | Primary-source license verification for MOCHA & Eigler et al. (2026) | Verified | `results/revised_x/todo_b_baseline_prompts_and_b2_licenses.md` | **Done** |
 | **TODO B** | Baseline generation prompts & decoding scripts copied from `eiglerl/meta-judge` | Verified | `results/revised_x/todo_b_baseline_prompts_and_b2_licenses.md` | **Done** |
-| **Meta** | Local judge HF commit SHAs + `eval-torch` package versions | Verified | `results/revised_x/package_versions.csv` | **Done** (API cost & anon link pending) |
-| **X7** | Matched 500-item judge runs (subsets & SummEval/SEAHORSE local done; MOCHA local T4 + 3 API judges ready to run) | Colab T4 + API (~4,500 calls) | `data/interim/x7_matched_500/`, `scripts/run_x7_*.py`, `x7_local_matched500_partial.csv` | **Subsets & Scripts Ready** (GPU/API runs pending) |
-| **X8** | PPI / power-tuned PPI++ simulations with the 3 API judges (Table 17) | CPU (after X7) | `scripts/run_x8_x9_api_ppi.py` | **Script Ready** (blocked on X7 API runs) |
-| **X9** | Judge reliability vs. PPI++ efficiency analysis across local + API cells | CPU (after X8) | `scripts/run_x8_x9_api_ppi.py` | **Script Ready** (blocked on X8) |
+| **Meta** | Local judge HF commit SHAs + `eval-torch` package versions + GPU compute budget | Verified | `results/revised_x/package_versions.csv`, `x7_judges/gpu_run_metadata.csv` | **Done** (anon link pending) |
+| **X7** | Matched 500-item 5-family open-weight judge runs on Colab A100-40GB (Qwen2.5-7B, Llama-3.1-8B, gpt-oss-20b, Gemma-2-27B, Mistral-Small-24B; `$0` API) | Colab A100 (`10.61` CU) | `results/revised_x/x7_table15_matched500.csv`, `x7_judges/*.parquet` | **Done** |
+| **X8** | PPI / power-tuned PPI++ simulations across all 5 judge families × 3 benchmarks × 4 budgets (Table 17) | Local CPU | `results/revised_x/x8_table17_api_ppi.csv` | **Done** |
+| **X9** | Judge reliability vs. PPI++ efficiency analysis across all 15 cells ($\rho=0.961$ at $n=100$) | Local CPU | `results/revised_x/x9_reliability_vs_efficiency.csv` | **Done** |
 
 ---
 
@@ -48,16 +48,16 @@ This checklist tracks every model run, local CPU experiment, table/figure fill, 
   - Standalone script: `scripts/run_x7_open_judges_gpu.py`
   - 1-click Colab notebook: `notebooks/x7_open_judges_l4_a100.ipynb`
   - Auto-evaluator for Table 15 (`X7`), Table 17 (`X8`), and `X9`: `scripts/run_x8_x9_api_ppi.py`
-- [ ] **Run 3-family open-weight judges + MOCHA 7B/8B on L4 / A100 (`X7`, \$0, no API calls)**:
-  - **Baseline MOCHA completion:** `Qwen/Qwen2.5-7B-Instruct` & `NousResearch/Meta-Llama-3.1-8B-Instruct` (4-bit NF4, MOCHA 500).
-  - **3 distinct open-weight families** (all ungated, pinned HF SHAs, 1,500 matched items each = 4,500 calls):
-    - `Qwen/Qwen2.5-32B-Instruct` (`5ede1c97bb`, `bf16` on A100-80GB / 4-bit on L4 & A100-40GB)
-    - `unsloth/gemma-2-27b-it-bnb-4bit` (`d90a1933b7`, fits L4 24GB & A100)
-    - `mistralai/Mistral-Small-24B-Instruct-2501` (`8f4e4ef338`, L4 / A100-40GB) **or** `unsloth/Llama-3.3-70B-Instruct-bnb-4bit` (`644fb67263`, A100-80GB)
-    - *(Optional: `llama31_8b_bf16` quantization ablation)*
-  - Upload `data/interim/x7_matched_500/*.parquet` + `scripts/run_x7_open_judges_gpu.py` to Drive `NLP_MetaEval/` and run `notebooks/x7_open_judges_l4_a100.ipynb`, then copy `x7_judges/*.parquet` back into `results/revised_x/x7_judges/`.
-- [ ] **Run `X8` & `X9` post-processing**:
-  - `uv run --project envs/eval-torch python -I scripts/run_x8_x9_api_ppi.py` → fills Table 15 (`X7`), Table 17 (`X8`), and `X9` cross-cell efficiency table.
+- [x] **Run 5-family open-weight judges on Colab A100-SXM4-40GB (`X7`, `$0` API cost, `10.61` Colab compute units, VM terminated)**:
+  - **MOCHA 500 completion:** `Qwen2.5-7B` ($\rho=0.772$, `500/500`), `Llama-3.1-8B` ($\rho=0.628$, `498/500`).
+  - **3 brand-new families across MOCHA / SummEval / SEAHORSE VI (1,500 items each):**
+    - **OpenAI (`openai/gpt-oss-20b`, MXFP4):** $\rho = 0.724 / 0.378 / 0.354$ (`499/476/430` valid)
+    - **Google (`unsloth/gemma-2-27b-it-bnb-4bit`, 4-bit):** $\rho = 0.759 / 0.477 / 0.460$ (`500/500/500` valid)
+    - **Mistral (`mistralai/Mistral-Small-24B-Instruct-2501`, 4-bit):** $\rho = 0.757 / 0.391 / 0.405$ (`500/500/500` valid)
+  - All 11 parquets + `gpu_run_metadata.csv` downloaded to `results/revised_x/x7_judges/`.
+- [x] **Run `X8` & `X9` post-processing (`scripts/run_x8_x9_api_ppi.py`)**:
+  - Generated `x7_table15_matched500.csv` (15 rows), `x8_table17_api_ppi.csv` (60 rows), `x9_reliability_vs_efficiency.csv` (60 rows), and `HANDOFF_SUMMARY_X1_TO_X12.md`.
+  - Key findings: on MOCHA, LLM-judge PPI++ cuts RMSE by `16.7–28.2%` ($n=100$); on SEAHORSE VI, `Gemma-2-27B` cuts RMSE by `8.4%`; across all 15 cells ($n=100$), $\rho(\text{judge }\rho, \text{RMSE red.}) = 0.961$ and $\rho(\text{judge }\rho, \bar{\lambda}) = 0.943$.
 
 ---
 
@@ -105,7 +105,7 @@ This checklist tracks every model run, local CPU experiment, table/figure fill, 
 - [x] **`B2` — Data Licenses & Terms**: Verified directly on GitHub (`anthonywchen/MOCHA` and `eiglerl/meta-judge` both have no `LICENSE` file and no license clause in `README.md`; recorded in `results/revised_x/todo_b_baseline_prompts_and_b2_licenses.md`).
 - [x] **`TODO B` — Baseline Generation Prompts & Decoding Settings**: Fetched primary source `generate.py`, `submit_generate.sh`, and `prompts.py` from `eiglerl/meta-judge` into `results/revised_x/todo_b_baseline_prompts_and_b2_licenses.md`.
 - [x] **Package Versions**: Exported exact `eval-torch` environment versions to `results/revised_x/package_versions.csv`.
-- [ ] **Compute Budget (GPU hours + API cost)**: Finalize once local MOCHA T4 run and 3 API judge runs complete.
-- [ ] **`TODO A` — Anonymous Code & Data Release Link**: Prepare anonymized repository / supplementary zip and insert link.
-- [x] **Sync all completed CPU/audit results into revised LaTeX (`paper/`)**: Replaced `paper/` with `paper_Tloc` sources, wrote `scripts/sync_revised_x_to_paper.py`, populated Figures 2 & 3/4 and all `X1`–`X6`, `X10` (CPU), `X11`–`X12`, `TODO B/C/F/H`, `B2`, package versions, and local judge SHAs, and compiled cleanly via `latexmk` (21 pages, exact 8-page main body, zero `Overfull \hbox`).
-- [ ] **Final Sweep (after `X7`–`X9` & `X10` manual check)**: Fill remaining `X7`–`X9` judge/PPI cells, `X10` 50-pair human check result, compute budget, and `TODO A` anonymous link, verify zero remaining `\tbd`/`\todo`/`\tbdv`, and rebuild via `latexmk`.
+- [x] **Compute Budget (GPU hours + API cost)**: Recorded (`10.61` Colab A100 compute units, `\$0` API spend; full per-run timing logged in `results/revised_x/x7_judges/gpu_run_metadata.csv` and Appendix A/G).
+- [ ] **`TODO A` — Anonymous Code & Data Release Link**: Prepare anonymized repository / supplementary zip and insert link in `paper/sections/12-appendix.tex`.
+- [x] **Promote `paper_Tloc/` to official `paper/` & integrate ALL `X1`–`X12` results**: Updated figures, tables, and prose via `scripts/update_paper_assets.py`, cleaned redundant zips/temp build files, and compiled [`paper/build/main.pdf`](paper/build/main.pdf) cleanly via `latexmk` (21 pages, exact 8.0-page main body, zero `Overfull \hbox > 5pt`, zero `\tbdv`, zero undefined refs/cites).
+- [ ] **Final 2-Item Human Sweep**: Complete the `X10` 50-pair manual check (`results/revised_x/x10_manual_sample_50.csv`) and insert `TODO A` anonymous release link in `paper/sections/12-appendix.tex`, then rebuild `paper/build/main.pdf`.

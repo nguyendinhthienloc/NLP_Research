@@ -23,8 +23,8 @@ Then $\rho\big((g_i(s_{i,\ell}))_{\ell}, (-\ell)_{\ell}\big) = \rho\big((s_{i,\e
 The pooled $\rsyn^{(k)}$ is invariant to one map $g$ shared by all references, but not to reference-specific $g_i$.
 \end{proposition}
 
-Hence the stratified correlation $\rsyns^{(k)} = N_{\mathrm{ref}}^{-1} \sum_i \rho_i^{(k)}$ removes cross-reference score offsets by construction, on the synthetic side only ($\rhum$ stays pooled); it is a different estimand, and we call neither value correct.
-Appendix~\ref{app:stats} gives the proof and offset stress test (Figure~\ref{fig:offsets}): pure Gaussian reference offsets ($s{=}2\times\mathrm{SD}$, $R{=}100$) sharply inflate pooled MC (\GenScout{} fs $0.302 \to 0.824$, \GenLlama{} fs $0.678 \to 0.826$) while $\SMC$ shows zero drift. % X3
+Hence $\rsyns^{(k)} = N_{\mathrm{ref}}^{-1} \sum_i \rho_i^{(k)}$ removes cross-reference offsets by construction (on the synthetic side only; $\rhum$ stays pooled); neither estimand is uniquely correct.
+In our offset stress test ($R=100$; Figure~\ref{fig:offsets}, Appendix~\ref{app:stats}), Gaussian offsets ($s=2.0\times\mathrm{SD}$) drive pooled MC from 0.302 to 0.824 on \GenScout{} fs ($+0.522$) and 0.678 to 0.826 on \GenLlama{} fs, while stratified MC shows 0.000 drift. % X3
 
 \subsection{Main Empirical Evidence}
 \label{subsec:evidence}
@@ -52,6 +52,6 @@ This is consistent with the estimand reading, not a test.
 \label{subsec:matched}
 
 % P5.7
-Crossing synthetic (pooled, stratified) with human (pooled, within-source across 1{,}215 MOCHA units and 500 RoSE articles; Table~\ref{tab:app-matched}, Appendix~\ref{app:robustness}) rules out estimand mismatch: all three RoSE decreases persist under within-source human $\rhum$ (\GenLlama{} fs $0.769 \to 0.552$, \GenScout{} fs $0.958 \to 0.853$, \GenLlama{} zs $0.594 \to 0.434$; \GenQwen{} zs still jumps $0.077 \to 0.804$). % X5
-Paired bootstrap 95\% CIs ($B{=}1{,}000$; Table~\ref{tab:app-x11-rose}) confirm that two of three RoSE decreases exclude zero (\GenLlama{} fs $-0.203$ [$-0.378, -0.063$]; \GenScout{} fs $-0.147$ [$-0.238, -0.014$]), while \GenLlama{} zs ($-0.098$ [$-0.350, +0.315$]) includes zero. % X11
-Practically, on RoSE \GenQwen{} zs, pooled MC selects ROUGE-2 (0/3 top-3 human overlap) whereas stratification selects chrF(6,0) (3/3 overlap; Appendix~\ref{app:robustness}). % X6
+Because $\rhum$ is pooled, we cross synthetic (pooled, stratified) with human (pooled, within-source) estimands on 1{,}215 MOCHA units and 500 RoSE documents (Table~\ref{tab:app-matched}, Appendix~\ref{app:robustness}).
+Paired bootstrap CIs ($B=1{,}000$; Table~\ref{tab:aggregation}) confirm 2 of 3 RoSE decreases exceed resampling noise (\GenLlama{} fs [$-0.378$, $-0.063$], \GenScout{} fs [$-0.238$, $-0.014$]; \GenLlama{} zs includes 0). % X11
+All three RoSE decreases \emph{persist} with a matched within-source human side (\GenLlama{} fs $0.769\to 0.552$; \GenScout{} fs $0.958\to 0.853$; \GenLlama{} zs $0.594\to 0.434$; \GenQwen{} zs $0.077\to 0.804$), confirming genuine granularity dependence. % X5

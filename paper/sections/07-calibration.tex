@@ -6,34 +6,24 @@
 \label{subsec:cal-motivation}
 
 % P7.1
-Audits do not establish agreement with human judgments, and full annotation loses scalability.
-Can a few human judgments make LLM-assisted evaluation reliable despite a biased judge?
-The estimand is each metric configuration's correlation $\rhum$ with human judgment on the full human-labeled pool; a proxy scores all outputs, $n$ outputs carry human labels, and RMSE is measured against the full-pool value (Appendix~\ref{app:ppi}).
-We build on prediction-powered inference \citep{angelopoulos-etal-2023-ppi,angelopoulos-etal-2024-ppipp,gligoric-etal-2025-unconfident}, which is not new.
+Audits do not establish human agreement, while full annotation loses scalability.
+Can a few human labels calibrate LLM-assisted evaluation despite judge bias?
+We estimate each metric configuration's full-pool human correlation $\rhum$ using a proxy on all outputs and $n$ human-labeled outputs, measuring RMSE against the full-pool target (Appendix~\ref{app:ppi}), building on prediction-powered inference \citep{angelopoulos-etal-2023-ppi,angelopoulos-etal-2024-ppipp,gligoric-etal-2025-unconfident}.
 
-\subsection{Judges}
+\subsection{Judges and Protocol}
 \label{subsec:cal-judges}
 
-% P7.2
-The existing judges are 4-bit Instruct checkpoints of \JudgeQwen{} and \JudgeLlama{}. % L1347
-Planned API judges (GPT mini, Claude Sonnet, Gemini Flash; \tbd{exact model ID} each) cover frontier models. % X7
-
-\subsection{Protocol}
-\label{subsec:cal-protocol}
-
-% P7.3
-Planned API judges score matched 500-item subsets of MOCHA, SummEval and \SEAHORSEVI (about 4{,}500 calls) under one 1--5 rubric, deterministic settings and no human score in any prompt. % X7 design constants (docs/experiments-backlog.md X7); L1539
-
-% P7.4
-The \PPIstyle{} power-tuned estimator borrows power tuning from PPI++ \citep{angelopoulos-etal-2024-ppipp}, which has asymptotic efficiency results for M-estimation.
-We do not analyze the Spearman adaptation formally, and its intervals ignore article clustering (Appendix~\ref{app:ppi}).
+% P7.2-P7.4
+Our full-pool judges are 4-bit \JudgeQwen{} and \JudgeLlama{}. % L1347
+To test scale and family diversity without paid APIs, we add three larger open-weight families—\texttt{gpt-oss-20b} (MXFP4), \texttt{Gemma-2-27B} (4-bit) and \texttt{Mistral-Small-24B} (4-bit)—scoring the same deterministic 500-item subsets of MOCHA, SummEval and \SEAHORSEVI (7{,}500 ratings; one 1--5 rubric, greedy decoding, no human scores in prompts; Appendix~\ref{app:judges}). % X7
+The \PPIstyle{} estimator borrows power tuning from PPI++ \citep{angelopoulos-etal-2024-ppipp}; we do not analyze the Spearman adaptation formally, and intervals ignore article clustering (Appendix~\ref{app:ppi}).
 
 \subsection{Judge Reliability}
 \label{subsec:cal-reliability}
 
 % P7.5
-\JudgeLlama{} puts 80.3\% (SummEval) and 75.5\% (\SEAHORSEVI) of valid scores on one value, against 51.0\% and 36.9\% for \JudgeQwen{}, and correlates less with human judgment (Table~\ref{tab:judges}). % L1208, L1230, L1197, L1219
-\tbd{X7: judge--human correlation and tie rate on matched subsets (Appendix~\ref{app:judges})}
+\JudgeLlama{} collapses 80.3\% (SummEval) and 75.5\% (\SEAHORSEVI) of valid scores onto one value vs.\ 51.0\% and 36.9\% for \JudgeQwen{} (Table~\ref{tab:judges}). % L1208, L1230, L1197, L1219
+On matched 500-item subsets (Table~\ref{tab:app-judges-x7}), \JudgeLlama{} avoids collapse on short MOCHA QA ($\rho=0.628$, modal 39.8\%); Gemma-2-27B leads both summarization sets ($\rho=0.477$ SummEval, $0.460$ \SEAHORSEVI; 100\% parse), ahead of Mistral-Small-24B ($0.391$, $0.405$) and reasoning model gpt-oss-20b ($0.378$, $0.354$; 4.8/14.0\% parse failures under a 128-token cap). % X7
 
 \input{tables/tab3-judges}
 
@@ -43,34 +33,19 @@ We do not analyze the Spearman adaptation formally, and its intervals ignore art
 \begin{figure}[t]
 \centering
 \input{figures/fig4-ppi-budget}
-\caption{Power tuning lowers RMSE with a strong proxy (a) and roughly matches human-only with a weak one (b). % L1181; $R = 200$ per point (L1343), nominal 95\% (L1532), standard PPI worse than human-only in (b) and the proxy-only RMSE are in the text (7.6, 7.7); panel headers name the settings
+\caption{Power tuning lowers RMSE with a strong proxy (a) and roughly matches human-only with a weak one (b). % L1181
 }
 \label{fig:budget}
 \end{figure}
 
-% P7.6
-The power-tuned estimator reduced RMSE relative to human-only estimation by 8.3--14.6\% on MOCHA (continuous neural proxies BLEURT-large and COMET-22, not LLM judges), and by at most 4.5\% on SummEval and \SEAHORSEVI; it was worse than human-only in 3 of 20 cells there, all with \JudgeLlama{} at $n \le 50$. % L1748, L1749, L1742, L1743, L1744, L1745, L1746, L1344
-On MOCHA it was below human-only in all 8 cells, narrowing 95\% intervals by 8.0--14.7\% (Table~\ref{tab:ppi}, Figure~\ref{fig:budget}). % L1750, L1119, L1170, L1532
-Outside MOCHA, 17 of 20 cells improved, but within Monte Carlo noise (Appendix~\ref{app:robustness}). % L1747
-
-% P7.7
-In finite samples it was worse than human-only with \JudgeLlama{} at $n = 20$ (Table~\ref{tab:app-ppi-n20}): 0.196 against 0.189 (\SEAHORSEVI) and 0.199 against 0.188 (SummEval). % L1023, L1017, L925, L919, L1185, L1186
-Standard PPI was worse than human-only in all 16 judge cells and the power-tuned estimator was below the standard-PPI RMSE in all 28 cells. % L1181, L1183
-Power tuning thus mitigates, but does not remove, degradation from noisy proxies in the evaluated settings.
-Coverage of the nominal 95\% interval was 90.2--97.0\%, below 95\% in 23 of 28 cells as for human-only and standard PPI. % L1173, L1583, L1584, L1575, L1577, L1578, L1532
+% P7.6-P7.8
+On full pools (Table~\ref{tab:ppi}, Figure~\ref{fig:budget}), power tuning cuts RMSE 8.3--14.6\% on MOCHA (BLEURT-large/COMET-22; 95\% CIs narrow 8.0--14.7\%) and $\le 4.5\%$ on SummEval/\SEAHORSEVI (17/20 cells improved within MC noise; 3 losses, all \JudgeLlama{} at $n\le 50$, e.g.\ 0.196 vs.\ 0.189 and 0.199 vs.\ 0.188 at $n=20$, Table~\ref{tab:app-ppi-n20}). % L1748-L1750, L1185-L1186
+Standard PPI loses in all 16 judge cells; power tuning beats standard PPI in all 28 cells (90.2--97.0\% nominal 95\% coverage, $<95\%$ in 23/28 cells, like human-only). % L1181, L1183, L1173
+Proxy-only beats power tuning at all $n$ only for \JudgeLlama{} on \SEAHORSEVI (0.0368) and SummEval (0.0334), reaches 0.5622 for character-F1, and gives no CI. % L1751-L1755
 
 \input{tables/tab4-ppi}
 
-% P7.8
-Proxy-only estimation is a trade-off: its RMSE is below the power-tuned estimator's at every $n$ only for \JudgeLlama{} on \SEAHORSEVI (0.0368) and SummEval (0.0334), it reaches 0.5622 for the character-F1 proxy on \SEAHORSEVI, and it gives no interval. % L1753, L1751, L1752, L1754, L1755
-Why it is low is untested.
-
-% P7.9 (X8 slot)
-\tbd{X8: RMSE and coverage, API proxies}
-
-\subsection{Reliability and Efficiency}
-\label{subsec:cal-efficiency}
-
-% P7.9 (X9 slot)
-Hypothesis, not result: higher judge--human alignment need not give larger gains.
-\tbd{X9: efficiency gain from a more human-aligned judge}
+% P7.9 (X8 + X9)
+Across all five judge families on matched 500-item subsets ($n=100$; Table~\ref{tab:app-ppi-x8}), power tuning cuts MOCHA RMSE by 16.7--28.2\% (\JudgeQwen{} $-28.2\%$, Mistral-24B $-26.6\%$, Gemma-2-27B $-24.6\%$, gpt-oss-20b $-21.7\%$). % X8
+On \SEAHORSEVI, Gemma-2-27B doubles the prior non-MOCHA gain ($-8.4\%$, 0.069 to 0.063, 96.4\% coverage; proxy-only 0.276); SummEval gains reach 4.4--4.6\% (7.7\% for Gemma-2-27B at $n=20$), while \JudgeLlama{} still loses at $n=20$ ($-1.6\%$, $-4.4\%$). % X8
+Across all 15 matched cells ($n=100$), judge--human alignment governs efficiency: Spearman($\rho_{\mathrm{hum}}$, RMSE gain) $= 0.961$ (1.000 \SEAHORSEVI, 0.900 MOCHA, 0.700 SummEval) and Spearman($\rho_{\mathrm{hum}}$, $\bar\lambda$) $= 0.943$, vs.\ 0.654 for normalized entropy (Appendix~\ref{app:ppi}). % X9
