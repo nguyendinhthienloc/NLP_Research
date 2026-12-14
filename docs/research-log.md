@@ -638,3 +638,17 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** Team asked to adopt Hoang Loc's draft (Loc's comment 1, motivation). Alternative was merging his framing into the old intro; rejected because his structure already covers the old content. Several sentences were shortened to keep the main text within 8 pages.
 - **AI Usage Disclosure:** AI (Claude Code) adapted the text, narrowed claims, replaced typed numbers with generated macros, and fetched BibTeX. Human-directed: the decision to adopt the draft; the draft itself is Hoang Loc's.
 - **Verification:** latexmk build: 21 pages, 0 undefined references; Conclusion ends on page 8 and Limitations starts on page 8. Remaining typed numbers (14.3–76.1, +0.192, 0.567, 0–1%, 5 of 6) are the same as in the abstract/§4/appendix. **Pending human review** (owner D, Hoang Loc).
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: main problem renamed to "synthetic data evaluation"
+
+- **What happened / Artifacts:** Pulled Triết's two slide-layout commits (merge of `origin/master`; research-log conflict resolved by keeping both sides). Renamed the main problem from LLM-as-a-judge to **synthetic data evaluation** (is LLM-generated evaluation data valid?):
+  - `slides/slides.tex`: subtitle "Synthetic Data Evaluation: High Agreement Can Hide Broken Labels"; problem slide opens with "Problem: synthetic data evaluation"; reference-slide search strip lists the keywords Synthetic Data Evaluation, Meta-Evaluation, LLM-as-a-Judge. `slides/script.md` updated to match (slides 1, 3, references).
+  - `report/main.tex`: title "Agreement Is Not Validity: Synthetic Data Evaluation and Broken Labels".
+  - `paper/sections/01-introduction.tex`: first paragraph now opens with LLM-generated data replacing human annotation (Long et al., 2024; Gill et al., 2025, both added to `custom.bib` from ACL Anthology BibTeX), and names the problem "synthetic data evaluation". Paper title unchanged.
+  - Drive sheet renamed to "Papers: Synthetic data evaluation (literature review)"; main tab renamed "Synthetic data evaluation"; A1 direction text rewritten; provenance note added (row 14 of "How this list was made"). Papers and columns unchanged.
+  - `README.md` title and sheet link; `docs/plan.md` Decision Log row.
+- **Rationale & Alternatives:** The experiments audit LLM-generated evaluation data and validate classic metrics; LLM judges appear only in §7. Framing the paper as LLM-as-a-judge would promise judge results the paper does not have. Alternative kept open: add LLM judges to the MC metric suite, which would allow a "metrics and LLM judges" claim.
+- **AI Usage Disclosure:** AI (Claude Code) made the text edits, fetched BibTeX, and edited the sheet through the user's Chrome. The decision and the name came from the user.
+- **Verification:** paper 21 pages, 0 undefined references, Conclusion ends on page 8; slides 20 pages, no new overfull boxes (22 before and after); report 5 pages; the changed slides and report title page were checked visually. Earlier log entries that mention "LLM-as-a-judge" are left as they were (append-only). **Pending human review.**

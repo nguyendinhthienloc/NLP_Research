@@ -82,20 +82,20 @@
     text width=2.95cm, inner sep=3pt]
     {{\large\bfseries\color{#1}#2}\\[0pt]{\tiny #3}};\end{tikzpicture}}
 
-% literature-search strip for the reference slides (keyword + venues from our review sheet, tab "LLM-as-a-judge")
+% literature-search strip for the reference slides (keywords + venues from our review sheet, tab "Synthetic data evaluation")
 \newcommand{\kw}[2]{\tikz[baseline=(k.base)]\node[fill=#1, text=white, font=\sffamily\scriptsize\bfseries,
   rounded corners=2pt, inner sep=2.5pt] (k) {#2};}
 \newcommand{\litsearch}{%
   \begin{tikzpicture}\node[draw=mDarkTeal!40, fill=mDarkTeal!4, rounded corners=3pt, inner sep=4pt,
     text width=0.97\textwidth, align=left, font=\sffamily\scriptsize]
     {\faSearch~\textbf{How we found related work}\quad
-     keyword: \kw{mLightBrown}{LLM-as-a-Judge}\quad
+     keywords: \kw{mLightBrown}{Synthetic Data Evaluation}\,\kw{mLightBrown}{Meta-Evaluation}\,\kw{mLightBrown}{LLM-as-a-Judge}\quad
      venues: \kw{mDarkTeal!80}{ACL}\,\kw{mDarkTeal!80}{NAACL}\,\kw{mDarkTeal!80}{EMNLP}\,\kw{mDarkTeal!80}{EACL}\,%
      \kw{cBlue}{NeurIPS}\,\kw{cBlue}{ICLR}\,\kw{cGrey}{TACL}};
   \end{tikzpicture}\par\vspace{0.3em}}
 
 \title{Agreement Is Not Validity}
-\subtitle{Synthetic Meta-Evaluation Misses Broken Labels}
+\subtitle{Synthetic Data Evaluation: High Agreement Can Hide Broken Labels}
 \author{Loc \and Triet \and Khoa \and Tuan}
 \institute{Natural Language Processing --- Final Seminar}
 \date{December 16, 2026}
@@ -146,7 +146,7 @@
 \begin{frame}{2. Problem description: scope, inputs, outputs, and example}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.40\textwidth}
-      \small\textbf{Goal:} test whether MC can certify a synthetic benchmark, and what to check instead.\par
+      \small\textbf{Problem: synthetic data evaluation.} Is LLM-made test data valid? Can MC certify it, and what to check instead?\par
       \vspace{0.6em}
       \scriptsize
       \textcolor{cGood}{\textbf{\faCheck~In scope}}\\[1pt]

@@ -4,8 +4,9 @@
 
 % Based on Hoang Loc's suggested Introduction (2026-12-14). Claims narrowed to match Sections 4--7
 % (see notes/lit/llm-judge-lit-review-2026-12-14.md, Sec. 4). Adapted with AI assistance; pending human review.
-From lexical metrics to large language models (LLMs) acting as judges, automatic evaluators replace costly human assessment of natural language generation (NLG); in 2025 LLM-based evaluation appeared in more NLG papers than human evaluation \citep{yang-etal-2026-measuring}.
-Reported progress is only as credible as these evaluators, yet agreement with human judgments is evidence of validity, not proof that a metric measures the intended construct \citep{xiao-etal-2023-evaluating-evaluation}.
+% 2026-12-14: reframed around synthetic data evaluation (main problem); LLM-as-a-judge is context.
+Large language models (LLMs) increasingly generate the data that NLP is trained and evaluated on, replacing costly human annotation \citep{long-etal-2024-llms}, but what such data loses in validity is only beginning to be studied \citep{gill-etal-2025-lost}.
+The question is sharpest when synthetic data is used to validate evaluators: automatic metrics and LLM judges now carry natural language generation (NLG) evaluation, with LLM-based evaluation appearing in more NLG papers than human evaluation in 2025 \citep{yang-etal-2026-measuring}, and agreement with human judgments is evidence of validity, not proof \citep{xiao-etal-2023-evaluating-evaluation}.
 
 Validating evaluators (meta-evaluation) traditionally requires human-annotated benchmarks, and their cost has motivated synthetic alternatives.
 Controlled perturbations test whether metrics respond to specific degradations \citep{sai-etal-2021-perturbation}, and recent work builds meta-evaluation benchmarks without new human judgments \citep{hu-etal-2025-dual,wang-etal-2025-dhp}.
@@ -14,7 +15,7 @@ This promises scalable metric validation for tasks and languages where human jud
 
 But can agreement with a human-derived ranking establish that the synthetic evidence behind it is valid?
 High correlations with human judgments can hide undesirable metric behavior \citep{nimah-etal-2023-nlg,ernst-etal-2023-examining}, and strong overall meta-evaluation results can mask weak discrimination between systems \citep{xu-etal-2025-progress}.
-We carry this question to synthetic meta-evaluation, where interpreting MC rests on two assumptions that MC never checks:
+We study this as \emph{synthetic data evaluation}: checking whether LLM-generated evaluation data is valid. Interpreting MC rests on two assumptions that MC never checks:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
   \item \textbf{A1 (Label validity):} each generated text realizes its requested severity level; violated when identical texts receive conflicting severity labels.
   \item \textbf{A2 (Estimand alignment):} the correlation statistic measures the within-reference discrimination that controlled degradation is designed to test; violated when cross-reference score offsets drive the pooled ranking.

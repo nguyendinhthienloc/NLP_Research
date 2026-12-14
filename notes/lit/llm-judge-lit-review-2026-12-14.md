@@ -2,7 +2,7 @@
 
 Follows Loc's comments of Dec 14 (more related work for the Introduction; fixes for LLM-as-a-judge; tasks beyond QA and summarization) and Hoang Loc's three links (suggested Introduction, ACL skills, AutoMetrics).
 
-- **Sheet:** "Papers: LLM-as-a-judge (literature review)" on Drive, tab `LLM-as-a-judge`, rows #34–#74 (41 papers). The provenance note is row 13 of the "How this list was made" tab.
+- **Sheet:** "Papers: Synthetic data evaluation (literature review)" on Drive (renamed from "Papers: LLM-as-a-judge" on 2026-12-14), tab `Synthetic data evaluation`, rows #34–#74 (41 papers). The provenance note is row 13 of the "How this list was made" tab.
 - **Repo copy of the rows:** [`new_rows_2026-12-14.tsv`](new_rows_2026-12-14.tsv).
 - **Checks:** every title, venue and DOI was checked against Crossref, ACL Anthology BibTeX, the arXiv API or OpenReview. One-liners come from the abstracts.
 - **Rejected:** arXiv 2606.19544 ("Reliability without Validity"), withdrawn by arXiv admin for quality.
