@@ -748,3 +748,12 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** Tone marks are diacritics; the term makes the planned error type precise. Rejected: changing the wording of the SEAHORSE slides (not asked).
 - **AI Usage Disclosure:** AI (Claude Code) edited the slide and script text and rebuilt the deck. The human directed the change.
 - **Verification:** latexmk rebuild: 20 pages; slide 17/19 rendered and checked (text fits). **Pending human review.**
+
+---
+
+### 2026-12-15 — AI-Assisted: Takeaway spacing and hyphen breaks on slides 12, 13, 14
+
+- **What happened / Artifacts:** `slides/slides.tex`: a small gap between the "Takeaway" heading and its text on slides 12 and 13 (`\vspace{0.35em}` in each block); the gap above the slide 12 Takeaway reduced from 1.1em to 0.5em so the box stays on the slide. On slide 14 (6), "lowers" and "recovers" are wrapped in `\mbox` so they do not break at a hyphen.
+- **Rationale & Alternatives:** Adds space without moving content above; `\mbox` keeps the words whole. Rejected: shrinking the font (hurts readability).
+- **AI Usage Disclosure:** AI (Claude Code) edited the slide source and rebuilt with latexmk. The human directed the change.
+- **Verification:** latexmk rebuild: 20 pages; slides 12, 13 and 14 rendered at 150 dpi and checked: text fits, no hyphen breaks on those words. **Pending human review.**

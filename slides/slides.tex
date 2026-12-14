@@ -579,9 +579,9 @@
       reverse \textbf{lowers} all \NNRevDown. Real collision patterns: \NMixMin{} to \NMixMax.
     \end{column}
   \end{columns}
-  \vspace{1.1em}
+  \vspace{0.5em}
   \begin{alertblock}{Takeaway}
-    \small MC is \textbf{not monotone} in label quality: worse labels can raise it, lower it, or leave it unchanged.
+    \vspace{0.35em}\small MC is \textbf{not monotone} in label quality: worse labels can raise it, lower it, or leave it unchanged.
   \end{alertblock}
 \end{frame}
 
@@ -641,7 +641,7 @@
   \end{columns}
   \vspace{1.1em}
   \begin{alertblock}{Takeaway}
-    \small Non-label choices move MC more than the labels do: one MC number cannot certify a benchmark.
+    \vspace{0.35em}\small Non-label choices move MC more than the labels do: one MC number cannot certify a benchmark.
   \end{alertblock}
 \end{frame}
 
@@ -670,11 +670,11 @@
       \begin{tikzpicture}[x=1cm, y=1cm]
         \node[exp=mLightBrown] (e1) at (0.75,0) {\textbf{Frontier generators.} Claude + Gemini regenerate 300 MOCHA refs,
           baseline vs.\ \textbf{anti-collision} prompt. Pre-registered: collisions persist ($\ge$10\%, lower CI bound);
-          the new prompt lowers them. $\le$ \$50.};
+          the new prompt \mbox{lowers} them. $\le$ \$50.};
         \node[exp=cBlue] (e2) at ($(e1.south west)+(0,-0.5)$) {\textbf{Human check.} Two annotators label 50 near-duplicate pairs
           (same severity or not) $\to$ agreement $\kappa$.};
         \node[exp=cGood] (e3) at ($(e2.south west)+(0,-0.5)$) {\textbf{Known-truth simulation.} Plant a metric ranking + reference
-          offsets; which estimator recovers it?};
+          offsets; which estimator \mbox{recovers} it?};
         \node[ic=mLightBrown] at ($(e1.north west)+(-0.45,-0.05)$) {\faRocket};
         \node[ic=cBlue] at ($(e2.north west)+(-0.45,-0.05)$) {\faUserCheck};
         \node[ic=cGood] at ($(e3.north west)+(-0.45,-0.05)$) {\faFlask};
