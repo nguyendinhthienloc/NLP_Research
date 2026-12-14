@@ -712,3 +712,12 @@ Append-only chronological log of research decisions, experiments, findings, pivo
   - `slides/script.md`: slides 11–16 (Loc) rewritten in more detail: what each audit step is for, how to read each plot, the mechanisms the paper gives (uneven BLEU/COMET loss; ecological fallacy; matched human side), and handover lines. Times: Loc 4 min 25 s → 7 min; total speaking time 15 min 30 s (header updated).
 - **AI Usage Disclosure:** AI (Claude Code) drafted the slide text and the script; numbers in the script are those printed on the slides; the request is human.
 - **Verification:** `latexmk` builds 20 pages; slide 16 rendered and checked (fits, no overlap). A pgfplots tweak to whiten heat-map labels broke the build and was reverted. Script statements checked against `paper/sections/04`–`07`. **Pending human review** (Loc).
+
+---
+
+### 2026-12-14 — Audit / AI-Assisted: branch `examples-dataset-csv` merged into master
+
+- **What happened / Artifacts:** at the user's request, merged `examples-dataset-csv` into `master` (merge `fb02fde`) and deleted the branch locally and on GitHub, so `master` is again the only branch. The branch held commit `d3d6585` (made in another session): it adds `data/examples/{rose_synthetic_examples,mocha_qa_synthetic_examples,cus_qa_duplicate_examples}.csv` and deletes every file in `paper/tables_csv/`. It also held `9a99ec2`, a duplicate of master's `150798a` (slide 16 / Loc script), which merged with no conflict.
+- **Notes:** `scripts/export_paper_tables_csv.py` is still in the repo, so the table CSVs can be regenerated; nothing in the paper, report or slides reads `paper/tables_csv/`. The example CSVs were not written or checked in this session.
+- **AI Usage Disclosure:** AI (Claude Code) did the merge, the branch deletion and this entry; the decision to merge is human. The content of `d3d6585` comes from another session.
+- **Verification:** merge clean; no file outside the deleted folder and the exporter script refers to `paper/tables_csv/`. Example CSVs: **Pending human review**.
