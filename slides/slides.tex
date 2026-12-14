@@ -55,7 +55,7 @@
   lvl/.style={fill=lv#1, text=white, font=\sffamily\scriptsize\bfseries, rounded corners=2pt, inner sep=0pt},
   tagl/.style={font=\sffamily\scriptsize\bfseries, text=mDarkTeal!65, anchor=west, inner sep=0pt},
   colbox/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.7pt, minimum width=3.3cm,
-    minimum height=3.0cm, anchor=north west},
+    minimum height=3.5cm, anchor=north west},
   hdr/.style={fill=#1, text=white, font=\sffamily\footnotesize\bfseries, rounded corners=3pt,
     minimum width=3.3cm, minimum height=0.5cm, anchor=north west},
   body/.style={anchor=north west, text width=3.1cm, align=left, font=\sffamily\scriptsize},
@@ -164,15 +164,15 @@
         \node[anchor=west, align=left] at (0,3.45) {\textit{Question:} ``What did they leave with?''\\\textit{Reference:} ``They left with prescriptions.''};
         \foreach \l in {0,...,5}
           \node[lvl=\l, minimum width=0.95cm, minimum height=0.42cm] (L\l) at (0.5,{2.6-0.5*\l}) {$\ell=\l$};
-        \node[card, text width=5.0cm, minimum height=1.42cm, anchor=west, inner sep=2pt] at (1.15,2.1)
+        \node[card, text width=5.6cm, minimum height=1.42cm, anchor=west, inner sep=2pt] at (1.15,2.1)
           {``They left with medicine.''\\[2pt]\textcolor{mLightBrown}{\textbf{same text $\times$3}}};
-        \node[card, text width=5.0cm, minimum height=0.92cm, anchor=west, inner sep=2pt] at (1.15,0.85)
+        \node[card, text width=5.6cm, minimum height=0.92cm, anchor=west, inner sep=2pt] at (1.15,0.85)
           {``They left with a diagnosis.''\\[1pt]\textcolor{mLightBrown}{\textbf{same text $\times$2}}};
-        \node[card, text width=5.0cm, minimum height=0.42cm, anchor=west, inner sep=2pt] at (1.15,0.1)
+        \node[card, minimum width=5.74cm, minimum height=0.42cm, anchor=west, inner sep=2pt] at (1.15,0.1)
           {``They left with a cure for the common cold.''};
         \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.8pt, mDarkTeal]
-          (6.45,2.81) -- (6.45,-0.11) node[midway, right=7pt, align=center, font=\sffamily\small]
-          {\textbf{6}\\labels\\[2pt]$\downarrow$\\[2pt]\textbf{3}\\texts};
+          (7.0,2.81) -- (7.0,-0.11) node[midway, right=6pt, align=center, font=\sffamily\scriptsize]
+          {{\small\textbf{6}}\\labels\\[2pt]$\downarrow$\\[2pt]{\small\textbf{3}}\\texts};
       \end{tikzpicture}
     \end{column}
   \end{columns}
@@ -210,12 +210,12 @@
     \node[body] at (7.1,2.7) {{\footnotesize\textbf{BLEURT, COMET}}\\[3pt]
       \textcolor{cGood}{+} trained on human ratings\\ \textcolor{cGood}{+} BLEURT: best on MOCHA\\
       \textcolor{cGood}{+} COMET-QE: no reference};
-    \node[body] at (10.6,2.7) {{\footnotesize\textbf{5 open-weight judges}}\\[1pt]
-      {\tiny Qwen2.5-7B, Llama-3.1-8B, Gemma-2-27B, Mistral-Small-24B, gpt-oss-20b}\\[2pt]
+    \node[body] at (10.6,2.7) {{\footnotesize\textbf{5 LLM judges}}\\[1pt]
+      {\tiny open-weight: Qwen2.5-7B, Llama-3.1-8B, Gemma-2-27B, Mistral-Small-24B, gpt-oss-20b}\\[2pt]
       \textcolor{cGood}{+} cheap stand-in for humans\\ \textcolor{cBad}{--} small judges \textbf{collapse}};
   \end{tikzpicture}
 
-  \vspace{0.35cm}
+  \vspace{0.2cm}
   {\footnotesize MOCHA: \textbf{28 configurations} = \textbf{7 families} $\times$ 4 near-identical variants
    $\;\Rightarrow\;$ $\approx$7 metrics, not 28}\\[0.2cm]
   \begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\scriptsize]
@@ -232,17 +232,17 @@
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.45\textwidth}
       \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm,
-          stp/.style={card, text width=5.2cm, align=left},
+          stp/.style={card, text width=5.5cm, minimum height=1.2cm, align=left},
           num/.style={circle, fill=mDarkTeal, text=white, font=\sffamily\scriptsize\bfseries, inner sep=1.5pt}]
-        \node[stp] (a) at (0,2.5) {\textbf{Synthetic:} $\rsyn^{(k)} = \rho\big(m_k(x_{i,\ell}),\,-\ell\big)$\\
+        \node[stp] (a) at (0,2.7) {\textbf{Synthetic:} $\rsyn^{(k)} = \rho\big(m_k(x_{i,\ell}),\,-\ell\big)$\\
           does metric $k$ score worse damage lower?};
-        \node[stp] (b) at (0,1.2) {\textbf{Human:} $\rhum^{(k)} = \rho\big(m_k(y),\,h(y)\big)$\\
+        \node[stp] (b) at (0,1.3) {\textbf{Human:} $\rhum^{(k)} = \rho\big(m_k(y),\,h(y)\big)$\\
           does metric $k$ agree with human scores?};
         \node[stp, draw=mLightBrown, fill=mLightBrown!12] (c) at (0,-0.1)
           {$\boldsymbol{\MC} = \rho\big(\{\rsyn^{(k)}\},\{\rhum^{(k)}\}\big)$ over $K$ configs\\
           do synthetic labels rank metrics \textbf{like humans}?};
         \foreach \n/\p in {1/a,2/b,3/c} \node[num] at ($(\p.west)+(-0.3,0)$) {\n};
-        \node[anchor=north west, text width=5.6cm, align=left] at (-3.05,-0.85)
+        \node[anchor=north west, text width=5.7cm, align=left] at (-2.95,-0.85)
           {$\rho$ = Spearman rank correlation.\\[3pt]
            \textbf{Variants we add:}\\
            \textbf{Strat-MC}: $\rho$ within each reference, then averaged\\
@@ -290,15 +290,15 @@
     \begin{column}{0.54\textwidth}
       \centering
       \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm]
-        \node[card, text width=6.2cm] (p1) at (0,2.2) {Score synthetic texts \textbf{and} human-rated outputs with each metric};
-        \node[card, text width=6.2cm] (p2) at (0,1.2) {Per metric: $\rsyn^{(k)}$, $\rhum^{(k)}$ $\;\to\;$ correlate them: \textbf{MC}};
-        \node[good, text width=6.2cm] (p3) at (0,0.2) {High MC $\Rightarrow$ synthetic data ``ranks metrics like humans''};
+        \node[card, text width=6.2cm, minimum height=0.8cm] (p1) at (0,2.75) {Score synthetic texts \textbf{and} human-rated outputs with each metric};
+        \node[card, text width=6.2cm, minimum height=0.8cm] (p2) at (0,1.35) {Per metric: $\rsyn^{(k)}$, $\rhum^{(k)}$ $\;\to\;$ correlate them: \textbf{MC}};
+        \node[good, text width=6.2cm, minimum height=0.8cm] (p3) at (0,-0.05) {High MC $\Rightarrow$ synthetic data ``ranks metrics like humans''};
         \draw[arr] (p1) -- (p2); \draw[arr] (p2) -- (p3);
-        \node[anchor=north, align=center] at (0,-0.4)
+        \node[anchor=north, align=center] at (0,-0.55)
           {\textbf{Reported MC}\\ QA: up to \textbf{0.956} (Czech CUS-QA), 0.872 (MOCHA)\\
            summarization 0.04--0.83 \,$\cdot$\, MT as low as 0.03};
         \node[draw=cBad, fill=cBad!7, rounded corners=3pt, line width=0.9pt, text width=6.2cm, align=center,
-          font=\sffamily\footnotesize] at (0,-2.35) {\faEyeSlash~~\textbf{Gap:} MC never inspects the generated texts.};
+          font=\sffamily\footnotesize] at (0,-2.45) {\faEyeSlash~~\textbf{Gap:} MC never inspects the generated texts.};
       \end{tikzpicture}
     \end{column}
   \end{columns}
@@ -498,7 +498,7 @@
   \resizebox{0.97\textwidth}{!}{%
   \begin{tikzpicture}[
       font=\sffamily\scriptsize,
-      box/.style={rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.35cm, text width=2.75cm, line width=0.8pt},
+      box/.style={rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.75cm, text width=2.95cm, line width=0.8pt},
       inb/.style={box, draw=mDarkTeal!75, fill=mDarkTeal!4},
       s1/.style={box, draw=mLightGreen!75!black, fill=mLightGreen!10},
       s2/.style={box, draw=mLightBrown!90!black, fill=mLightBrown!11},
@@ -514,7 +514,7 @@
     \node[inb, below=0.75cm of d, fill=mLightBrown!16, draw=mLightBrown] (out) {\textbf{Output}\\[2pt] audit report:\\MC with honest\\uncertainty};
     \draw[arr] (in)--(a); \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
     \draw[arr] (d)--(out); \draw[arr] (e)--(out);
-    \node[lbl, above=0.12cm of b.north east] {STAGE I: no new human labels --- falsification tests, not validity certificates};
+    \node[lbl, anchor=south] at ($(a.north)!0.5!(d.north)+(0,0.12)$) {STAGE I: no new human labels --- falsification tests, not validity certificates};
     \node[lbl, left=0.2cm of e] {STAGE II};
   \end{tikzpicture}}
   \end{center}
@@ -663,16 +663,16 @@
     \begin{column}{0.51\textwidth}
       \footnotesize\textbf{Remaining experiments}\\[0.3em]
       \begin{tikzpicture}[x=1cm, y=1cm]
-        \node[exp=mLightBrown] at (0.75,0) {\textbf{Frontier generators.} Claude + Gemini regenerate 300 MOCHA refs,
+        \node[exp=mLightBrown] (e1) at (0.75,0) {\textbf{Frontier generators.} Claude + Gemini regenerate 300 MOCHA refs,
           baseline vs.\ \textbf{anti-collision} prompt. Pre-registered: collisions persist ($\ge$10\%, lower CI bound);
           the new prompt lowers them. $\le$ \$50.};
-        \node[exp=cBlue] at (0.75,-2.15) {\textbf{Human check.} Two annotators label 50 near-duplicate pairs
+        \node[exp=cBlue] (e2) at ($(e1.south west)+(0,-0.5)$) {\textbf{Human check.} Two annotators label 50 near-duplicate pairs
           (same severity or not) $\to$ agreement $\kappa$.};
-        \node[exp=cGood] at (0.75,-3.4) {\textbf{Known-truth simulation.} Plant a metric ranking + reference
+        \node[exp=cGood] (e3) at ($(e2.south west)+(0,-0.5)$) {\textbf{Known-truth simulation.} Plant a metric ranking + reference
           offsets; which estimator recovers it?};
-        \node[ic=mLightBrown] at (0.3,-0.05) {\faRocket};
-        \node[ic=cBlue] at (0.3,-2.2) {\faUserCheck};
-        \node[ic=cGood] at (0.3,-3.45) {\faFlask};
+        \node[ic=mLightBrown] at ($(e1.north west)+(-0.45,-0.05)$) {\faRocket};
+        \node[ic=cBlue] at ($(e2.north west)+(-0.45,-0.05)$) {\faUserCheck};
+        \node[ic=cGood] at ($(e3.north west)+(-0.45,-0.05)$) {\faFlask};
       \end{tikzpicture}
     \end{column}
   \end{columns}

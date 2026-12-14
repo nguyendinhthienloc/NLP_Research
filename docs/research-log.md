@@ -536,3 +536,17 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Source:** the keyword and the venue list were given by the user ("LLM-as-a-Judge", "ACL, NAACL, ..."). The venue list is limited to venues that appear in the Venue column of the review sheet (tab "LLM-as-a-judge", gid 522720475). The sheet's "How this list was made" tab says the list was a targeted selection, not a systematic search; the slide does not claim otherwise (no counts, dates, or search engines added).
 - **AI Usage Disclosure:** AI (Claude Code) read the sheet, wrote the strip and the script sentence. The user chose the keywords.
 - **Verification:** build 20 pages; both reference slides rendered and checked for fit. **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: slide layout fixes (overlaps, equal boxes, spacing)
+
+- **What happened / Artifacts:** `slides/slides.tex` layout only, at the user's request ("#2, #3 overlap; #4 three boxes not equal; #5 arrows longer; #11 overlapped; #14 more space"). Changes by footer number:
+  - #2: wider example cards, and the level-5 quote is now on one line, so it no longer overlaps the level-3/4 card.
+  - #3: metric columns are taller (3.5 cm), so the text stays inside. The judge column heading is now "5 LLM judges", with "open-weight:" moved to the model list.
+  - #4: the three MC step cards now have the same width and height.
+  - #5: the pipeline cards are spaced further apart, so the arrows are longer.
+  - #11: the Stage I boxes now have equal height, and the "STAGE I" label is centred above the row, so it no longer touches box 1.
+  - #14: the experiment cards are chained with a fixed 0.5 cm gap, and the icons follow their cards.
+- **AI Usage Disclosure:** AI (Claude Code) made the TikZ layout edits. No content, numbers or claims changed (one heading reworded, same information).
+- **Verification:** `latexmk` builds 20 pages. Slides 2, 3a, 3b, 3c, 5 and 6 were rendered and checked for overlap. **Pending human review.**
