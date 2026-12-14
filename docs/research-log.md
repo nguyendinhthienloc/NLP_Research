@@ -702,3 +702,13 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **AI Usage Disclosure:** AI (Claude Code) made the edits; the speaker split is the user's. No numbers or claims changed (one label shortened from "references + families" to "refs + families").
 - **Verification:** `latexmk` builds 20 pages; all 20 pages rendered and checked; slides 3b, 5c, 7, 9, 9b re-rendered after the fix, no overlaps. **Pending human review.**
 - **Follow-up (same day):** the user confirmed that Triet opens with the title slide.
+
+---
+
+### 2026-12-14 — AI-Assisted: slide 16 matched to the paper; Loc's script expanded
+
+- **What happened / Artifacts:** at the user's request ("slide 16 does not match the paper"; "make Loc's part more verbose").
+  - `slides/slides.tex`, slide 16 (7, result analysis plan): the quantitative list now follows the paper's analyses, each with its paper section (labels §4.1; row-drop/filtering/keep-one §4.2; pooled vs. Strat-MC and its cause §5; suite §4.2; exploratory injections §4.3; calibration §7). Removed items the paper does not contain: printed paired CIs, "frontier vs. released generators (same 300 refs)" (still future work on slides 14 and 17), and "L0 = L5". Qualitative list now names the paper's cases: level-0 verbatim copies (`\rpVerbatimQZ`, from `report/generated/report_numbers.tex`, now input by the slides), pooled vs. Strat-MC picking different best metrics, one-word answers. Rule now includes pre-specified hypotheses. Heat-map caption shortened.
+  - `slides/script.md`: slides 11–16 (Loc) rewritten in more detail: what each audit step is for, how to read each plot, the mechanisms the paper gives (uneven BLEU/COMET loss; ecological fallacy; matched human side), and handover lines. Times: Loc 4 min 25 s → 7 min; total speaking time 15 min 30 s (header updated).
+- **AI Usage Disclosure:** AI (Claude Code) drafted the slide text and the script; numbers in the script are those printed on the slides; the request is human.
+- **Verification:** `latexmk` builds 20 pages; slide 16 rendered and checked (fits, no overlap). A pgfplots tweak to whiten heat-map labels broke the build and was reverted. Script statements checked against `paper/sections/04`–`07`. **Pending human review** (Loc).
