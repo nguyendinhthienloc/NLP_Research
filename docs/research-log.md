@@ -701,3 +701,4 @@ Append-only chronological log of research decisions, experiments, findings, pivo
   - `slides/slides.tex` (layout only): 3b scatter legend moved to the empty lower-right corner (it covered points); 5c CI panel taller, and the "refs + families" label now sits inside its bar (the two labels were stacked and touched the axis); 7 heat-map cells smaller so the caption clears the page number; 9 and 9b reference tables use tighter rows and a wider third column so they no longer run into the page number.
 - **AI Usage Disclosure:** AI (Claude Code) made the edits; the speaker split is the user's. No numbers or claims changed (one label shortened from "references + families" to "refs + families").
 - **Verification:** `latexmk` builds 20 pages; all 20 pages rendered and checked; slides 3b, 5c, 7, 9, 9b re-rendered after the fix, no overlaps. **Pending human review.**
+- **Follow-up (same day):** the user confirmed that Triet opens with the title slide.
