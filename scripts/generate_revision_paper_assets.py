@@ -155,12 +155,12 @@ def write_tab1(t1: pd.DataFrame) -> None:
         "\\setlength{\\tabcolsep}{4pt}",
         "\\begin{tabular}{@{}lrcccccc@{}}",
         "\\toprule",
-        "Generator & \\shortstack{Coll.\\\\(\\%)} & $\\MCall$ & \\shortstack{Row-drop\\\\(all refs)} & $\\Delta_{\\mathrm{row}}$ & \\shortstack{$\\MCfilt$\\\\(clean refs)} & $\\Delta_{\\mathrm{filt}}$ & \\shortstack{$\\MCinter$\\\\(134 refs)} \\\\",
+        "Generator & \\shortstack{Coll.\\\\(\\%)} & $\\MCall$ & \\shortstack{Row-drop\\\\(coll.\\ rows)} & $\\Delta_{\\mathrm{row}}$ & \\shortstack{$\\MCfilt$\\\\(clean refs)} & $\\Delta_{\\mathrm{filt}}$ & \\shortstack{$\\MCinter$\\\\(134 refs)} \\\\",
         "\\midrule",
         *body,
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Collision audit on MOCHA (1{,}436 references, 28 metric configurations) under a unified paired 95\\% bootstrap ($B=1{,}000$, resampling synthetic references and human source units jointly). \\textbf{Row-drop} removes only duplicated perturbation rows while keeping all 1{,}436 references fixed; $\\MCfilt$ drops colliding references per generator; $\\MCinter$ uses the 134 shared collision-free references. $\\Delta$: variant minus $\\MCall$ ($^*$: 95\\% paired CI excludes 0). Only Qwen3-30B zs changes reliably across all three variants; the other five generators sit within resampling noise.}",
+        "\\caption{Collision audit on MOCHA (1{,}436 references, 28 metric configurations) under a unified paired 95\\% bootstrap ($B=1{,}000$, resampling synthetic references and human source units jointly). \\textbf{Row-drop} removes every perturbation row in a collision group, keeping each reference's other rows (Appendix~\\ref{app:collisions}); $\\MCfilt$ drops colliding references per generator; $\\MCinter$ uses the 134 shared collision-free references. $\\Delta$: variant minus $\\MCall$ ($^*$: 95\\% paired CI excludes 0). Only Qwen3-30B zs changes reliably across all three variants; the other five generators sit within resampling noise.}",
         "\\label{tab:collision-audit}",
         "\\end{table*}",
     ])
@@ -298,7 +298,7 @@ def write_tab_length_law(df_bins: pd.DataFrame, df_files: pd.DataFrame) -> None:
         *rows,
         "\\bottomrule",
         "\\end{tabular}",
-        "\\caption{Exact collision rate (\\%) by reference word count on MOCHA (1{,}436 references). Holding task and generator fixed, collisions fall monotonically with reference length (46.7\\% on 1--3 word answers vs.\\ 17.4\\% on 11+ words, $n=24$), and clean references are systematically longer than colliding ones on every generator. Across all 48 baseline files (MOCHA mean 3.79 words, CUS-QA 3.44, RoSE 54.69), mean reference length anti-correlates with exact collision rate ($\\rho = -0.464, p = 0.0009$).}",
+        "\\caption{Exact collision rate (\\%) by reference word count on MOCHA (1{,}436 references). Holding task and generator fixed, collisions fall monotonically with reference length (46.7\\% on 1--3 word answers vs.\\ 17.4\\% on 11+ words, $n=24$), and clean references are systematically longer than colliding ones on every generator. Across all 48 baseline files, the length correlation ($\\rho = -0.464$) mainly separates QA from summarization; within the 42 QA files it is weak and not significant, and the generator explains most of the variation (Section~\\ref{subsec:labels}).}",
         "\\label{tab:app-length}",
         "\\end{table*}",
     ])

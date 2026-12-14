@@ -6,7 +6,7 @@
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrcccccc@{}}
 \toprule
-Generator & \shortstack{Coll.\\(\%)} & $\MCall$ & \shortstack{Row-drop\\(all refs)} & $\Delta_{\mathrm{row}}$ & \shortstack{$\MCfilt$\\(clean refs)} & $\Delta_{\mathrm{filt}}$ & \shortstack{$\MCinter$\\(134 refs)} \\
+Generator & \shortstack{Coll.\\(\%)} & $\MCall$ & \shortstack{Row-drop\\(coll.\ rows)} & $\Delta_{\mathrm{row}}$ & \shortstack{$\MCfilt$\\(clean refs)} & $\Delta_{\mathrm{filt}}$ & \shortstack{$\MCinter$\\(134 refs)} \\
 \midrule
 Qwen3-30B zs & 58.8 & \textbf{0.872} & 0.632 & $-$0.240$^*$ & 0.541 & $-$0.331$^*$ & 0.508$^*$ \\
  & & {\scriptsize [0.739, 0.916]} & {\scriptsize [0.491, 0.766]} & {\scriptsize [$-$0.321, $-$0.119]} & {\scriptsize [0.436, 0.639]} & {\scriptsize [$-$0.407, $-$0.212]} & {\scriptsize [0.402, 0.643]} \\
@@ -27,6 +27,6 @@ Llama 4 Scout zs & 42.1 & 0.211 & 0.194 & $-$0.017 & 0.270 & $+$0.060 & 0.403 \\
  & & {\scriptsize [0.066, 0.311]} & {\scriptsize [0.026, 0.308]} & {\scriptsize [$-$0.099, $+$0.054]} & {\scriptsize [0.074, 0.410]} & {\scriptsize [$-$0.077, $+$0.164]} & {\scriptsize [0.143, 0.599]} \\
 \bottomrule
 \end{tabular}
-\caption{Collision audit on MOCHA (1{,}436 references, 28 metric configurations) under a unified paired 95\% bootstrap ($B=1{,}000$, resampling synthetic references and human source units jointly). \textbf{Row-drop} removes only duplicated perturbation rows while keeping all 1{,}436 references fixed; $\MCfilt$ drops colliding references per generator; $\MCinter$ uses the 134 shared collision-free references. $\Delta$: variant minus $\MCall$ ($^*$: 95\% paired CI excludes 0). Only Qwen3-30B zs changes reliably across all three variants; the other five generators sit within resampling noise.}
+\caption{Collision audit on MOCHA (1{,}436 references, 28 metric configurations) under a unified paired 95\% bootstrap ($B=1{,}000$, resampling synthetic references and human source units jointly). \textbf{Row-drop} removes every perturbation row in a collision group, keeping each reference's other rows (Appendix~\ref{app:collisions}); $\MCfilt$ drops colliding references per generator; $\MCinter$ uses the 134 shared collision-free references. $\Delta$: variant minus $\MCall$ ($^*$: 95\% paired CI excludes 0). Only Qwen3-30B zs changes reliably across all three variants; the other five generators sit within resampling noise.}
 \label{tab:collision-audit}
 \end{table*}

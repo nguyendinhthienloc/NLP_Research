@@ -1,0 +1,7 @@
+set,n_refs,rows_total,rows_dropped,refs_with_any_drop,refs_zero_rows_left,refs_one_row_left,refs_ge2_rows_left
+llama4scout_few_shot,1436,8616,1431,592,5,12,1419
+llama4scout_zero_shot,1436,8616,1377,605,1,7,1428
+llama70b_few_shot,1436,8616,545,255,0,0,1436
+llama70b_zero_shot,1436,8616,621,288,0,0,1436
+qwen3_30b_few_shot,1436,8616,2367,858,9,76,1351
+qwen3_30b_zero_shot,1436,8616,2458,844,34,81,1321

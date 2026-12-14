@@ -356,6 +356,9 @@
   \footnotesize
   \textbf{Baseline:} pooled MC of Eigler et al., reproduced exactly on the released data.
   \textbf{Tools:} our \texttt{mcaudit} package, \texttt{sacrebleu}, \texttt{rouge-score}, BERTScore, BLEURT, COMET.
+  \textbf{Our compute:} no new text generated (released outputs); metrics on a local RTX 5060;
+  LLM judges on Colab: \NAgpuRuns{} runs of \NAgpuModels{} open-weight judges on one A100-40GB
+  (4-bit / MXFP4, $\approx$1 GPU hour), the rest on a T4; \$0 API spend so far.
   Stage I checks are \hl{falsification tests}, not validity certificates.
 \end{frame}
 
@@ -533,33 +536,43 @@
   \end{block}
 \end{frame}
 
-% ---------------------------------------------------------------- 18. Future work + Vietnamese
-\begin{frame}{8. Future work \& the Vietnamese angle}
+% ---------------------------------------------------------------- 18. Future work + Vietnamese + advice
+\begin{frame}{8. Future work: frontier models, Vietnamese, and your advice}
   \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \footnotesize
-      \textbf{Vietnamese: preprocessing is part of the metric}\\[0.2em]
-      On 4,887 SEAHORSE VI summaries, default ASCII ROUGE-1 strips tone marks:
+    \begin{column}{0.53\textwidth}
+      \scriptsize
+      \textbf{Next: a frontier-model run through paid APIs}
       \begin{itemize}\setlength\itemsep{1pt}
-        \item mean score \NViAscii{} vs.\ \NViAccent{} accent-aware (\NViInfl);
-        \item human correlation \NViRhoAscii{} vs.\ \NViRhoAccent{} accent-aware.
+        \item Claude Opus 5.5 and Gemini 4 Carbon regenerate the damage levels for
+              300 MOCHA references: original prompt vs.\ an \hl{anti-collision} prompt.
+        \item Question: do collisions survive in today's strongest models, and can a prompt fix them?
+        \item Pre-registered before running; hard budget cap of \$50.
       \end{itemize}
-      One tone mark changes meaning: \textit{ma / má / mà / mả / mã / mạ}
-      (ghost / mother / but / tomb / horse / rice seedling).
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \footnotesize
-      \textbf{Next directions}
-      \begin{itemize}\setlength\itemsep{2pt}
-        \item A Vietnamese synthetic benchmark with tone-mark and kinship damage,
-              checked by native speakers.
-        \item A generator-quality gate: audit collisions \emph{before} trusting any synthetic set.
-        \item Stratified, cluster-aware human calibration with valid intervals.
+      \textbf{Further directions}
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item Vietnamese synthetic benchmark (tone-mark and kinship damage), checked by native speakers.
+        \item A generator-quality gate: audit collisions \emph{before} trusting a synthetic set.
         \item Extend the audit to MT and code generation.
       \end{itemize}
-      \vspace{0.3em}
-      \textbf{Team:} pipeline \& compute (Loc) \textperiodcentered{} statistics \& estimators (Triet)
-      \textperiodcentered{} Vietnamese study, calibration \& error analysis (Khoa, Tuan)
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \scriptsize
+      \textbf{Vietnamese: preprocessing is part of the metric}\\[0.2em]
+      On 4,887 SEAHORSE VI summaries, default ASCII ROUGE-1 strips tone marks:
+      mean score \NViAscii{} vs.\ \NViAccent{} accent-aware (\NViInfl);
+      human correlation \NViRhoAscii{} vs.\ \NViRhoAccent{}.\\[0.3em]
+      One tone mark changes meaning: \textit{ma / má / mà / mả / mã / mạ}
+      (ghost / mother / but / tomb / horse / rice seedling).\\[0.4em]
+      \begin{alertblock}{We would like your advice}
+        \scriptsize
+        \begin{enumerate}\setlength\itemsep{1pt}
+          \item \textbf{Models:} Opus 5.5, the pricier Fable 5.2, or Gemini 4 Carbon?
+                Or an older model that still allows greedy decoding?
+          \item \textbf{Decoding:} flagships cannot turn thinking off or set temperature 0.
+                Is that acceptable?
+          \item \textbf{Priorities:} what should we refine first?
+        \end{enumerate}
+      \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}

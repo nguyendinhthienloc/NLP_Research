@@ -19,10 +19,10 @@ In a stress test adding zero-mean Gaussian reference offsets ($s=2.0\times\mathr
 \label{subsec:evidence}
 
 On RoSE summarization, where exact collisions are 0.0--1.0\%, aggregation alone transforms benchmark conclusions (Table~\ref{tab:aggregation}).
-For \GenQwen{} zs (0.0\% collisions), switching from pooled $\MCall$ to reference-stratified $\SMC$ moves MC from 0.091 ([$-0.042$, 0.287]) to 0.825 ([0.580, 0.888]), a $+0.734$ shift on the exact same texts, metrics, and human scores.
+For \GenQwen{} zs (0.0\% collisions), switching from pooled $\MCall$ to reference-stratified $\SMC$ moves MC from 0.091 ([$-0.042$, 0.287]) to 0.825 ([0.580, 0.888]), a $+0.734$ shift on the exact same texts, metrics, and human scores (with metric families also resampled, its CI widens to \pxTwoRoseQZ{}; Table~\ref{tab:app-twolevel-deltas}).
 \GenQwen{} fs rises from 0.476 to 0.937 ($+0.462$).
 
-Crucially, stratification does not merely inflate scores: it lowers MC for three of six RoSE generators, with two decreases exceeding unified paired bootstrap noise (\GenLlama{} fs: 0.762 to 0.559, $\Delta=-0.203$ [$-0.378$, $-0.063$]; \GenScout{} fs: 0.937 to 0.790, $\Delta=-0.147$ [$-0.238$, $-0.014$]; \GenLlama{} zs: 0.580 to 0.483 includes 0).
+Stratification does not merely inflate scores: it lowers MC for three of six RoSE generators, with two decreases exceeding unified paired bootstrap noise (\GenLlama{} fs: 0.762 to 0.559, $\Delta=-0.203$ [$-0.378$, $-0.063$]; \GenScout{} fs: 0.937 to 0.790, $\Delta=-0.147$ [$-0.238$, $-0.014$]; \GenLlama{} zs: 0.580 to 0.483 includes 0).
 Consequently, the top-ranked RoSE generator flips from \GenScout{} fs (0.937 pooled) to \GenQwen{} fs (0.937 stratified).
 On MOCHA, $\SMC$ reliably raises three generators and lowers \GenQwen{} zs ($-0.174$); on Czech CUS-QA (12 lexical configs), shifts stay within $\pm 0.042$.
 Because RoSE uses only 12 lexical configurations ($\rhum \in [0.466, 0.705]$), we check LOFO sensitivity (Table~\ref{tab:app-lofo}): for \GenQwen{} zs, stratified LOFO is narrower than pooled LOFO ([0.571, 0.881] vs.\ [$-0.095$, 0.476]).

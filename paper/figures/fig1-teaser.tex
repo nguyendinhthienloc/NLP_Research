@@ -89,7 +89,7 @@
 \node[anchor=east,inner sep=0pt,font=\fOneS\itshape] at (7.55,1.76) {whiskers: 95\% CI};
 \pgfmathsetmacro{\fOneBarL}{3.0}
 \foreach \y/\val/\vt/\lo/\hi/\col/\txt in {1.42/\figdMCallRaw/\figdMCall/\figdMCallLoRaw/\figdMCallHiRaw/cNoisy/{all \figdNall{} references},
-    1.06/\figdMCrowRaw/\figdMCrow/\figdMCrowLoRaw/\figdMCrowHiRaw/cCorrected/{row-drop (same \figdNall{} refs)}}{%
+    1.06/\figdMCrowRaw/\figdMCrow/\figdMCrowLoRaw/\figdMCrowHiRaw/cCorrected/{row-drop (colliding rows out)}}{%
   \pgfmathsetmacro{\bl}{\val*\fOneBarL}
   \pgfmathsetmacro{\xl}{4.10+\lo*\fOneBarL}
   \pgfmathsetmacro{\xh}{4.10+\hi*\fOneBarL}

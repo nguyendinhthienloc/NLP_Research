@@ -3,19 +3,19 @@
 
 \paragraph{Single synthetic generation baseline.}
 All synthetic test sets showing high collision rates (MOCHA, CUS-QA) come from the released outputs of one baseline protocol \citep{eigler-etal-2026-meta-judge} across three open-weight generator families; DHP and Dual-Perspective show 0--1\% collisions.
-While our reference-length analysis across 48 files ($\rho = -0.464$) and within MOCHA (46.7\% on 1--3 words vs.\ 17.4\% on 11+ words) identifies a general structural driver, re-running perturbation generation with frontier commercial models and anti-collision prompts remains important future work to test how far stronger models mitigate short-text collapse.
+Collision rates differ mostly by generator (\pxRtwoGen\% of across-file variance in QA) rather than by answer length, so they may not transfer to other generators; re-running perturbation generation with frontier commercial models and anti-collision prompts remains important future work.
 
 \paragraph{Exact collisions and edit similarity are lower bounds.}
 Exact collisions detect byte-identical perturbations only, and our edit-similarity audit ($\ge 0.90$) captures lexical near-duplicates; semantic drift where distinct texts fail to realize the requested ordinal severity requires dedicated human validation.
 We reuse existing human judgments without auditing their inter-annotator quality.
 
 \paragraph{Score-level interventions.}
-Our replicated injection ($R=200$, 95\% bands) and empirical-pattern injection act on cached metric score vectors rather than regenerating text, and their bands reflect injection randomness only.
+Our replicated injection ($R=200$, 95\% bands) and empirical-pattern injection act on cached metric score vectors rather than regenerating text, and their bands reflect injection randomness only; we therefore report them as exploratory.
 As shown in Section~\ref{subsec:intervention}, empirical-pattern injection on clean references does not reproduce \GenQwen{} zs's full row-drop drop, pointing to qualitative and length differences between real colliding and clean references.
 
 \paragraph{Metric coverage and suite dependence.}
 MOCHA is scored with 28 configurations across 7 families, whereas CUS-QA and RoSE use 12 lexical configurations across 3 families (no neural metrics), and CUS-QA MC exists only for Czech.
-Our LOFO and two-level bootstrap analyses confirm that generator rankings depend heavily on the metric suite.
+Our LOFO and two-level bootstrap analyses show that generator rankings depend heavily on the metric suite; with metric families resampled, only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts keeps a CI excluding zero, so our fixed-suite CIs are conditional on the chosen configurations.
 
 \paragraph{Approximate calibration intervals and open-weight judges.}
 Our Spearman adaptation of PPI++ is evaluated empirically without formal coverage guarantees, samples outputs rather than source articles (deviating from the original protocol's article-cluster sampling), and under-covers nominal 95\% in 23 of 28 full-pool cells (90.2--97.0\%).

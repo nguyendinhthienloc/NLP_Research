@@ -39,7 +39,7 @@ Exact reproduction on MOCHA matches released $\rhum$ within 0.0003 (28 configs) 
 \label{subsec:stats}
 
 To eliminate inconsistencies across tables, all main-text confidence intervals use one \textbf{unified paired 95\% percentile bootstrap} ($B=1{,}000$, seed 20261205) that jointly resamples synthetic references and human source units across all six generators.
-We keep four core estimators in the main text: pooled $\MCall$, composition-preserving \textbf{row-drop} ($\MCrow$, dropping only duplicated perturbation rows while keeping all references), reference-filtered $\MCfilt$ (and shared clean subset $\MCinter$), and reference-stratified $\SMC$.
+We keep four core estimators in the main text: pooled $\MCall$, \textbf{row-drop} ($\MCrow$, dropping every perturbation row in a collision group while keeping the reference's other rows), reference-filtered $\MCfilt$ (and shared clean subset $\MCinter$), and reference-stratified $\SMC$.
 Collision-weighted ($\RWMC$, $\SRWMC$) and family-level ($\FamMC$) variants appear in Appendices~\ref{app:stats}--\ref{app:extended}.
 Because fixed-suite resampling ignores metric-suite choice, we additionally report leave-one-family-out (LOFO) ranges, two-level (reference $+$ family) bootstrap CIs, and decision-level metric-selection checks (pairwise concordance and top-$k$ human overlap).
 Outcomes of all three pre-specified internal protocol checks (H1--H3), including deviations, are audited in Appendix~\ref{app:repro} (Table~\ref{tab:app-h123}).

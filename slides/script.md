@@ -151,7 +151,9 @@ Our method is an **audit** in five steps.
 4. **Suite check:** drop one metric family at a time, and use a bootstrap that resamples both references and metric families.
 5. **Human calibration:** estimate correlations from 20 to 200 human labels.
 
-The baseline is the original pooled MC, which we reproduce exactly. Steps 1 to 4 need no new human labels. They are **falsification tests**: they can show a problem, but they cannot prove a benchmark is valid.
+The baseline is the original pooled MC, which we reproduce exactly.
+
+To be clear about our compute: we did **not** generate any new text. All damaged texts are the released outputs of the original paper. We scored the metrics on a local RTX 5060 GPU. We ran the LLM judges on Google Colab: 11 runs of 5 open-weight judges on one A100 GPU with 40 GB of memory, using compressed 4-bit models, in about one GPU hour. The remaining judge runs used a smaller T4 GPU. We have spent nothing on paid APIs so far. Steps 1 to 4 need no new human labels. They are **falsification tests**: they can show a problem, but they cannot prove a benchmark is valid.
 
 ---
 
@@ -212,13 +214,18 @@ Our rule: **report every generator and every null result**, not only the strikin
 
 ---
 
-## Slide 18 — Future work & Vietnamese (~45 s)
+## Slide 18 — Future work, Vietnamese, and your advice (~60 s)
 
-For Vietnamese, **preprocessing is part of the metric**.
-On 4,887 Vietnamese summaries, the default ROUGE-1 removes tone marks. The mean score rises from 0.326 to 0.523, but the human correlation drops from 0.310 to 0.280.
-This matters because one tone mark changes the meaning: *ma, má, mà, mả, mã, mạ* mean ghost, mother, but, tomb, horse, and rice seedling.
+Our next step is a **frontier-model run through paid APIs**. Claude Opus 5.5 and Gemini 4 Carbon will regenerate the damage levels for 300 MOCHA references, once with the original prompt and once with an anti-collision prompt. The question is simple: do collisions survive in today's strongest models, and can a better prompt fix them? We pre-register the test before running it, and the budget is capped at 50 dollars.
 
-Next, we want to build a Vietnamese synthetic benchmark checked by native speakers, add a quality gate that audits collisions before anyone trusts a synthetic set, and extend the audit to translation and code generation.
+On the right is the Vietnamese angle. **Preprocessing is part of the metric.** On 4,887 Vietnamese summaries, the default ROUGE-1 removes tone marks. The mean score rises from 0.326 to 0.523, but the human correlation drops from 0.310 to 0.280. One tone mark changes the meaning: *ma, má, mà, mả, mã, mạ* mean ghost, mother, but, tomb, horse, and rice seedling.
+
+Further directions: a Vietnamese synthetic benchmark checked by native speakers, a quality gate that audits collisions before anyone trusts a synthetic set, and extending the audit to translation and code generation.
+
+**We would like your advice on three things:**
+1. **Models:** should we use Claude Opus 5.5, the more expensive Fable 5.2, or Gemini 4 Carbon? Or an older model that still allows greedy decoding, like the original paper used?
+2. **Decoding:** today's flagship models do not let us turn thinking off or set temperature to zero. Is that an acceptable change from the original setup?
+3. **Priorities:** what should we refine first: the check on our estimator, the human agreement study, or the Vietnamese extension?
 
 ---
 

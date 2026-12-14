@@ -1,8 +1,8 @@
 % Owners: A, B (coordinated team revision, pending human review)
-\section{Finding I: Label Noise Can Raise Agreement Without Raising Validity}
+\section{Finding I: Collisions Are Common, but MC Barely Tracks Them}
 \label{sec:noise}
 
-\subsection{Collisions Follow a Structural Reference-Length Law}
+\subsection{Collisions Depend Mainly on the Generator}
 \label{subsec:labels}
 
 Assumption A1 requires that each synthetic perturbation realize its requested severity level.
@@ -12,9 +12,8 @@ For reference $r_i$, we count byte-identical colliding level pairs $C_i = \sum_{
 Exact collisions are widespread in short-text QA and near zero in longer-text benchmarks: they affect 17.8--59.7\% of MOCHA references (Table~\ref{tab:collision-audit}) and 14.3--76.1\% across 36 CUS-QA files, versus 0.0--1.0\% on RoSE (0.0\% for four of six generators), 0--1\% across four DHP splits, and 0.0\% across nine Dual-Perspective splits (Appendix~\ref{app:collisions}).
 Adding strict near-duplicates (edit similarity $\ge 0.90$, normalized edit distance $\le 0.10$) raises exact-or-near-duplicate rates to 29.8--71.3\% on MOCHA, 29.4--84.8\% on CUS-QA, and 0.8--10.8\% on RoSE (Appendix~\ref{app:collisions}).
 
-Crucially, this pattern is not an isolated dataset quirk but a structural \textbf{reference-length constraint}: an LLM cannot reliably manufacture six distinct semantic severity levels from a three-word answer.
-Across all 48 audited baseline files (MOCHA mean 3.79 words, CUS-QA 3.44, RoSE 54.69), mean reference length strongly anti-correlates with exact collision rate ($\rho = -0.464$, $p < 0.001$) and exact-or-near-duplicate rate ($\rho = -0.412$).
-Holding task and generator fixed within MOCHA (Table~\ref{tab:app-length}), mean collision rate falls monotonically from 46.7\% on 1--3 word references to 35.1\% (4--6 words), 25.2\% (7--10 words), and 17.4\% (11+ words, $n=24$).
+Across all \pxNFiles{} files, mean reference length anti-correlates with collision rate ($\rho = \pxRhoAll$), but this mainly separates QA from summarization: within the \pxNQA{} QA files it is weak ($\rho = \pxRhoQA$, $p = \pxPQA$), whereas the generator explains \pxRtwoGen\% of their variance (mean length: \pxRtwoLen\%).
+On the same 1--3 word MOCHA answers, \GenLlama{} fs collides on \pxShortLF\% of references and \GenQwen{} zs on \pxShortQZ\%; short answers still add risk within MOCHA (46.7\% on 1--3 words vs.\ 17.4\% on 11+; Table~\ref{tab:app-length}).
 Furthermore, clean references are longer than colliding ones on every MOCHA generator (e.g., \GenQwen{} zs: 4.69 vs.\ 3.16 words, $\rho = -0.281$), meaning hard reference filtering changes reference composition.
 
 \input{tables/tab1-collision-audit}
@@ -22,22 +21,23 @@ Furthermore, clean references are longer than colliding ones on every MOCHA gene
 \subsection{Row-Drop Audit and Metric-Suite Fragility}
 \label{subsec:conceal}
 
-To separate collision effects from reference-composition shifts, Table~\ref{tab:collision-audit} reports both composition-preserving \textbf{row-drop} ($\MCrow$, removing only duplicated perturbation rows while keeping all 1{,}436 references) and reference filtering ($\MCfilt$, plus the 134 shared collision-free references $\MCinter$) under one unified paired 95\% bootstrap.
+To separate collision effects from reference-composition shifts, Table~\ref{tab:collision-audit} reports both \textbf{row-drop} ($\MCrow$, removing every perturbation row whose text is shared with another level of the same reference; \pxRowDroppedQZ{} of \pxRowTotal{} rows for \GenQwen{} zs, Appendix~\ref{app:collisions}) and reference filtering ($\MCfilt$, plus the 134 shared collision-free references $\MCinter$) under one unified paired 95\% bootstrap.
 
 Two empirical lessons emerge.
-First, \textbf{only 1 of 6 MOCHA generators changes reliably beyond resampling noise}: \GenQwen{} zs holds the highest $\MCall$ (0.872), yet removing only its duplicated rows lowers MC to $\MCrow = 0.632$ ($\Delta = -0.240$, 95\% CI [$-0.321$, $-0.119$]); reference filtering gives $\MCfilt = 0.541$ ($\Delta = -0.331$) and the 134 shared clean references give $\MCinter = 0.508$ ($\Delta = -0.364$, confirmed not random subsampling by a 1{,}000-draw null, $p \le 0.010$; Appendix~\ref{app:noise}).
-The other five generators lie within resampling noise under every variant (3 point estimates fall and 3 rise under row-drop; \GenScout{} zs flips sign from $-0.017$ row-drop to $+0.060$ filtered, confirming composition confounding), and Czech CUS-QA shifts by at most 0.014 despite 28.1--69.2\% collisions.
+First, \textbf{only 1 of 6 MOCHA generators changes reliably beyond resampling noise}: \GenQwen{} zs holds the highest $\MCall$ (0.872), yet removing its colliding rows lowers MC to $\MCrow = 0.632$ ($\Delta = -0.240$, 95\% CI [$-0.321$, $-0.119$]); reference filtering gives $\MCfilt = 0.541$ ($\Delta = -0.331$) and the 134 shared clean references give $\MCinter = 0.508$ ($\Delta = -0.364$, confirmed not random subsampling by a 1{,}000-draw null, $p \le 0.010$; Appendix~\ref{app:noise}).
+The other five generators lie within resampling noise under every variant (3 point estimates fall and 3 rise under row-drop; \GenScout{} zs flips sign from $-0.017$ row-drop to $+0.060$ filtered, consistent with composition confounding), and Czech CUS-QA shifts by at most 0.014 despite 28.1--69.2\% collisions.
+Even this drop depends on which label a shared text keeps: keeping one row per collision group gives \pxDKeepLowQZ{} \pxDKeepLowCIQZ{} with the group's lowest level but \pxDKeepHighQZ{} \pxDKeepHighCIQZ{} with its highest (Table~\ref{tab:app-keepone}).
 Still, collisions alter rankings (\GenQwen{} zs drops from rank 1 to 3 under $\MCrow$ and $\MCfilt$) and metric choice: on MOCHA \GenQwen{} zs, filtering disagrees on 20.4\% of metric pairs while doubling top-3 human overlap ($0.333 \to 0.667$).
 (On $\MCinter$, \GenScout{} fs and zs both equal 0.403 despite 10.1\% identical texts and distinct metric rankings---a discrete Spearman tie over $K=28$.)
 
 Second, \textbf{MC depends strongly on the metric suite} (Table~\ref{tab:app-lofo}, Appendix~\ref{app:extended}).
 Leave-one-family-out (LOFO) swings MOCHA pooled MC by up to 0.567 (\GenScout{} zs: 0.070--0.637; \GenScout{} fs: 0.157--0.708; \GenLlama{} zs: 0.197--0.719); dropping BLEU moves \GenQwen{} fs from rank 2 (0.731) to rank 6 (0.577), whereas dropping reference-free \texttt{wmt20-comet-qe-da} ($\rhum=0.015$) lowers MCs modestly without reordering generators.
-Resampling metric families jointly with references (two-level bootstrap) expands 95\% CI widths from 0.18--0.27 to 0.39--1.20.
+Resampling metric families jointly with references (two-level bootstrap) expands 95\% CI widths from 0.18--0.27 to 0.39--1.20; under this resampling only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts (\pxTwoSurvLabel{} on RoSE, \pxTwoSurvDelta{}) keeps a CI excluding 0, and the \GenQwen{} zs row-drop CI widens to \pxTwoRowQZ{} (Table~\ref{tab:app-twolevel-deltas}).
 
-\subsection{Controlled Injections and Uneven Metric Shifts}
+\subsection{Exploratory Injections and Uneven Metric Shifts}
 \label{subsec:intervention}
 
-To test directly whether label noise can \emph{raise} MC without changing reference composition, we inject controlled score-level collisions into each MOCHA generator's collision-free subset ($R=200$, 95\% bands over injection randomness; Appendix~\ref{app:noise}).
+To test whether label noise can \emph{raise} MC without changing reference composition, we inject score-level collisions into each MOCHA generator's collision-free subset ($R=200$, 95\% bands over injection randomness; Appendix~\ref{app:noise}).
 Four mechanisms corrupt a share $p$ of references: forward adjacent collapse ($\ell{\to}\ell{+}1$, mirroring real data where 65.0--87.0\% of colliding pairs are adjacent), reverse collapse ($\ell{+}1{\to}\ell$), random level swap, and level-0 copy.
 
 \begin{figure}[t]
@@ -49,11 +49,11 @@ Four mechanisms corrupt a share $p$ of references: forward adjacent collapse ($\
 
 At $p=0.6$ across all six MOCHA clean subsets (Appendix~\ref{app:noise}), forward adjacent collapse raises median MC on \textbf{5 of 6 generators} (95\% bands excluding 0): \GenScout{} fs ($+0.192$), \GenScout{} zs ($+0.131$), \GenLlama{} fs ($+0.060$, Figure~\ref{fig:noise}a), \GenQwen{} fs ($+0.029$), and \GenLlama{} zs ($+0.021$), with \GenQwen{} zs flat ($+0.001$).
 Reversing copy direction ($\ell{+}1{\to}\ell$) \emph{lowers} MC on all 6 generators ($-0.045$ to $-0.115$, all bands excluding 0), while random swaps and level-0 copies stay near zero.
-Because MC can rise as labels worsen, agreement is not monotone in label quality.
+MC can thus rise or fall as labels worsen, depending on the assumed direction; as these injections apply assumed patterns to cached scores, we treat them as exploratory.
 
 A mechanism consistent with noise-induced inflation is uneven per-family degradation (Figure~\ref{fig:noise}b): on \GenLlama{} fs ($p=0.6$), BLEU drops $-0.0316$ versus $-0.0079$ for COMET ($4\times$ less).
 Because humans already rank BLEU low on MOCHA, sinking BLEU in $\rsyn$ flips 13.3 of 378 metric pairs toward $\rhum$ versus 2.2 away (net $+11.1$; $+26.8$ on \GenScout{} fs), raising MC by alignment luck rather than validity.
 
-Finally, an empirical-pattern injection (sampling each generator's real colliding equivalence partitions on its clean subset; Table~\ref{tab:app-expA}, Appendix~\ref{app:noise}) reproduces strong forward inflation on \GenScout{} fs ($+0.137$) and reverse drops on \GenQwen{} fs ($-0.152$), but does \emph{not} reproduce \GenQwen{} zs's observed $+0.240$ row-drop gap ($+0.001$ forward, $-0.042$ reverse).
+Finally, an empirical-pattern injection (sampling each generator's real colliding equivalence partitions on its clean subset; Table~\ref{tab:app-expA}, Appendix~\ref{app:noise}) reproduces strong forward inflation on \GenScout{} fs ($+0.137$) and reverse drops on \GenQwen{} fs ($-0.152$), but does \emph{not} reproduce \GenQwen{} zs's observed $+0.240$ row-drop gap ($+0.001$ forward, $-0.042$ reverse); mixing directions as in the real data moves median MC by only \pxMixMin{} to \pxMixMax{} across generators.
 This indicates that \GenQwen{} zs's real colliding items---which are shorter (3.16 vs.\ 4.69 words) and include 319 verbatim reference copies at level 0---differ qualitatively from clean references.
-Moreover, adding tiny $0.02\,\mathrm{SD}$ score jitter to mimic near-duplicates preserves the full $+0.137$ shift while breaking byte equality ($C_i=0$), leaving byte-exact collision weighting ($\RWMC$) completely blind (Table~\ref{tab:app-expA}).
+Moreover, adding tiny $0.02\,\mathrm{SD}$ score jitter to mimic near-duplicates preserves the full $+0.137$ shift while breaking byte equality ($C_i=0$), which byte-exact collision weighting ($\RWMC$) cannot detect (Table~\ref{tab:app-expA}).

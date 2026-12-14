@@ -48,7 +48,10 @@ Table~\ref{tab:app-h123} reports the exact outcomes and protocol deviations for 
 \input{tables/tabA-h123-audit}
 
 \paragraph{Compute, environment, and code.}
-Full-pool judges ran on a 16\,GB Colab T4 ($\approx 1.5$ GPU hours); the matched 500-item five-family open-weight judge suite ran on a 40\,GB Colab A100-SXM4 ($\approx 1.0$ GPU hour, 10.61 Colab compute units, \$0 API spend); MOCHA neural metric scoring ran locally on an 8\,GB RTX 5060 ($\approx 1.5$ GPU hours).
+We generated no synthetic text: all perturbations are the released outputs of \citet{eigler-etal-2026-meta-judge}.
+Our own GPU runs were: MOCHA neural metric scoring on a local 8\,GB RTX 5060 ($\approx 1.5$ GPU hours); full-pool \JudgeQwen{} and \JudgeLlama{} judges on a 16\,GB Colab T4 ($\approx 1.5$ GPU hours); and the matched 500-item judge suite on one 40\,GB Colab \pxAgpuName{} ($\approx 1.0$ GPU hour session, 10.61 Colab compute units, \$0 API spend).
+The A100 produced \pxAgpuRuns{} of the 15 judge $\times$ benchmark cells (\pxAgpuMin{} minutes of logged inference; \texttt{results/revised\_x/x7\_judges/gpu\_run\_metadata.csv}): \JudgeQwen{} and \JudgeLlama{} on MOCHA, and gpt-oss-20b (native MXFP4, low reasoning effort, 128-token cap), Gemma-2-27B and Mistral-Small-24B (4-bit) on all three benchmarks; the four \JudgeQwen{}/\JudgeLlama{} summarization cells come from the earlier T4 runs.
+Gemma-4-26B-A4B ran out of memory on the 40\,GB A100 under 4-bit loading, so we substituted Gemma-2-27B.
 Key packages: Python 3.11.18, \texttt{numpy} 1.26.4, \texttt{scipy} 1.17.1, \texttt{pandas} 3.0.6, \texttt{torch} 2.11.0+cu128, \texttt{transformers} 4.57.6 (local) / 5.24.1 (Colab A100), \texttt{sacrebleu} 2.4.3, \texttt{rouge-score} 0.1.2, \texttt{bert-score} 0.3.13, \texttt{unbabel-comet} 2.2.4.
 \todo{Insert anonymous code and data archive link before submission.}
 
@@ -68,6 +71,13 @@ Verbatim baseline generation scripts and prompts are archived in our supplementa
 A collision is a pair of byte-identical perturbations of one reference at different requested levels; $C_i$ counts colliding pairs among the 15 level pairs of reference $i$.
 Table~\ref{tab:app-collisions} gives MOCHA counts per generator, and Table~\ref{tab:app-collision-pairs} gives the full 15-pair matrix: L1=L2 is the single largest colliding pair for all six generators (164--481 references), and 65.0--87.0\% of all colliding pairs are adjacent.
 For \GenQwen{} zs, removing only verbatim reference copies leaves $\MCall$ at 0.853 (versus 0.632 under row-drop and 0.541 under reference filtering).
+
+\paragraph{Row-drop coverage and keep-one variants.}
+Row-drop removes every member of each collision group: \pxRowDroppedQZ{} of \pxRowTotal{} rows for \GenQwen{} zs, where \pxRowZeroQZ{} references lose all rows and \pxRowOneQZ{} keep only one (\pxNGenRefLoss{} of 6 generators lose at least one whole reference, at most \pxRowZeroMax{}).
+Table~\ref{tab:app-keepone} instead keeps one row per collision group, labelled with the group's lowest or highest requested level.
+The keep-lowest change excludes 0 for \pxNKeepLowExcl{} of 6 generators and the keep-highest change for \pxNKeepHighExcl{}; for \GenQwen{} zs the two give \pxDKeepLowQZ{} and \pxDKeepHighQZ{}.
+
+\input{tables/tabL-keepone}
 
 \begin{table}[t]
 \centering
@@ -91,13 +101,13 @@ Generator & \shortstack{Coll.\\(\%)} & \shortstack{Coll.\\refs} & \shortstack{L0
 
 \input{tables/tabC-collision-pairs}
 
-\paragraph{Cross-benchmark prevalence, near-duplicates, and length law.}
+\paragraph{Cross-benchmark prevalence, near-duplicates, and length.}
 Table~\ref{tab:app-prevalence} summarizes collision rates across all five audited benchmarks.
 Mean normalized edit distance between adjacent levels is 0.379--0.509 on MOCHA, 0.376--0.522 on CUS-QA, and 0.822--0.891 on RoSE.
 At a strict near-duplicate threshold of edit similarity $\ge 0.90$ (normalized edit distance $\le 0.10$, excluding exact matches; seed 202612135), strict near-duplicates appear in 11.4--25.5\% of MOCHA references (9.7--13.2\% on exact-clean references; 2{,}525 pairs), lifting exact-or-near-duplicate rates to 29.8--71.3\% on MOCHA, 29.4--84.8\% on CUS-QA (6{,}576 pairs), and 0.8--10.8\% on RoSE (100 pairs).
 A deterministic 50-pair sample (25 MOCHA, 20 CUS-QA, 5 RoSE; 27/50 adjacent, 3/50 casing/punctuation-only) is prepared for dual-annotator semantic-equivalence auditing; \tbd{Insert two-annotator semantic-equivalence tally and agreement $\kappa$ on the 50 sampled pairs}.
 
-Table~\ref{tab:app-length} documents the within-MOCHA reference-length law: holding task and generator constant, exact collision rate drops monotonically from 46.7\% (1--3 words) to 17.4\% (11+ words, $n=24$), and clean references are longer than colliding references on every generator.
+Table~\ref{tab:app-length} documents the within-MOCHA length gradient: holding task and generator constant, exact collision rate drops monotonically from 46.7\% (1--3 words) to 17.4\% (11+ words, $n=24$), and clean references are longer than colliding references on every generator.
 
 \begin{table}[t]
 \centering
@@ -216,6 +226,9 @@ Two-level bootstrap intervals (Table~\ref{tab:app-lofo}, seed 202612142) additio
 
 \paragraph{Metric-suite sensitivity (LOFO and two-level CIs).}
 Table~\ref{tab:app-lofo} reports leave-one-family-out (LOFO) ranges on MOCHA (28 configs, 7 families) and RoSE (12 configs, 3 families), sensitivity to removing \texttt{wmt20-comet-qe-da} ($\rhum=0.015$), and two-level (reference $+$ family) 95\% CIs.
+Table~\ref{tab:app-twolevel-deltas} applies the same two-level resampling to the headline contrasts themselves: only \pxNTwoSurvive{} of \pxNTwoTot{} keeps a CI excluding 0, although LOFO keeps the sign for \pxNLofoSameSign{} of \pxNTwoTot{}.
+
+\input{tables/tabK-twolevel-deltas}
 Complete per-configuration MOCHA correlations (28 configurations $\times$ 6 generators) are provided in our supplementary archive.
 
 \input{tables/tabF-lofo}

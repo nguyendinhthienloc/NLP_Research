@@ -14,16 +14,16 @@ In this paper, we show that \textbf{MC is not monotone in label quality} and res
 \end{itemize}
 
 In the released data of \citet{eigler-etal-2026-meta-judge} across MOCHA, CUS-QA, and RoSE, both assumptions break in ways that can reverse conclusions about generators and metrics (Figure~\ref{fig:teaser}).
-Under A1, byte-identical \emph{collisions} affect 14.3--76.1\% of references in short-text QA, following a structural reference-length law across all 48 audited files ($\rho=-0.464$, $p<0.001$): short 1--3 word answers cannot sustain six distinct degradation levels (46.7\% collision rate vs.\ 17.4\% for 11+ words).
-Holding all 1{,}436 MOCHA references fixed by dropping only duplicated rows lowers MC reliably for the top-scoring generator, Qwen3-30B zero-shot (0.872 to 0.632), while the remaining five generators lie within resampling noise.
-In controlled score-level injections across all six MOCHA generators, forward adjacent-level collapses ($\ell{\to}\ell{+}1$) \emph{increase} median MC on 5 of 6 generators (up to $+0.192$), whereas reverse collapses ($\ell{+}1{\to}\ell$) decrease all 6: label noise can improve the agreement score without improving the benchmark.
+Under A1, byte-identical \emph{collisions} affect 14.3--76.1\% of references in short-text QA, depending mainly on the generator: on the same 1--3 word MOCHA answers, \GenLlama{} fs collides on \pxShortLF\% of references and \GenQwen{} zs on \pxShortQZ\%.
+Dropping every colliding perturbation row lowers MC reliably for the top-scoring generator, Qwen3-30B zero-shot (0.872 to 0.632), while the remaining five generators lie within resampling noise; even this drop depends on which label a shared text keeps.
+In exploratory score-level injections across all six MOCHA generators, forward adjacent-level collapses ($\ell{\to}\ell{+}1$) \emph{increase} median MC on 5 of 6 generators (up to $+0.192$), whereas reverse collapses ($\ell{+}1{\to}\ell$) decrease all 6: depending on its direction, label noise can raise or lower the agreement score.
 
 Under A2, even when collisions vanish on RoSE summarization (0--1\%), switching from pooled correlation to reference-stratified correlation moves Qwen3-30B zero-shot from 0.091 to 0.825 while reliably lowering two other generators, flipping the top generator and changing which metric a practitioner selects.
-We also show that MC itself is highly sensitive to the choice of metric suite (dropping one metric family swings MC by up to 0.567) and examine how far a small budget of human labels can rescue evaluation via a power-tuned \PPIstyle{} estimator.
+We also show that MC itself is highly sensitive to the choice of metric suite (dropping one metric family swings MC by up to 0.567; with metric families resampled, only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts keeps a CI excluding zero) and examine how far a small budget of human labels can rescue evaluation via a power-tuned \PPIstyle{} estimator.
 
 Within the audited benchmarks and generators, we make three contributions:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-  \item \textbf{C1 (Failure modes and causes).} Collisions (driven by short reference length) and pooling distort MC in both directions; controlled injections, variance decomposition, and LOFO checks expose how these distortions and metric-suite fragility arise.
+  \item \textbf{C1 (Failure modes and causes).} Collisions (driven mainly by the generator) and pooling distort MC in both directions; exploratory injections, variance decomposition, and LOFO checks expose how these distortions and metric-suite fragility arise.
   \item \textbf{C2 (Audit protocol).} We assemble a low-cost diagnostic suite (collision/near-duplicate audits, row-drop, $\SMC$, LOFO) and argue that within-reference estimation matches the synthetic perturbation design.
   \item \textbf{C3 (Limits of human rescue).} Across five open-weight judge families, we show where power-tuned calibration cuts error (16.7--28.2\% on MOCHA) and where weak judges and under-covering intervals limit it.
 \end{itemize}
