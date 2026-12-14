@@ -1,0 +1,250 @@
+% Course final report (ACL short paper, <= 4 pages of main content; references and appendix extra).
+% Structure follows LM-code_requirements.pdf Section III.2. Build: `latexmk` inside report/ (see latexmkrc).
+% Numbers: every result number is a macro from
+%   ../slides/generated/rev_numbers.tex        (\N...,  scripts/make_slide_numbers.py)
+%   ../paper/figures/data/rev_extra_numbers.tex (\px..., scripts/make_paper_correctness_assets.py)
+%   generated/report_numbers.tex               (\rp...,  scripts/make_report_numbers.py)
+%   ../paper/figures/data/fig1_numbers.tex      (\figd..., paper/figures/data/make_fig_data.py; verbatim example)
+% Numbers quoted from Eigler et al. (2026) are as reported in that paper.
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[english]{babel}
+\babelprovide[import]{vietnamese}
+\babelfont{rm}{TeXGyreTermesX}
+
+\newcommand{\rsyn}{r_{\mathrm{syn}}}
+\newcommand{\rhum}{r_{\mathrm{hum}}}
+\newcommand{\MC}{\mathrm{MC}}
+\newcommand{\SMC}{\mathrm{Strat\text{-}MC}}
+\newcommand{\GenQwen}{Qwen3-30B\xspace}
+\newcommand{\GenLlama}{Llama~3.3~70B\xspace}
+\newcommand{\GenScout}{Llama~4~Scout\xspace}
+
+\input{../slides/generated/rev_numbers.tex}
+\input{../paper/figures/data/rev_extra_numbers.tex}
+\input{generated/report_numbers.tex}
+\input{../paper/figures/data/fig1_numbers.tex}
+
+\title{Agreement Is Not Validity:\\ Synthetic Meta-Evaluation Misses Broken Labels}
+
+\author{Loc \quad Triet \quad Khoa \quad Tuan \\
+  Natural Language Processing --- Final Project Report}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+To check an evaluation metric without human ratings, recent work lets an LLM damage reference texts at six severity levels and trusts the synthetic benchmark when metrics rank these levels the way humans rank real outputs (high meta-correlation, MC).
+We audit the released synthetic sets of this protocol on English, Czech, Slovak and Ukrainian QA and English summarization.
+In short-answer QA, \NCollMin--\NCollMax\% of MOCHA references contain two ``different'' severity levels with byte-identical text, a certain label error, driven mainly by the generator.
+Yet MC does not track this: the second-noisiest generator gets the highest MC (\NAllQZ), and Czech CUS-QA keeps MC near 0.9 despite up to \NCzCollMax\% collisions.
+Removing collisions changes MC beyond noise for only \NNRowExcl{} of 6 generators, and that change depends on which label a duplicated text keeps.
+Analysis choices unrelated to label quality---pooling and the metric suite---move MC far more.
+A few human labels help only where the proxy already agrees with humans, and accent-stripping tokenization distorts Vietnamese ROUGE.
+One MC number cannot certify a synthetic benchmark.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+% NOTE FOR AUTHORS: the motivation paragraph below is a draft; rewrite it in your own words before submission.
+Automatic metrics and LLM judges are trusted because they agree with human ratings, but human ratings are slow, costly and mostly English.
+A popular shortcut is \emph{synthetic meta-evaluation} \citep{eigler-etal-2026-meta-judge,hu-etal-2025-dual,wang-etal-2025-dhp}: an LLM degrades each reference to requested severity levels, metrics are ranked by how well they track the damage, and if this ranking matches the human one, the synthetic benchmark is trusted.
+That trust is then used exactly where no human can check it, such as Czech, Ukrainian or Vietnamese.
+If the synthetic labels are wrong, practitioners pick metrics on a benchmark that measures nothing, and the agreement score (MC) is the only signal they see.
+MC, however, never looks at the generated texts.
+
+We ask whether a high MC means the synthetic labels are valid.
+Auditing the released data of \citet{eigler-etal-2026-meta-judge}, we find that it does not.
+Our contributions are:
+(1)~a label audit showing that byte-identical ``different'' severity levels are common in short-answer QA and are driven mainly by the generator;
+(2)~evidence that MC barely tracks these broken labels, while pooling and metric-suite choices move it much more;
+(3)~an analysis of how far a few human labels can help, plus a Vietnamese preprocessing study; and
+(4)~a low-cost audit procedure that reports MC together with the checks it hides.
+
+\section{Problem Description}
+\label{sec:problem}
+
+\paragraph{Input.} A reference answer or summary $r_i$; six synthetic versions $x_{i,0},\dots,x_{i,5}$, where level $\ell$ is the requested damage (0 = paraphrase, 1 = surface noise, 2 = omission, 3 = minor entity error, 4 = major swap or negation, 5 = fluent but wrong); $K$ metric configurations $m_k$; and human-rated system outputs $y$ with scores $h(y)$.
+
+\paragraph{Quantities.} For each metric, $\rsyn^{(k)} = \rho\big(m_k(x_{i,\ell}), -\ell\big)$ asks whether it scores worse damage lower, and $\rhum^{(k)} = \rho\big(m_k(y), h(y)\big)$ asks whether it agrees with humans ($\rho$: Spearman).
+Then $\MC = \rho\big(\{\rsyn^{(k)}\}_k, \{\rhum^{(k)}\}_k\big)$: do the synthetic labels rank metrics as humans do?
+
+\paragraph{Output.} An audit report: collision rates, MC under several estimators with 95\% CIs, sensitivity to the metric suite, and calibrated estimates from a few human labels.
+\emph{Out of scope:} training new metrics or ranking LLMs as products.
+
+\paragraph{Example.} Table~\ref{tab:example} shows a real MOCHA item. Six requested levels yield only three distinct texts, so every metric must give identical scores to different labels.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textit{Question:} \figdExQuestion} \\
+\multicolumn{2}{@{}l}{\textit{Reference:} \figdExReference} \\
+\midrule
+$\ell$ & Generated text (\GenQwen zero-shot) \\
+\midrule
+0, 1, 2 & \csname figdExL0\endcsname \\
+3, 4 & \csname figdExL3\endcsname \\
+5 & \csname figdExL5\endcsname \\
+\bottomrule
+\end{tabular}
+\caption{A collision in the released MOCHA data: six requested severity levels, three distinct texts.}
+\label{tab:example}
+\end{table}
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Challenge sets} such as DEMETR \citep{karpinska-etal-2022-demetr} and ACES \citep{amrhein-etal-2022-aces} use human-verified or rule-based perturbations, so their labels are valid by construction but costly to build.
+\textbf{LLM-generated perturbations} scale this up: DHP \citep{wang-etal-2025-dhp} and Dual-Perspective \citep{hu-etal-2025-dual} test judges on hierarchical or adjacent-level perturbations, and Meta-Judge \citep{eigler-etal-2026-meta-judge} validates whole benchmarks by MC.
+All three assume the generated labels are correct; we test that assumption.
+\citet{gao-etal-2025-analyzing} show that grouping choices change meta-evaluation correlations, and \citet{robinson-1950-ecological} that pooled and within-group correlations can disagree; we study both effects for synthetic severity.
+For human calibration we follow prediction-powered inference \citep{angelopoulos-etal-2023-ppi,angelopoulos-etal-2024-ppipp}.
+
+\section{Method}
+\label{sec:method}
+
+We reproduce the baseline's pooled MC exactly on the released data and add five checks (Figure~\ref{fig:pipeline}).
+Steps 1--4 need no new human labels; they are falsification tests, not validity certificates.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize\sffamily,
+  b/.style={draw=black!60, rounded corners=2pt, align=center, inner sep=2.5pt, text width=1.55cm, minimum height=0.95cm},
+  a/.style={-{Stealth[length=3.5pt]}, black!70}]
+  \node[b] (s1) {1.\ Label audit\\exact \& near-dup.};
+  \node[b, right=0.22cm of s1] (s2) {2.\ Remove\\collisions\\(3 variants)};
+  \node[b, right=0.22cm of s2] (s3) {3.\ Estimand\\pooled vs.\\Strat-MC};
+  \node[b, below=0.3cm of s3] (s4) {4.\ Suite check\\LOFO + two-level\\bootstrap};
+  \node[b, left=0.22cm of s4] (s5) {5.\ Human\\calibration\\(PPI++-style)};
+  \node[b, left=0.22cm of s5, fill=black!6] (o) {Audit report:\\MC + checks};
+  \draw[a] (s1)--(s2); \draw[a] (s2)--(s3); \draw[a] (s3)--(s4); \draw[a] (s4)--(s5); \draw[a] (s5)--(o);
+\end{tikzpicture}
+\caption{Audit pipeline. The baseline reports only pooled MC.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{1. Label audit.} A collision is a pair of byte-identical texts of one reference at different levels; near-duplicates have edit similarity $\ge 0.90$. Exact collisions are certain label errors and a lower bound on label noise.
+\paragraph{2. Removing collisions.} \emph{Row-drop} removes every row in a collision group. Because the result can depend on which label the shared text keeps, we also keep one row per group with its lowest or highest level.
+\paragraph{3. Estimand check.} Pooled MC correlates scores across all references, so differences in reference difficulty enter $\rsyn$. \emph{Strat-MC} instead averages per-reference Spearman correlations, comparing levels only within a reference, as the synthetic design does.
+\paragraph{4. Suite check.} Leave-one-family-out (LOFO) recomputes MC without each metric family. A two-level bootstrap resamples references \emph{and} metric families.
+\paragraph{5. Human calibration.} We estimate each metric's $\rhum$ from $n \in \{20, 50, 100, 200\}$ human labels plus a cheap proxy with a power-tuned PPI++-style estimator, and compare it with proxy-only and human-only estimates.
+
+All code is our \texttt{mcaudit} package; metric scores use \texttt{sacrebleu}, \texttt{rouge-score}, BERTScore, BLEURT and COMET.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Data.} We use the \emph{released} synthetic sets of \citet{eigler-etal-2026-meta-judge} for six generators (\GenQwen, \GenLlama, \GenScout; zero-shot and few-shot): MOCHA \citep{chen-etal-2020-mocha}, English QA with \rpNref{} references and \rpNMochaHum{} human-rated outputs (answers average \NMochaWords{} words); 36 CUS-QA files \citep{libovicky-etal-2026-cus} in Czech, Slovak and Ukrainian; and RoSE \citep{liu-etal-2023-revisiting} news summaries (\NRoseWords{} words). For calibration we add SummEval \citep{fabbri-etal-2021-summeval} and \rpNSeahorse{} Vietnamese SEAHORSE summaries \citep{clark-etal-2023-seahorse}; DHP and Dual-Perspective are used only for the collision audit. We train nothing, so there is no train/test split.
+
+\paragraph{Metrics and judges.} MOCHA uses 28 configurations from 7 families (BLEU, chrF, ROUGE, METEOR, BERTScore, BLEURT, COMET); CUS-QA and RoSE use 12 lexical configurations. As proxies we use BLEURT, COMET and five open-weight LLM judges (Qwen2.5-7B, Llama-3.1-8B, Gemma-2-27B, Mistral-Small-24B, gpt-oss-20b), quantized to 4-bit or MXFP4, which score each output 1--5 on one faithfulness rubric with greedy decoding (prompt in Appendix~\ref{app:judge}).
+
+\paragraph{Statistics and compute.} All main CIs use one paired 95\% bootstrap over references and human source units ($B=1{,}000$, seed 20261205). We generated no text. Metrics ran on a local RTX 5060; judges ran on Colab (\NAgpuRuns{} runs on one A100-40GB, about one GPU hour, the rest on a T4); no paid API was used.
+
+\section{Results and Analysis}
+\label{sec:results}
+
+\paragraph{Collisions are common and generator-driven.}
+Collisions affect \NCollMin--\NCollMax\% of MOCHA references (Table~\ref{tab:collisions}) and \NCusCollMin--\NCusCollMax\% across CUS-QA files, but at most \NRoseCollMax\% on RoSE and \NDhpCollMax\% on DHP.
+Length alone does not explain this: within the \pxNQA{} QA files, length barely correlates with collision rate ($\rho=\NRhoQA$, $p=\NPQA$), while the generator explains \NRtwoGen\% of the variance (length: \NRtwoLen\%).
+On the same 1--3 word answers, Llama-3.3 few-shot collides on \NShortLF\% of references and \GenQwen zero-shot on \NShortQZ\%.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.95\columnwidth, height=4.3cm,
+  xlabel={MOCHA references with collisions (\%)}, ylabel={MC},
+  xmin=10, xmax=70, ymin=0, ymax=1,
+  label style={font=\footnotesize}, tick label style={font=\footnotesize}, grid=major, grid style={gray!20}]
+  \addplot[only marks, mark=*, mark size=2pt] coordinates {
+    (\NCollQZ,\NAllQZ) (\NCollQF,\NAllQF) (\NCollSZ,\NAllSZ) (\NCollSF,\NAllSF) (\NCollLZ,\NAllLZ) (\NCollLF,\NAllLF)};
+  \node[font=\tiny,anchor=east] at (axis cs:\NCollQZ,\NAllQZ) {Qwen zs};
+  \node[font=\tiny,anchor=west] at (axis cs:\NCollQF,\NAllQF) {Qwen fs};
+  \node[font=\tiny,anchor=east] at (axis cs:\NCollSZ,\NAllSZ) {Scout zs};
+  \node[font=\tiny,anchor=west] at (axis cs:\NCollSF,\NAllSF) {Scout fs};
+  \node[font=\tiny,anchor=west] at (axis cs:\NCollLZ,\NAllLZ) {Llama zs};
+  \node[font=\tiny,anchor=west] at (axis cs:\NCollLF,\NAllLF) {Llama fs};
+\end{axis}
+\end{tikzpicture}
+\caption{Collision rate vs.\ MC for the six MOCHA generators. More broken labels do not mean lower MC.}
+\label{fig:paradox}
+\end{figure}
+
+\input{generated/tab_collisions.tex}
+
+\paragraph{MC barely tracks broken labels.}
+The second-noisiest generator, \GenQwen zero-shot (\NCollQZ\%), has the highest MC (\NAllQZ; Figure~\ref{fig:paradox}), and Czech CUS-QA stays at \NCzMCMin--\NCzMCMax{} for all six generators despite \NCzCollMin--\NCzCollMax\% collisions.
+Dropping colliding rows (Table~\ref{tab:collisions}) changes MC beyond noise for only \NNRowExcl{} of 6 generators (\GenQwen zs: \NAllQZ{} $\to$ \NRowQZ).
+The ablation shows why this one result is fragile: keeping the lowest label of each duplicated text gives \NDKeepLowQZ, keeping the highest gives \NDKeepHighQZ.
+Row-drop is not neutral either: for \GenQwen zs it removes \pxRowDroppedQZ{} of \pxRowTotal{} rows, and \pxRowZeroQZ{} references lose every row.
+\emph{A plausible cause:} MC compares metric \emph{rankings}. A collision forces every metric to tie on the same pair, so much of its effect is shared and cancels in the ranking; only uneven losses across metric families move MC, in a direction that depends on which metrics humans already rank low.
+On CUS-QA the 12 lexical metrics probably rank alike, which may hold MC near a ceiling.
+
+\paragraph{Analysis choices move MC more.}
+On RoSE, with almost no collisions, switching from pooled MC to Strat-MC moves \GenQwen zs from \NRosePQZ{} to \NRoseSQZ{} on the same texts, and \emph{lowers} MC for \NRoseNDown{} of 6 generators.
+Dropping one metric family swings MOCHA MC by up to \NLofoMax.
+When metric families are resampled as well, CI widths grow from \NFixWMin--\NFixWMax{} to \NTwoWMin--\NTwoWMax, and only \NNSuiteSurvive{} of \NNSuiteTot{} headline differences stays significant (the row-drop change for \GenQwen zs gets the CI \pxTwoRowQZ).
+\emph{Cause.} MC is a rank statistic over few, similar configurations: for RoSE \GenQwen zs, the mean pooled $\rsyn$ of the \rpRoseNFam{} metric families lies within \rpRoseFamMin--\rpRoseFamMax, so tiny shifts reorder them.
+
+\paragraph{Exploratory injections.}
+Injecting collisions into clean subsets shows MC is not monotone in label quality: forward collapses ($\ell \to \ell{+}1$) raise MC for \NNFwdUp{} of 6 generators (up to \NFwdMax), reverse collapses lower all \NNRevDown{} (\NRevMin{} to \NRevMax).
+With each generator's real collision patterns and no assumed direction, MC moves only \NMixMin{} to \NMixMax.
+
+\paragraph{Can a few human labels help?}
+With 100 human labels on MOCHA, the PPI++-style estimator cuts the error (RMSE) of $\rhum$ by \NPpiJudgeMin--\NPpiJudgeMax\% across the five judges. Across $n=20$--200 it gains \NPpiMochaMin--\NPpiMochaMax\% with BLEURT or COMET on MOCHA but at most \NPpiSumMax\% on summarization, and its 95\% intervals cover only \NPpiCovMin--\NPpiCovMax\% (below 95\% in \NPpiCovBelow{} of \NPpiCells{} settings).
+For the ranking itself (Spearman of estimated vs.\ full $\rhum$), PPI++ adds at most \rpRankGainMax{} over human labels alone, and on SummEval 100 human labels (\rpRankSumHumMin--\rpRankSumHumMax) recover the ranking worse than a 7--8B judge alone (\rpRankSumProxyMin--\rpRankSumProxyMax).
+Small human samples are too noisy to rank similar metrics.
+
+\paragraph{Vietnamese: preprocessing is part of the metric.}
+On \rpNSeahorse{} SEAHORSE VI summaries, default ROUGE-1 removes tone marks: its mean is \NViAscii{} vs.\ \NViAccent{} accent-aware (\NViInfl), and its human correlation is \NViRhoAscii{} vs.\ \NViRhoAccent.
+One mark changes meaning (\foreignlanguage{vietnamese}{ma, má, mà, mả, mã, mạ}: ghost, mother, but, tomb, horse, rice seedling), so accent stripping merges different words.
+
+\paragraph{Error analysis.}
+L1 = L2 is the most common colliding pair for every generator (\rpTopPairMin--\rpTopPairMax{} references): ``surface noise'' and ``omission'' are hard to tell apart in a short answer.
+\GenQwen zs copies the reference verbatim at level 0 for \rpVerbatimQZ{} references (\rpVerbatimQZpct\%), so its ``paraphrase'' is no paraphrase.
+Hard cases are one-word answers, where two levels may legitimately coincide; byte audits also miss semantic errors in distinct texts (e.g., a level-0 ``paraphrase'' that turns \emph{property} into \emph{car}), which needs human checking.
+
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+A synthetic benchmark can have clearly broken labels and still reach a high agreement score: MC barely registers collisions but moves strongly with pooling and metric choice.
+MC should therefore be reported with a label audit and suite checks.
+Next, two annotators will label 50 near-duplicate pairs (agreement $\kappa$); Claude and Gemini flagship models will regenerate 300 MOCHA references with the original and an anti-collision prompt (pre-registered, \$50 cap); a known-truth simulation will test which estimator recovers a planted metric ranking; and we plan a Vietnamese synthetic benchmark checked by native speakers.
+
+\section{Summary of the Proposed Method}
+Instead of one pooled MC, we propose an audit that reports (i) exact and near-duplicate collision rates per generator, (ii) MC after removing collisions under three keep rules, (iii) pooled and stratified MC, (iv) LOFO and two-level CIs, and (v) human-calibrated estimates with their coverage. It needs no new labels for (i)--(iv) and runs on cached scores.
+
+\section{Data, Source Code and Notebook}
+Code, results and scripts: \url{https://github.com/nguyendinhthienloc/NLP_Research}. Data, notebooks and outputs: \url{https://drive.google.com/drive/folders/1FZddIohJf_7Rpi1NxTMeIKSRpYa7rL-l}.
+
+\section*{Limitations}
+All collision-heavy data come from one protocol's released outputs and three open-weight generator families. Exact collisions are a lower bound on label noise, and no human has yet checked the near-duplicates. Injections act on cached scores. Our fixed-suite CIs are conditional on the chosen metrics, and judges are quantized.
+
+\section*{AI Assistance}
+AI assistants helped write code, run analyses and draft and polish text; all prompts, decisions and results are logged in the repository's research log. The authors checked the results and take responsibility for all claims.
+
+\bibliography{custom}
+
+\appendix
+\section{LLM Judge Prompt and Settings}
+\label{app:judge}
+All judges use greedy decoding (max 8 new tokens; 128 for gpt-oss-20b with low reasoning effort), truncate reference and candidate to 1{,}200 characters, and take the first digit 1--5 as the score.
+\begin{quote}\small
+\textit{System:} You are a strict NLP evaluation judge. Compare the Candidate text against the Reference text and rate how faithfully the Candidate preserves the Reference meaning on an integer scale from 1 to 5 (1 = completely wrong or unrelated, 2 = major errors, 3 = partial meaning, 4 = minor errors, 5 = faithful). Output ONLY a single integer from 1 to 5 and nothing else.\\
+\textit{User:} Reference: \{reference\} Candidate: \{candidate\} Score (1-5):
+\end{quote}
+
+\end{document}

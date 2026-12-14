@@ -1,0 +1,13 @@
+# latexmk config for the 4-page course report: run `latexmk` inside report/
+# Reuses the ACL style files and bibliography from ../paper (no copies) and LuaLaTeX like the paper.
+# Absolute paths: bibtex runs inside build/, so relative search paths would break.
+use Cwd qw(abs_path);
+my $paper = abs_path('../paper');
+$paper =~ s{^/([a-zA-Z])/}{$1:/};   # msys perl gives /d/...; MiKTeX needs D:/...
+$pdf_mode = 4;
+$lualatex = 'lualatex -interaction=nonstopmode -halt-on-error -file-line-error -synctex=1 %O %S';
+$bibtex_use = 2;
+$out_dir = 'build';
+@default_files = ('main.tex');
+# MiKTeX on Windows: ';' separates paths; the trailing empty entry keeps the default search path.
+for my $v ('TEXINPUTS', 'BIBINPUTS', 'BSTINPUTS') { $ENV{$v} = ".;$paper;" . ($ENV{$v} // ''); }

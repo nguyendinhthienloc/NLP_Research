@@ -487,3 +487,14 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Not covered:** the 5-judge table (`x8_table17_api_ppi.csv`) does not store this score; `scripts/run_x8_x9_api_ppi.py` would need a CPU rerun to add it.
 - **AI Usage Disclosure:** AI (Claude Code) located the column in code and tabulated it; interpretation pending the team.
 - **Verification:** values printed directly from the CSV with pandas. **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: 4-page course report (ACL short paper)
+
+- **What happened / Artifacts:** new `report/` (course final report per `LM-code_requirements.pdf` §III: ACL short-paper template, English, ≤ 4 pages of main content, 9 required sections). `report/main.tex` reuses `paper/acl.sty`, `acl_natbib.bst` and `custom.bib` in place via `report/latexmkrc` (Windows path handling for msys Perl + MiKTeX). New `scripts/make_report_numbers.py` → `report/generated/report_numbers.tex` (macros `\rp...`) and `report/generated/tab_collisions.tex`; all other numbers come from `slides/generated/rev_numbers.tex`, `paper/figures/data/rev_extra_numbers.tex` and `paper/figures/data/fig1_numbers.tex`.
+- **Content:** same thesis as the slides ("MC misses broken labels"); includes the keep-one ablation, two-level CIs, exploratory injections, PPI RMSE and ranking-recovery results, the Vietnamese tokenizer study, error analysis, compute statement and an AI-assistance statement. Pending items (X10, Exp B, known-truth simulation) are stated as future work, not results.
+- **Build:** 5 PDF pages; sections 1–9 end in the left column of page 4; Limitations, AI Assistance, References and Appendix A (judge prompt) follow. 0 undefined references.
+- **Open:** author line uses first names only (full names/IDs to add); the Introduction's motivation paragraph is an AI draft marked in a source comment for the authors to rewrite; PPI++ citation venue/year (rendered as 2026, Annals of Applied Statistics) still unverified (Review v2 housekeeping).
+- **AI Usage Disclosure:** AI (Claude Code) drafted the full text, the numbers script and the build setup at the user's request; scope and thesis were set by the user in earlier decisions.
+- **Verification:** build check and visual page check; every result number is a generated macro. **Pending human review.**
