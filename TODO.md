@@ -27,7 +27,7 @@ They change the scope of §1, §3 and §5 below. Items marked *on hold* wait for
 - [ ] 👥 **Team meeting:** decide the §0 items; if Exp B stays, approve its pre-registration and choose Claude Opus 5.5 or Fable 5.2.
 - [ ] 👤 *(on hold: §0 API decision)* **Freeze Exp B:** copy `docs/expb_prereg_draft.md` (from the "Marker" line) into `docs/protocol.md` and commit. The run script refuses paid calls until this is done.
 - [ ] 👤 **Rehearse the slides** with `slides/script.md` (about 14 min).
-- [ ] 👤 **Ask the teacher** the three questions on slide 18 (models, decoding, priorities).
+- [ ] 👤 **Ask the teacher** the three questions on slide 17 (models, decoding, priorities).
 - [ ] 👤 **Prepare a Q&A answer:** "Is this only one protocol's problem?" (DHP and Dual-Perspective have ≤ 1% collisions; the problem appears where generators produce short outputs, and MC would not catch it anywhere; Exp B tests other generators).
 - [ ] 👤 **Drive cleanup:** delete the old `x10_blind_package_for_Triet.zip`.
 - [ ] 👤 **Send Triet** his X10 sheet link and the guide.

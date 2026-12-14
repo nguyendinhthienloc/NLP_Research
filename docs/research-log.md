@@ -690,3 +690,14 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** the report, slides and paper now differ in scope; saying so in each place makes the difference easy to check and tells the instructor the VI work was actually run. Rejected: leaving the difference unstated.
 - **AI Usage Disclosure:** AI (Claude Code) wrote the text and edits; the decision and the wording request are human.
 - **Verification:** report `latexmk` OK, 5 pages (main text and Limitations still end on page 4), numbers render as 16/28 and 12/23; slides `latexmk` OK, 20 pages, slide 4b rendered and checked (no overlap). **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: script numbering, speakers, and slide overlap fixes
+
+- **What happened / Artifacts:** at the user's request.
+  - `slides/script.md`: headings now use the bottom-right slide number (the title slide has none; before, every heading was one higher than the slide), with the frame label in brackets, e.g. "Slide 8 (4b)". The likely-question about "slide 16" now says slide 15; `TODO.md` now says the advice questions are on slide 17.
+  - `slides/script.md`: speakers added per section, as the user assigned: sections 1–3 Triet, 4 Khoa, 5–7 Loc, 8–9 Tuan. Each heading names its speaker; the header lists each speaker's slides and summed time. The title slide is given to Triet (first speaker), an assumption to confirm.
+  - `slides/slides.tex` (layout only): 3b scatter legend moved to the empty lower-right corner (it covered points); 5c CI panel taller, and the "refs + families" label now sits inside its bar (the two labels were stacked and touched the axis); 7 heat-map cells smaller so the caption clears the page number; 9 and 9b reference tables use tighter rows and a wider third column so they no longer run into the page number.
+- **AI Usage Disclosure:** AI (Claude Code) made the edits; the speaker split is the user's. No numbers or claims changed (one label shortened from "references + families" to "refs + families").
+- **Verification:** `latexmk` builds 20 pages; all 20 pages rendered and checked; slides 3b, 5c, 7, 9, 9b re-rendered after the fix, no overlaps. **Pending human review.**

@@ -257,7 +257,7 @@
             title={Real data --- MOCHA, Qwen3-30B zs: $\MC = \NAllQZ$},
             xlabel={$\rsyn$ (metric vs.\ damage level)}, ylabel={$\rhum$ (metric vs.\ humans)},
             grid=major, legend columns=2,
-            legend style={font=\tiny, draw=gray!40, fill=white, at={(0.02,0.98)}, anchor=north west},
+            legend style={font=\tiny, draw=gray!40, fill=white, at={(0.98,0.03)}, anchor=south east},
             scatter/classes={
               bleu={mark=*,draw=fBleu,fill=fBleu}, chrf={mark=*,draw=fChrf,fill=fChrf},
               rouge={mark=*,draw=fRouge,fill=fRouge}, meteor={mark=*,draw=fMeteor!80!black,fill=fMeteor},
@@ -619,15 +619,15 @@
     \begin{column}{0.44\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[slide, width=\linewidth, height=0.36\textheight, xmin=0, xmax=1.3,
-            symbolic y coords={two,fix}, ytick=\empty, enlarge y limits=0.6,
+        \begin{axis}[slide, width=\linewidth, height=0.40\textheight, xmin=0, xmax=1.3,
+            symbolic y coords={two,fix}, ytick=\empty, enlarge y limits=0.9,
             xlabel={Width of 95\% CI on MOCHA MC}, xtick={0,0.5,1},
             title={Resample metric families too}, xmajorgrids]
           \addplot[draw=none] coordinates {(\NFixWMin,fix) (\NTwoWMax,two)};
           \draw[line width=7pt, mDarkTeal!55] (axis cs:\NFixWMin,fix) -- (axis cs:\NFixWMax,fix);
           \draw[line width=7pt, mLightBrown] (axis cs:\NTwoWMin,two) -- (axis cs:\NTwoWMax,two);
           \node[font=\tiny, anchor=west] at (axis cs:\NFixWMax,fix) {references only: \NFixWMin--\NFixWMax};
-          \node[font=\tiny, anchor=south west, yshift=4pt] at (axis cs:\NTwoWMin,two) {references + families: \NTwoWMin--\NTwoWMax};
+          \node[font=\tiny, text=white, anchor=west, inner sep=1.5pt] at (axis cs:\NTwoWMin,two) {refs + families: \NTwoWMin--\NTwoWMax};
         \end{axis}
       \end{tikzpicture}\\[0.2cm]
       \begin{tikzpicture}[x=1cm, y=1cm]
@@ -742,14 +742,14 @@
     \begin{column}{0.48\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[slide, x=0.66cm, y=0.66cm, xmin=0.5, xmax=5.5, ymin=-0.5, ymax=4.5, y dir=reverse,
+        \begin{axis}[slide, x=0.58cm, y=0.58cm, xmin=0.5, xmax=5.5, ymin=-0.5, ymax=4.5, y dir=reverse,
             xtick={1,...,5}, ytick={0,...,4}, xlabel={level $j$}, ylabel={level $i$},
             title={Which levels share identical text?},
             axis line style={draw=none}, tick style={draw=none},
             colormap={heat}{color=(white) color=(cOrL) color=(cBad)},
             point meta min=0, point meta max=\NHeatMax,
             colorbar, colorbar style={width=0.15cm, ytick={0,1000,2000}, yticklabel style={font=\tiny}}]
-          \addplot[scatter, only marks, mark=square*, mark size=9.1pt, point meta=explicit,
+          \addplot[scatter, only marks, mark=square*, mark size=8.0pt, point meta=explicit,
               scatter/use mapped color={draw=white, fill=mapped color}]
             table[x=j, y=i, meta=refs] {generated/coll_pairs.dat};
           \addplot[only marks, mark=none, point meta=explicit, nodes near coords,
@@ -801,8 +801,8 @@
 % ---------------------------------------------------------------- 19. References I
 \begin{frame}{9. References: core papers \& benchmarks}
   \litsearch
-  \scriptsize
-  \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
+  \vspace{-4pt}\scriptsize\renewcommand{\arraystretch}{0.9}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}L{0.45\textwidth}L{0.19\textwidth}L{0.32\textwidth}@{}}
     \toprule
     Paper / benchmark & Venue & Role in our study \\
     \midrule
@@ -821,8 +821,8 @@
 % ---------------------------------------------------------------- 20. References II
 \begin{frame}{9b. References: methods \& related work}
   \litsearch
-  \scriptsize
-  \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
+  \vspace{-4pt}\scriptsize\renewcommand{\arraystretch}{0.9}\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}L{0.45\textwidth}L{0.19\textwidth}L{0.32\textwidth}@{}}
     \toprule
     Paper & Venue & Used for \\
     \midrule
