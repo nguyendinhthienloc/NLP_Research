@@ -7,14 +7,12 @@ MOCHA \citep{chen-etal-2020-mocha} contributes 1{,}436 validation references per
 RoSE \citep{liu-etal-2023-revisiting} contributes 500 references per generator (6{,}000 human-rated outputs across 12 systems from \texttt{Salesforce/rose}).
 CUS-QA \citep{libovicky-etal-2026-cus} contributes 36 files with 530 (Czech), 493 (Slovak), and 385 (Ukrainian) references.
 SummEval \citep{fabbri-etal-2021-summeval} contributes 1{,}600 human-rated outputs.
-\SEAHORSEVI \citep{clark-etal-2023-seahorse} contributes 4{,}887 summaries of 2{,}144 articles from 5 systems, with 1{,}500 scored by full-pool judges.
 DHP \citep{wang-etal-2025-dhp} and Dual-Perspective \citep{hu-etal-2025-dual} are audited on 4 and 9 public splits.
 
 \paragraph{Metric configurations.}
 MOCHA is scored with 28 configurations, 4 in each of 7 families (Table~\ref{tab:app-configs}).
 CUS-QA and RoSE use 12 lexical configurations: BLEU 1--4, chrF with character order 4 or 6 and word order 0 or 2, and ROUGE-1, -2, -4, and -L.
-Calibration targets use 24 MOCHA configurations (holding out the 4 of the proxy family), 12 SummEval configurations, and 10 \SEAHORSEVI configurations for judge proxies (11 for character-F1).
-\SEAHORSEVI BERTScore uses layer 9 for mBERT and layer 12 for XLM-R-base.
+Calibration targets use 24 MOCHA configurations (holding out the 4 of the proxy family), and 12 SummEval configurations.
 
 \begin{table}[t]
 \centering
@@ -285,7 +283,7 @@ Generator & Family-MC & Family-MC$_{\mathrm{RW}}$ & Family-MC$_{\mathrm{Strat}}$
 Full-pool judges are \texttt{Qwen/Qwen2.5-7B-Instruct} (rev.\ \texttt{a09a35458c}) \citep{qwen-team-2024-qwen25} and \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct} (rev.\ \texttt{d10aef7999}) \citep{llama-team-2024-llama3} in 4-bit NF4.
 On matched 500-item subsets (seed 202612137), we add three open-weight families: \texttt{openai/gpt-oss-20b} (rev.\ \texttt{6cee5e81ee}, MXFP4, \texttt{reasoning\_effort=low}, max 128 tokens), \texttt{unsloth/gemma-2-27b-it-bnb-4bit} (rev.\ \texttt{d90a1933b7}, system prompt folded into user turn), and \texttt{mistralai/Mistral-Small-24B-Instruct-2501} (rev.\ \texttt{8f4e4ef338}, 4-bit NF4).
 Decoding is greedy (max 8 tokens; 128 for \texttt{gpt-oss-20b}); reference and candidate are truncated to 1{,}200 characters, and the score is the first 1--5 digit (last after reasoning for \texttt{gpt-oss-20b}).
-All judges share one 1--5 faithfulness rubric (we note that SummEval's human target averages expert coherence, consistency, fluency, and relevance, whereas \SEAHORSEVI averages Q4 and Q5, contributing to modest judge--human correlation on summarization):
+All judges share one 1--5 faithfulness rubric (we note that SummEval's human target averages expert coherence, consistency, fluency, and relevance, contributing to modest judge--human correlation on summarization):
 \begin{quote}\footnotesize
 \textit{System:} You are a strict NLP evaluation judge. Compare the Candidate text against the Reference text and rate how faithfully the Candidate preserves the Reference meaning on an integer scale from 1 to 5 (1 = completely wrong or unrelated, 2 = major errors, 3 = partial meaning, 4 = minor errors, 5 = faithful). Output ONLY a single integer from 1 to 5 and nothing else.\\[2pt]
 \textit{User:} Reference:\\ \{reference\}\\[2pt] Candidate:\\ \{candidate\}\\[2pt] Score (1-5):
@@ -304,8 +302,6 @@ Setting & Items & Valid & Modal share & \shortstack{Norm.\\entropy} & \shortstac
 \midrule
 SummEval, \JudgeQwen{} & 1{,}600 & 1{,}600 & 51.0\% & 0.757 & 3.331 & 52/286/394/816/52 & 0.328 \\
 SummEval, \JudgeLlama{} & 1{,}600 & 1{,}595 & 80.3\% & 0.442 & 3.900 & 0/96/93/1{,}280/126 & 0.291 \\
-\SEAHORSEVI, \JudgeQwen{} & 1{,}500 & 1{,}500 & 36.9\% & 0.867 & 2.599 & 236/554/308/379/23 & 0.370 \\
-\SEAHORSEVI, \JudgeLlama{} & 1{,}500 & 1{,}462 & 75.5\% & 0.467 & 3.627 & 2/198/151/1{,}104/7 & 0.268 \\
 \bottomrule
 \end{tabular}
 \caption{Full-pool judge runs: valid parses, modal score share, normalized entropy, mean score, score counts, and Spearman $\rho$ with human judgment.}
@@ -327,48 +323,18 @@ Intervals use a Student-$t$ multiplier with finite-population correction $\max(1
 \begin{figure}[t]
 \centering
 \input{figures/fig4-ppi-budget}
-\caption{Calibration budget curves ($n \in \{20, 50, 100, 200\}$, $R = 200$): power tuning lowers RMSE with a strong continuous proxy on MOCHA (a) and roughly tracks human-only with a weak judge on \SEAHORSEVI (b).}
+\caption{Calibration budget curves ($n \in \{20, 50, 100, 200\}$, $R = 200$): power tuning lowers RMSE with a strong continuous proxy on MOCHA (a) and roughly tracks human-only with a weak judge on SummEval (b).}
 \label{fig:budget}
 \end{figure}
 
 \paragraph{Full grid, matched 5-family suite, and simulation audit.}
-Figure~\ref{fig:budget} shows budget curves; Tables~\ref{tab:app-ppi-n20} and~\ref{tab:app-ppi-n50-n200} complete the 28-cell full-pool grid ($n \in \{20, 50, 200\}$), and Table~\ref{tab:app-ppi-x8} reports matched 500-item results across all five open-weight judge families.
-The \texttt{char\_f1\_4} proxy is character 4-gram F1 between reference and candidate (no human scores).
-A code and simulation audit confirms bitwise zero leakage from unlabeled human scores (replacing unlabeled $h$ with \texttt{NaN} leaves estimates identical), shows strict in-fold rank refitting changes RMSE by $\le 0.0023$ at $n=20$ ($\le 0.0002$ at $n\ge 50$) and coverage by $\le 0.67$ percentage points, and bounds empirical bias at $\max_k |\mathrm{bias}_k| \le 0.026$ for $n\ge 50$ ($\le 0.013$ for $n\ge 100$, and $0.023\text{--}0.051$ at $n=20$, matching human-only).
-Empirical 95\% coverage spans 90.2--97.0\% across the 28 full-pool cells (below 95\% in 23 of 28) and 88.5--92.8\% at $n=20$ on 500-item subsets.
+Figure~\ref{fig:budget} shows budget curves; Tables~\ref{tab:app-ppi-n20} and~\ref{tab:app-ppi-n50-n200} complete the \nvCells-cell full-pool grid ($n \in \{20, 50, 200\}$), and Table~\ref{tab:app-ppi-x8} reports matched 500-item results across all five open-weight judge families.
+A code and simulation audit confirms bitwise zero leakage from unlabeled human scores (replacing unlabeled $h$ with \texttt{NaN} leaves estimates identical), shows strict in-fold rank refitting changes RMSE by $\le \nvAuditRmseTwenty$ at $n=20$ ($\le \nvAuditRmseFifty$ at $n\ge 50$) and coverage by $\le \nvAuditCov$ percentage points, and bounds empirical bias at $\max_k |\mathrm{bias}_k| \le \nvBiasFifty$ for $n\ge 50$ ($\le \nvBiasHundred$ for $n\ge 100$, and $\nvBiasTwentyMin\text{--}\nvBiasTwentyMax$ at $n=20$, matching human-only).
+Empirical 95\% coverage spans \nvCovMin--\nvCovMax\% across the \nvCells{} full-pool cells (below 95\% in \nvCovBelow{} of \nvCells) and \nvXCovMinTwenty--\nvXCovMaxTwenty\% at $n=20$ on 500-item subsets.
 
 \input{tables/tabH-ppi-n20}
 \input{tables/tabH-ppi-n50-n200}
 \input{tables/tabH-ppi-x8}
-
-\section{Vietnamese Preprocessing Case Study}
-\label{app:multilingual}
-
-On 4{,}887 \SEAHORSEVI summaries \citep{clark-etal-2023-seahorse}, default ASCII \texttt{rouge-score} strips Vietnamese diacritics, inflating mean ROUGE-1 by $+0.197$ (0.523 vs.\ 0.326 for accent-aware tokenization) while lowering human correlation from 0.310 to 0.280 (Table~\ref{tab:vietnamese}).
-Table~\ref{tab:app-rouge} extends this comparison across ROUGE-1, -2, -4, and -L: accent-aware tokenization lowers raw scores on all four variants, raises human correlation on ROUGE-1 and ROUGE-L, and lowers it on ROUGE-2 and ROUGE-4 (descriptive case study without confidence intervals).
-On a 12-case tone-corruption fixture, a tone-corrupted news summary scores 0.958 under ASCII ROUGE-1 versus 0.533 under accent-aware ROUGE-1 ($\Delta = -0.425$), whereas identical text scores 1.000 under both.
-
-\input{tables/tab5-vietnamese}
-
-\begin{table*}[t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
- & \multicolumn{2}{c}{Mean score} & \multicolumn{2}{c}{$\rho$ at $N = 4{,}887$} & \multicolumn{3}{c}{Accent-aware minus ASCII $\rho$ at $N =$} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
-Metric & ASCII & Accent & ASCII & Accent & 4{,}887 & 1{,}500 & 1{,}462 \\
-\midrule
-ROUGE-1 & 0.523 & 0.326 & 0.280 & 0.310 & $+0.030$ & $+0.023$ & $+0.020$ \\
-ROUGE-2 & 0.257 & 0.171 & 0.298 & 0.287 & $-0.011$ & $-0.009$ & $-0.011$ \\
-ROUGE-4 & 0.103 & 0.049 & 0.254 & 0.229 & $-0.025$ & $-0.011$ & $-0.012$ \\
-ROUGE-L & 0.371 & 0.272 & 0.270 & 0.291 & $+0.021$ & $+0.031$ & $+0.027$ \\
-\bottomrule
-\end{tabular}
-\caption{ROUGE variants on \SEAHORSEVI under ASCII versus accent-aware tokenization ($\rho$: Spearman correlation with human mean of Q4 and Q5; matched subsets are the 1{,}500-output \JudgeQwen{} and 1{,}462-output \JudgeLlama{} valid pools).}
-\label{tab:app-rouge}
-\end{table*}
 
 \section{Robustness and Negative Results}
 \label{app:robustness}
@@ -384,4 +350,4 @@ We collect all negative results in one place:
 (2) empirical-pattern injection on clean subsets does not reproduce \GenQwen{} zs's $+0.240$ row-drop gap (Table~\ref{tab:app-expA});
 (3) pre-specified H3 ($|\DeltaMC| > 0.10$ at $p=0.3$ on the 134-ref shared intersection) did not pass (Table~\ref{tab:app-h123});
 (4) generator mean ICC does not predict $|\DeltaMC|$ across the 12 generator--dataset pairs ($\rho=-0.329$, $p=0.30$), though per-metric ICC strongly tracks the $\rsyn$ gap ($\rho=0.576$, $p<10^{-21}$);
-(5) power-tuned PPI++ loses to human-only in 3 of 20 non-MOCHA full-pool cells ($-5.7\%$ for \JudgeLlama{} on SummEval at $n=20$; $-3.7\%$ and $-0.2\%$ on \SEAHORSEVI at $n=20, 50$), shows no reliable gain outside MOCHA ($|z|<1.1$), loses to proxy-only for \JudgeLlama{}, and under-covers nominal 95\% in 23 of 28 full-pool cells.
+(5) power-tuned PPI++ loses to human-only in \nvSumLoss{} of \nvSumCells{} SummEval full-pool cells (\nvSumLossPct{} for \JudgeLlama{} at \nvSumLossN), shows no reliable gain outside MOCHA ($|z|<\nvSumZCeil$), loses to proxy-only for \JudgeLlama{}, and under-covers nominal 95\% in \nvCovBelow{} of \nvCells{} full-pool cells.

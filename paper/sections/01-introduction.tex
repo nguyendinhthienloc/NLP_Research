@@ -6,7 +6,7 @@
 Automatic metrics and LLM judges are only trusted because they agree with human ratings.
 However, human labelling is expensive, which is why it is so scarce.
 To skip it, recent work builds synthetic benchmarks instead \citep{eigler-etal-2026-meta-judge,wang-etal-2025-dhp,hu-etal-2025-dual}: an LLM damages each reference at several severity levels, and if metrics rank these levels the way humans rank real outputs (a high meta-correlation, MC), the benchmark is trusted.
-This matters even more for languages where no human can check the result, such as Czech, Ukrainian or Vietnamese: there, MC is the only evidence a practitioner has before choosing a metric.
+This matters even more for languages where no human can check the result, such as Czech or Ukrainian: there, MC is the only evidence a practitioner has before choosing a metric.
 When we reproduced the released benchmark of \citet{eigler-etal-2026-meta-judge}, we noticed something strange.
 In \pxCollMin{}--\pxCollMax{}\% of the MOCHA references, the generators collapsed and produced identical texts for different damage levels.
 Still, one of the noisiest generators, Qwen3-30B, received the highest MC.

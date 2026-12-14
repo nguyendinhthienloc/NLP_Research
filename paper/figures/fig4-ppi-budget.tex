@@ -1,4 +1,4 @@
-% Fig 4 (column width, 7.7 cm). Bare tikzpicture; the section file wraps it in figure.
+% Fig 4 (column width, 7.7 cm). 2026-12-14: panel (b) switched from SEAHORSE VI to SummEval (Vietnamese removed from the paper); the suggested caption below predates this. Bare tikzpicture; the section file wraps it in figure.
 % Suggested caption (S6 framer: take numbers from the macros in data/fig4_facts.tex, shown in brackets):
 %   "With a strong proxy the power-tuned estimator lowers RMSE relative to human-only; with a weak proxy it does not.
 %   RMSE (top) and empirical 95% CI coverage (bottom) against the label budget n; R = 200 draws per point, no error
@@ -10,7 +10,7 @@
 %   and ranges from 0.033 to 0.562 across the seven settings [\figdFourProxyMin-\figdFourProxyMax; L1178], so the y limit of
 %   0.26 clips it elsewhere. Empirical coverage is below the nominal 95% (dashed) at 23 of the 24 plotted points
 %   [\figdFourBelow of \figdFourPlotted; L1756, L1757] (23 of 28 cells overall, L1575). Same y scale in both columns."
-% Data: data/fig4_mocha_bleurt.dat, data/fig4_seahorse_llama.dat, data/fig4_facts.tex from results/phase2/ppi_unified_all.csv
+% Data: data/fig4_mocha_bleurt.dat, data/fig4_summeval_llama.dat, data/fig4_facts.tex from results/phase2/ppi_unified_all.csv
 %   (benchmark == MOCHA & proxy == BLEURT-large; benchmark == SEAHORSE VI & proxy == Llama-3.1-8B; methods proxy_only,
 %   human_only, ppi, ppipp; n in {20,50,100,200}; columns rmse_mean, ci95_coverage, proxy_rho), written by data/make_fig_data.py.
 % Names follow terms.md: human-only, proxy-only, standard PPI (lambda = 1), power-tuned (code: ppipp).
@@ -55,10 +55,10 @@
 \end{axis}
 \begin{axis}[xmode=log,fFourAx,at={(4.50cm,2.20cm)},anchor=south west,height=1.75cm,
     ymin=0,ymax=0.26,ytick={0,0.1,0.2},yticklabels={},xticklabels={}]
-  \addplot[fFourPPI] table[x=n,y=ppi] {\figdir/data/fig4_seahorse_llama.dat};
-  \addplot[fFourProxy] table[x=n,y=proxy_only] {\figdir/data/fig4_seahorse_llama.dat};
-  \addplot[fFourPT] table[x=n,y=ppipp] {\figdir/data/fig4_seahorse_llama.dat};
-  \addplot[fFourHum] table[x=n,y=human_only] {\figdir/data/fig4_seahorse_llama.dat};
+  \addplot[fFourPPI] table[x=n,y=ppi] {\figdir/data/fig4_summeval_llama.dat};
+  \addplot[fFourProxy] table[x=n,y=proxy_only] {\figdir/data/fig4_summeval_llama.dat};
+  \addplot[fFourPT] table[x=n,y=ppipp] {\figdir/data/fig4_summeval_llama.dat};
+  \addplot[fFourHum] table[x=n,y=human_only] {\figdir/data/fig4_summeval_llama.dat};
 \end{axis}
 % ---------------- bottom row: empirical coverage of the 95% CI (proxy-only has no CI)
 \begin{axis}[xmode=log,fFourAx,at={(1.00cm,0.78cm)},anchor=south west,height=1.20cm,
@@ -75,13 +75,13 @@
     ymin=0.88,ymax=0.98,ytick={0.90,0.95},yticklabels={},
     xticklabels={20,50,100,200},xlabel={label budget $n$}]
   \addplot[cRule,dashed,line width=0.6pt,no marks] coordinates {(16,0.95) (250,0.95)};
-  \addplot[fFourPPI] table[x=n,y=cov_ppi] {\figdir/data/fig4_seahorse_llama.dat};
-  \addplot[fFourPT] table[x=n,y=cov_ppipp] {\figdir/data/fig4_seahorse_llama.dat};
-  \addplot[fFourHum] table[x=n,y=cov_human_only] {\figdir/data/fig4_seahorse_llama.dat};
+  \addplot[fFourPPI] table[x=n,y=cov_ppi] {\figdir/data/fig4_summeval_llama.dat};
+  \addplot[fFourPT] table[x=n,y=cov_ppipp] {\figdir/data/fig4_summeval_llama.dat};
+  \addplot[fFourHum] table[x=n,y=cov_human_only] {\figdir/data/fig4_summeval_llama.dat};
   \node[anchor=south west,inner sep=1pt,font=\fFourS\itshape] at (axis cs:17,0.952) {nominal 95\%};
 \end{axis}
 % ---------------- panel headers and shared legend
 \node[anchor=south,inner sep=0pt,align=center,font=\fFourS] at (2.575,4.02) {\textbf{(a)} MOCHA\\[-1pt]BLEURT-large, $\rho_{f,h}=\figdFourMochaRho$};
-\node[anchor=south,inner sep=0pt,align=center,font=\fFourS] at (6.075,4.02) {\textbf{(b)} SEAHORSE VI\\[-1pt]Llama-3.1-8B, $\rho_{f,h}=\figdFourSeahorseRho$};
+\node[anchor=south,inner sep=0pt,align=center,font=\fFourS] at (6.075,4.02) {\textbf{(b)} SummEval\\[-1pt]Llama-3.1-8B, $\rho_{f,h}=\figdFourSummevalRho$};
 \node[anchor=south,inner sep=0pt] at (3.85,4.60) {\pgfplotslegendfromname{figFourLeg}};
 \end{tikzpicture}

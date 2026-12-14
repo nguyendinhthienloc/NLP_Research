@@ -565,3 +565,27 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** removing only the printed intervals keeps the evidence behind the "reliable change" claims. Rejected for now: removing the significance marks and "reliably" claims too, which would leave the 1-of-6 and RoSE claims without support. Revisit if the team wants all CI-based statements gone.
 - **AI Usage Disclosure:** AI (Claude Code) made the script and text edits and rebuilt the PDF; the decision is human.
 - **Verification:** `latexmk` build OK, 0 undefined references; 22 pages; main text and the start of Limitations on page 8 (was 9; Table 1 is shorter). Figure 1 checked visually. **Pending human review** (section owners).
+
+---
+
+### 2026-12-14 — Decision: Vietnamese stays in the course report and slides
+
+- **What happened / Artifacts:** after the team meeting, the user decided that `report/` and `slides/` keep their Vietnamese parts (SEAHORSE VI accent-aware ROUGE study; slide 4b and its script lines), because they count for the course grade. Checked: both already contain them; no file content changed. Recorded in `TODO.md` §0 and the `docs/plan.md` decision log.
+- **Rationale & Alternatives:** the course grade rewards the multilingual part; whether the ARR paper drops §8 remains a separate item (Loc's comment 7). Rejected: removing Vietnamese from every deliverable.
+- **AI Usage Disclosure:** AI (Claude Code) recorded the decision; the decision is human.
+- **Verification:** bookkeeping only. **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / Pivot / AI-Assisted: SEAHORSE VI removed from the paper
+
+- **Decision:** after the team meeting, the user decided to remove the Vietnamese dataset (SEAHORSE VI) from the ARR paper (Loc's comment 7). It stays in the course report and the slides.
+- **What happened / Artifacts (branch `paper-drop-vietnamese-2026-12-14`):**
+  - New `scripts/make_paper_no_vi_assets.py` writes the calibration tables without SEAHORSE VI (`tab4-ppi`, `tabH-ppi-n20`, `tabH-ppi-n50-n200`, `tabH-ppi-x8`, `tabG-judges-x7`), the 5-row audit card (`tab6`), and `paper/figures/data/novi_numbers.tex` (macros `\nv...`) for every pooled number in §7, Limitations and Appendix H. `paper/tables/make_tables.py` can no longer run (its ledger file is gone), so this script replaces its VI-bearing writers; `scripts/generate_revision_paper_assets.py` no longer writes those tables.
+  - `paper/figures/data/make_fig_data.py`: Figure 4(b) now SummEval × Llama-3.1-8B (was SEAHORSE VI); `fig4_seahorse_llama.dat` deleted.
+  - Text: §8 is now "Practical Evaluation Recommendations" (label `sec:recommendations`); the Vietnamese appendix section and Table `tab:app-rouge` removed; VI mentions removed from intro motivation, §3, §6, §7, Limitations, Appendix A/H and the negative-results list.
+  - Kept on purpose: the pre-specified H1 row in Table A still reports its SEAHORSE VI cells (deleting them would silently change a pre-specified outcome); its caption now says why. Ethics still lists SEAHORSE and its license because Table A uses it. `tab3-judges.tex` and `tab5-vietnamese.tex` remain in the repo but are no longer input.
+- **Numbers that changed** (all from the new script): standard PPI loses in all 8 judge cells (was 16); power tuning beats standard PPI in all 16 (was 28); SummEval has 1 loss in 8 cells (was 3 in 20 non-MOCHA cells); coverage below 95% in 12 of 16 cells (was 23 of 28), range still 90.2–97.0%; matched-500 n = 20 coverage 88.5–92.3% (was 88.5–92.8%); alignment pooled over 10 cells 0.952 (was 0.961 over 15), λ̄ correlation 0.964 (was 0.943); audit bias at n = 20 0.026–0.051 (was 0.023–0.051), n ≥ 50 0.018 (was 0.026), strict refit RMSE at n ≥ 50 ≤ 0.0001 (was 0.0002). Reproduced unchanged: MOCHA 8.3–14.6%, matched MOCHA 16.7–28.2%, SummEval max 4.46% (|z| = 1.07 < 1.1, unpaired z from `rmse_sd`, R = 200), matched SummEval ≤ 4.6%, within-benchmark alignment 0.900 / 0.700.
+- **Rationale & Alternatives:** tighter A1/A2 story; §8 was the part least connected to it. Rejected: keeping §8 as a short case study.
+- **AI Usage Disclosure:** AI (Claude Code) wrote the script, made the text edits and rebuilt the PDF; the decision is human. The H1 handling is an AI proposal for the team to confirm.
+- **Verification:** `latexmk` build OK, 0 undefined references; 20 pages (was 22); main text and the start of Limitations on page 8; Figure 4 and Table 4 checked visually; SEAHORSE appears only in Ethics, the bibliography and Table A. **Pending human review** (owners B, C).

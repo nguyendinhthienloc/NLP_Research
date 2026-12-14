@@ -18,8 +18,8 @@ MOCHA is scored with 28 configurations across 7 families, whereas CUS-QA and RoS
 Our LOFO and two-level bootstrap analyses show that generator rankings depend heavily on the metric suite; with metric families resampled, only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts keeps a CI excluding zero, so our fixed-suite CIs are conditional on the chosen configurations.
 
 \paragraph{Approximate calibration intervals and open-weight judges.}
-Our Spearman adaptation of PPI++ is evaluated empirically without formal coverage guarantees, samples outputs rather than source articles (deviating from the original protocol's article-cluster sampling), and under-covers nominal 95\% in 23 of 28 full-pool cells (90.2--97.0\%).
-Our five-family judge suite evaluates quantized open-weight models up to 27B (4-bit/MXFP4) and excludes commercial frontier APIs; \texttt{gpt-oss-20b} incurred 4.8\% (SummEval) and 14.0\% (\SEAHORSEVI) parse failures under a 128-token cap.
+Our Spearman adaptation of PPI++ is evaluated empirically without formal coverage guarantees, samples outputs rather than source articles (deviating from the original protocol's article-cluster sampling), and under-covers nominal 95\% in \nvCovBelow{} of \nvCells{} full-pool cells (\nvCovMin--\nvCovMax\%).
+Our five-family judge suite evaluates quantized open-weight models up to 27B (4-bit/MXFP4) and excludes commercial frontier APIs; \texttt{gpt-oss-20b} incurred 4.8\% parse failures on SummEval under a 128-token cap.
 
 \paragraph{Task and language scope.}
-Our audit covers QA and summarization across English, Czech, Slovak, Ukrainian, and Vietnamese; the Vietnamese tokenization comparison (Appendix~\ref{app:multilingual}) is a descriptive case study without confidence intervals.
+Our audit covers QA and summarization across English, Czech, Slovak, and Ukrainian.

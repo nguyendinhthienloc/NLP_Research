@@ -16,7 +16,7 @@ They change the scope of §1, §3 and §5 below. Items marked *on hold* wait for
 - [ ] 👥 **Generalize another way:** cover more AI tasks, not only QA and summarization. Check first which released synthetic benchmarks with human ratings cover other tasks (e.g. DHP, already audited).
 - [ ] 🤖 **Find more related work for the Introduction** (synthetic meta-evaluation, perturbation benchmarks, validity of LLM-as-a-judge). Add only verified entries to `paper/custom.bib`.
 - [ ] 🤖 **Survey fixes for LLM-as-a-judge** (what methods suit it, and which ones our audit could recommend).
-- [ ] 👥 **Possibly drop the Vietnamese dataset** (SEAHORSE VI, §8 and its appendix; the intro also names Vietnamese).
+- [x] 👥 **Drop the Vietnamese dataset** from the **paper** *(decided and done Dec 14; branch `paper-drop-vietnamese-2026-12-14`)* (SEAHORSE VI, §8 and its appendix; the intro also names Vietnamese). *Decided after the meeting (Dec 14): the course report and the slides keep the Vietnamese parts (they count for the course grade).*
 - [x] 👥 **Confidence intervals: drop** (anh Cao Hoang Loc, Dec 14). *Done in the paper, Dec 14:* printed 95% CIs removed from text, tables and Figure 1; the `*` marks (CI excludes 0) stay. Not changed: injection bands (Fig. 2/3, Table D), PPI coverage, the report and the slides.
 
 ## 1. Before Wednesday, Dec 16 (seminar + protocol freeze)

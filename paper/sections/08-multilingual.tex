@@ -1,18 +1,10 @@
 % Owners: C (Khoa, Tuan)
-\section{Multilingual Case Study and Practical Implications}
-\label{sec:multilingual}
+% 2026-12-14: the Vietnamese case study (SEAHORSE VI) was removed from the paper by team decision; it stays in the course report and slides.
+\section{Practical Evaluation Recommendations}
+\label{sec:recommendations}
 
 \input{tables/tab6-audit-card}
 
-\subsection{When Preprocessing Becomes an Evaluation Artifact}
-\label{subsec:vi-rouge}
-
-% P8.1
-On 4{,}887 \SEAHORSEVI \citep{clark-etal-2023-seahorse} summaries, ASCII ROUGE-1 \citep{lin-2004-rouge} averages 0.523 vs.\ 0.326 for accent-aware ROUGE-1 (inflation $+0.197$), yet accent-aware tokenization raises human correlation from 0.280 to 0.310 (Table~\ref{tab:vietnamese}, Appendix~\ref{app:multilingual}; case study without intervals, BERTScore in Appendix~\ref{app:multilingual}). % L1298, L1250, L1234, L1281, L1251, L1235
-
-\subsection{Practical Evaluation Recommendations}
-\label{subsec:audit-card}
-
 % P8.2
 Failure modes differ by task, language and generator, so no claim extends beyond the tested settings.
-Table~\ref{tab:audit-card} lists six checks before trusting a synthetic benchmark: five need no new human labels (Stage I), and the sixth adds a few labels (Stage II); it is a sensitivity checklist, not a validated instrument.
+Table~\ref{tab:audit-card} lists five checks before trusting a synthetic benchmark: four need no new human labels (Stage I), and the fifth adds a few labels (Stage II); it is a sensitivity checklist, not a validated instrument.
