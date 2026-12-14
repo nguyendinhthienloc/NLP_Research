@@ -565,3 +565,30 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** removing only the printed intervals keeps the evidence behind the "reliable change" claims. Rejected for now: removing the significance marks and "reliably" claims too, which would leave the 1-of-6 and RoSE claims without support. Revisit if the team wants all CI-based statements gone.
 - **AI Usage Disclosure:** AI (Claude Code) made the script and text edits and rebuilt the PDF; the decision is human.
 - **Verification:** `latexmk` build OK, 0 undefined references; 22 pages; main text and the start of Limitations on page 8 (was 9; Table 1 is shorter). Figure 1 checked visually. **Pending human review** (section owners).
+
+---
+
+### 2026-12-14 — AI-Assisted: slide layout fixes (overlaps, equal boxes, spacing)
+
+- **What happened / Artifacts:** `slides/slides.tex` layout only, at the user's request ("#2, #3 overlap; #4 three boxes not equal; #5 arrows longer; #11 overlapped; #14 more space"). Changes by footer number:
+  - #2: wider example cards, and the level-5 quote is now on one line, so it no longer overlaps the level-3/4 card.
+  - #3: metric columns are taller (3.5 cm), so the text stays inside. The judge column heading is now "5 LLM judges", with "open-weight:" moved to the model list.
+  - #4: the three MC step cards now have the same width and height.
+  - #5: the pipeline cards are spaced further apart, so the arrows are longer.
+  - #11: the Stage I boxes now have equal height, and the "STAGE I" label is centred above the row, so it no longer touches box 1.
+  - #14: the experiment cards are chained with a fixed 0.5 cm gap, and the icons follow their cards.
+- **AI Usage Disclosure:** AI (Claude Code) made the TikZ layout edits. No content, numbers or claims changed (one heading reworded, same information).
+- **Verification:** `latexmk` builds 20 pages. Slides 2, 3a, 3b, 3c, 5 and 6 were rendered and checked for overlap. **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: slide layout fixes, round 2 (#9, #10, #11)
+
+- **What happened / Artifacts:** `slides/slides.tex` layout only, at the user's request.
+  - #9 (4c): the left bar chart no longer draws tick marks on its right edge, which had crossed the right column's labels. The two small right-hand charts use a fixed axis width, so their labels stay inside the column.
+  - #10 (4d): the legend moved from above the plot (where it ran into the title) to the right column, above the THESIS box (pgfplots `legend to name`). The "Qwen zs" label was moved off its dot.
+  - #11 (5): the STAGE I and STAGE II labels are larger (`\small`, bold), and STAGE I is centred over the whole diagram.
+- **AI Usage Disclosure:** AI (Claude Code) made the TikZ/pgfplots edits. No numbers or content changed.
+- **Verification:** `latexmk` builds 20 pages with no undefined references. Slides 9, 10 and 11 were rendered and checked; a first try that put the legend inside the plot covered a data point and was replaced. **Pending human review.**
+- **Follow-up (same day):** the user reported #9 still overlapped. The cause was that the left bar chart's tick labels pushed its plot area past its column, so its right edge crossed the right column. Fix: `scale only axis` with a fixed plot width (0.58 of the column). Re-rendered at 160 dpi; nothing overlaps. **Pending human review.**
+- **Follow-up (same day):** at the user's request, the "Full list and links" source line on the last reference slide (9b) was removed. Build: 20 pages.
