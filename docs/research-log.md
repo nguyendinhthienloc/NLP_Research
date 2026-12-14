@@ -328,3 +328,70 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale / Alternatives:** Addresses P0/P1 issues identified in both pre-submission reviews for ACL 2027 ARR (Jan 4, 2027) targeting Main track (Findings floor) without rerunning prior experiments. Remaining Main-track items scheduled for this week: Exp B (300-ref MOCHA generation with Gemini + 1 open model, baseline + anti-collision prompt), 2-annotator X10 check (Triet + Loc), and anonymous code release link.
 - **AI Usage Disclosure:** AI agents wrote `scripts/run_revision_diagnostics.py` and `scripts/generate_revision_paper_assets.py`, verified citations via web search, updated figures/tables/prose across `paper/`, ran an independent pre-commit audit subagent (catching 10 must-fix items including binary bytes in this log, non-idempotent `tabJ-matched.tex` replacement, `n = 1` bin in length law, and rounding/bound mismatches), fixed all findings, and compiled `paper/build/main.pdf` under human direction.
 - **Verification:** Clean `latexmk` exited `0` (`paper/build/main.pdf`, 22 pages; Conclusion ends cleanly on Page 8; zero `Overfull \hbox`, zero undefined citations/refs, zero BibTeX warnings, zero stray internal codes or author names in PDF; `docs/research-log.md` verified pure UTF-8 with zero control bytes). Only 2 explicit human-pending markers remain in Appendices A & C (anonymous code link and 2-annotator X10 tally). **Pending human review.**
+
+
+### 2026-12-14 — AI-Assisted Second Pre-Submission Review (post-revision `808a17d`)
+- **Category:** `AI-Assisted` | `Audit`
+- **What / Artifacts:** Re-reviewed the revised manuscript at `808a17d` (all sections, tables, captions, `results/revision/*.csv`, `scripts/run_revision_diagnostics.py`, `src/mcaudit/collisions.py`). Report saved to `notes/Opus_review_v2_2026-12-14.md`. Key flags: (1) the 48-file length-collision correlation has only 8 distinct length values and loses significance within QA (42 files: rho = -0.20, p = 0.21); generator explains ~83% of QA collision-rate variance; (2) real-data collision effects reliable in 1 of 12 generator-dataset cells, and mixed-direction empirical injection moves MC by at most +0.015; (3) row-drop code removes all rows in a collision group (2,458/8,616 rows for Qwen3-30B zs), so it is not composition-preserving; (4) Strat-MC justified via human top-3 overlap contradicts the paper's thesis; (5) H1 outcome graded too kindly.
+- **AI Usage Disclosure:** Critique and read-only recomputation from cached CSVs by an AI assistant; no files in `paper/` or `results/` changed; no experiments run.
+- **Verification:** Numbers recomputed with `python -I` from `results/revision/rev3_length_vs_collisions_48files.csv`, `rev2_rose_per_config.csv`, `rev4_expA_empirical_injection.csv`, `rev5_expD_variance_gen.csv`, `rev1_unified_table1.csv`. Pending human review.
+
+---
+
+### 2026-12-14 — Experiment / Audit / AI-Assisted: extra cached-data checks, X10 v2 package, Dec 16 seminar slides
+
+- **What happened / Artifacts:**
+  - `scripts/run_revision_extra.py` (new; cached data only, no new generations) → `results/revision/extra_length_generator_qa.csv`, `extra_rowdrop_variants.csv`, `extra_headline_deltas_suite.csv`, `extra_injection_modes.csv`, `extra_summary.json`.
+    - Sanity check: the `rowdrop` variant reproduces Table 1 (`rev1_unified_table1.csv`) to max |diff| = 9.0e-17 (same seed 20261205, same rng draw order).
+    - Length: within the 42 QA files ρ(mean answer length, collision rate) = −0.199 (p = 0.21); within 36 CUS-QA files ρ = −0.185 (p = 0.28). Generator explains R² = 0.83 of QA-file variance; length group 0.12. The 48-file ρ = −0.464 is driven by QA vs. summarization.
+    - Keep-one row-drop (Qwen3-30B zs): keep lowest level → MC 0.611 (Δ −0.261, CI excludes 0); keep highest → 0.867 (Δ −0.005, CI includes 0). Keep-low excludes 0 for 2/6 generators, keep-high for 1/6.
+    - Two-level bootstrap (references + metric families; seed 202612143) on headline Δs: only 1/7 excludes 0 (RoSE Qwen3-30B fs strat−pooled, +0.462). MOCHA Qwen3-30B zs row-drop Δ −0.240 → CI [−0.768, 0.053]; RoSE Qwen3-30B zs strat−pooled +0.734 → CI [−0.163, 0.965]. LOFO keeps the sign for 6/7.
+  - `scripts/build_x10_v2_package.py` (new) → `results/revised_x/x10_v2/`: two blind annotator sheets (same 50 pairs, independent A/B shuffles, seeds 202612145 / 202612146), a Vietnamese guide with examples drawn from outside the sample, and local unblinding keys (not uploaded). Uploaded the two sheets and guide to Drive folder `NLP_MetaEval`. The old `x10_blind_package_for_Triet.zip` remains on Drive (the connector cannot trash it).
+  - `scripts/make_slide_numbers.py` (new) → `slides/generated/rev_numbers.tex`: all slide numbers generated from `results/revision/`, `results/revised_x/`, `results/e3`, `results/e5`, `results/e6`, `results/phase2`.
+  - `slides/slides.tex` rebuilt (20 pages, LuaLaTeX build OK) around the thesis "MC misses broken labels"; `slides/script.md` rewritten. Removed earlier claims: "valid 95% CIs" for PPI, "proving/causal", the VI synthetic set, and the judge list (Qwen3-30B/Gemini → the 5 open-weight judges actually run).
+- **Rationale & Alternatives:** follows the second review (`notes/Opus_review_v2_2026-12-14.md`) and team decisions of 2026-12-14 (slides first; paper rewrite after Dec 16). The length effect is reframed as "generator is the main driver"; injection results are labeled exploratory.
+- **AI Usage Disclosure:** AI (Claude Code) wrote the three scripts, ran them, generated the X10 v2 files, uploaded them, and drafted the slides and speaker script. Humans decided the thesis, the scope, and the X10 design (grilling session, 2026-12-14).
+- **Verification:** the row-drop reproduction check passed; every slide number comes from `rev_numbers.tex`; non-generated slide claims (examples, the baseline's reported numbers, the level list, BLEURT as best on MOCHA, L1 = L2 as the most common pair, mBERT/XLM-R use) were checked against `results/e1/examples.md`, `results/e1/rhum.csv`, `results/e1/collision_pairs.csv`, `results/e5/seahorse_vi_verified_eval.csv`, and the previous deck. Uploaded Drive files were read back (50 rows, dropdown column, full texts). **Pending human review.**
+
+---
+
+### 2026-12-14 — Experiment / AI-Assisted: Exp B (frontier-model generation on MOCHA) set up; no API calls made
+
+- **What happened / Artifacts:**
+  - `scripts/expb_generate.py` (new): generation for Exp B.
+    - Modes: `--dry-run` (no keys, no network), `--pilot` (first 50 sampled references), `--full` (300 references).
+    - Uses a stdlib HTTP client, so no new dependencies. Keys are read from the environment or a git-ignored `.env` and are never printed.
+    - Resumable append-only cache: `results/expb/raw/<model>.jsonl`, git-ignored by the new `results/expb/.gitignore`.
+    - Hard $50 cap: before each call, the script reserves that call's worst case.
+    - Refuses real calls until `HEAD:docs/protocol.md` contains the marker `EXPB-PREREG-FROZEN-v1`. Refuses `--full` until the pilot parse check has passed.
+  - `scripts/expb_score_and_analyze.py` (new): the analysis.
+    - Collision rate with Wilson CI (HB1); exact McNemar test (HB2) plus a sensitivity analysis; near-duplicates at difflib ratio ≥ 0.90 (as X10); collisions by reference word-count bin; MC_all, row-drop and Strat-MC with paired bootstrap CIs (B = 1000, seed 20261217).
+    - Reuses `mcaudit` (collisions, stats, store, metrics) and the E1 scorers. Frontier-text scores go to `data/interim/expb/scores/`, never into the E1 store.
+  - Outputs written now: `results/expb/sample_300.csv`, `results/expb/dry_run_estimate.csv`, `results/expb/existing_generators_300.csv`, `results/expb/existing_generators_300_length_bins.csv`.
+  - `docs/expb_prereg_draft.md` (new): pre-registration draft for the team meeting. Not yet in `docs/protocol.md`.
+- **Finding (provider constraints, official docs checked 2026-12-14):** the planned greedy-like decoding (temperature 0, reasoning off, 400 tokens) is not possible on current flagship models.
+  - `claude-opus-5-5` and `claude-fable-5-2` reject `thinking: disabled`, and reject non-default `temperature`. In API version 2026-10-21, any temperature value at all is rejected.
+  - `gemini-4-carbon` supports thinking levels low, medium and high only, and ignores `temperature`.
+  - Draft pins: `claude-opus-5-5` (effort `low`) and `gemini-4-carbon` (`thinking_level` `low`), with provider default sampling and a 2,000-token output cap covering thinking and visible text. These are listed as pre-registered known differences from the greedy baseline.
+  - The choice between Opus 5.5 and Fable 5.2 is left to the team.
+- **Experiment (existing generators restricted to the 300-reference sample, `numpy.default_rng(20261216)`):**
+  - Exact-collision rates are 21.3–63.0%, against 17.8–59.7% on all 1,436 references. Every full-set rate lies inside the 300-reference Wilson 95% CI.
+  - On all 1,436 references, the same MC code reproduces `results/e1/mc.csv` exactly (MC_all, row-drop, Strat-MC; difference 0.0).
+  - Scoring check: re-scoring 40 E1 texts with all 28 configs matches the E1 store to at most 1.1e-6.
+  - An end-to-end mock run (recycled existing texts, in a scratch folder) exercised parsing, HB1/HB2 and the MC delta outputs.
+- **Cost estimate (dry run):** input tokens measured from the real prompts at chars/2.5 (Claude) and chars/4 (Gemini).
+  - Opus 5.5 + Gemini 4 Carbon, 4,200 calls: typical $16.40 ($11.22 with Claude prompt caching); every call at 400 visible tokens $47.56; with an assumed 1,000 thinking tokens per call $100.40; every call at the 2,000-token cap $181.96.
+  - Break-even is about 400 thinking tokens per call on average. Above that, the cap stops the run at a random prefix of the sample, as the draft pre-registers.
+- **Rationale & Alternatives:**
+  - The baseline prompt bytes are read from the released `extra.full_prompt` field, which records exactly what the baseline sent, instead of being retyped.
+  - All calls for one reference are made before moving to the next reference, so an early stop leaves both models with the same random prefix.
+  - Rejected alternative: older models that still allow temperature 0 (Opus 4.6, Gemini 2.5 Flash-Lite), because they are not frontier models.
+  - Rejected for now: Batch APIs (50% cheaper), because they complicate latency logging and resuming.
+- **AI Usage Disclosure:**
+  - AI (Claude Code) looked up the provider docs, wrote both scripts and the pre-registration draft, and ran the dry run and the analyses.
+  - Humans chose the design: generators, prompt conditions, the 300-reference sample and its seed, HB1/HB2, the $50 cap and the pilot rule.
+  - The AI also deleted a partial model download (818 MB) that its own scoring run had started on C:. Model caches now default to the repo's `.cache/`, as `docs/protocol.md` says.
+- **Verification:** see the Experiment bullets above. Also verified: the dry run works with no keys, and `--pilot` refuses to run before the freeze.
+  - Not verified, because there are no keys: the exact response schema of the Gemini Interactions API (the raw JSON is cached, so the pilot will show it), and real token counts.
+  - The Decision Log in `docs/plan.md` has not been updated yet.
+  - **Pending human review.**

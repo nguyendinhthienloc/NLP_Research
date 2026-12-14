@@ -1,0 +1,33 @@
+<html><head><meta charset="utf-8"></head><body>
+<h1>Hướng dẫn chấm 50 cặp câu (X10, phiên bản 2)</h1>
+<p>Cảm ơn bạn đã chấm độc lập! Bạn <b>không cần đọc bài báo</b> hay biết mô hình nào tạo ra câu. Thời gian dự kiến: khoảng 15–20 phút.</p>
+<p><b>Quan trọng:</b> chấm một mình. Đừng xem file của người kia và đừng trao đổi về nhãn cho đến khi cả hai đã nộp.</p>
+<h2>1. Mỗi dòng có gì</h2>
+<ul>
+<li><b>reference</b>: câu trả lời / bản tóm tắt chuẩn gốc.</li>
+<li><b>text_a</b> và <b>text_b</b>: hai câu rất giống nhau về mặt chữ. Thứ tự A/B là ngẫu nhiên, không mang ý nghĩa gì.</li>
+<li><b>diff_hint</b>: gợi ý nhanh chỗ khác nhau giữa A và B: [chữ trong A -&gt; chữ trong B] là thay thế, [+ chữ] là B có thêm, [- chữ] là B bỏ đi so với A.</li>
+</ul>
+<h2>2. Câu hỏi duy nhất</h2>
+<p>So với <b>reference</b>, chỗ khác nhau giữa text_a và text_b là <b>không đáng kể</b>, hay thật sự làm <b>thay đổi mức độ đúng/sai</b> giữa hai câu?</p>
+<h2>3. Ba nhãn (chọn trong danh sách thả xuống ở cột manual_label)</h2>
+<table border="1" cellpadding="4">
+<tr><th>Nhãn</th><th>Khi nào dùng</th><th>Ví dụ (không nằm trong 50 cặp cần chấm)</th></tr>
+<tr><td><b>equivalent</b></td><td>Hai câu cùng nghĩa và cùng chất lượng; chỉ khác dấu câu, viết hoa, viết tắt.</td>
+<td>Reference "get out of the house": "Leave the house." vs "leave the house"<br>Reference "not a rug": "It is not a carpeted floor." vs "It's not a carpeted floor."</td></tr>
+<tr><td><b>minor_surface</b></td><td>Có sửa nhỏ (thêm/bớt từ đệm, mạo từ, đổi nhẹ cấu trúc) nhưng <b>không</b> làm câu này đúng hơn hay sai hơn câu kia.</td>
+<td>Reference "He becomes abbot of his monastery.": "He eventually becomes abbot…" vs "He eventually becomes the abbot…"<br>Reference "No one else.": "I did it by myself." vs "I did it all by myself."</td></tr>
+<tr><td><b>distinct_severity</b></td><td>Hai câu có mức đúng/sai khác nhau rõ rệt so với reference: đổi tên, đổi số, đảo phủ định, thêm/mất thông tin quan trọng.</td>
+<td>Reference "Morning.": "They started cooking in the morning." vs "…in the evening."<br>Reference "Father's Day": "The great day is Father's Day." vs "…Mother's Day."</td></tr>
+</table>
+<h2>4. Cách điền</h2>
+<ol>
+<li>Mở Google Sheet của bạn. Với mỗi dòng (item 1 → 50), chọn đúng <b>một</b> nhãn trong cột <b>manual_label</b>.</li>
+<li>Cột <b>notes</b> không bắt buộc: ghi ngắn nếu bạn phân vân, nhưng vẫn chọn nhãn phù hợp nhất.</li>
+<li>Không sửa các cột khác, không xóa hay sắp xếp lại dòng.</li>
+</ol>
+<h2>5. Lưu ý ngôn ngữ</h2>
+<p>Phần lớn các dòng là tiếng Anh; một số dòng là tiếng Séc / Slovak / Ukraina. Với các dòng này, nhìn cột diff_hint để thấy 1–2 chỗ khác nhau, rồi tra nghĩa nhanh bằng Google Translate / DeepL.</p>
+<h2>6. Nộp</h2>
+<p>Chấm xong thì báo lại cho Lộc. Không cần gửi file: sheet tự lưu.</p>
+</body></html>

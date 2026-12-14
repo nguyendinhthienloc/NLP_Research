@@ -1,6 +1,7 @@
-% Seminar presentation -- 20 slides total (<= 20 cap, incl. Title & References).
-% Beginner-friendly order: Motivation -> Problem -> Metrics & Math Primers ->
-% Related Work -> Data & Audit -> Method -> Evidence -> Eval Plan & VI -> Analysis -> Future -> Refs -> Backup.
+% Seminar presentation (Dec 16, 2026) -- 20 slides total (<= 20 cap, incl. Title & References).
+% Order follows LM-code_requirements.pdf Section II: 1 Intro, 2 Problem, 3 Approaches, 4 Data,
+% 5 Method (+ preliminary results), 6 Experiment plan, 7 Analysis plan, 8 Future work, 9 References.
+% Every result number comes from generated/rev_numbers.tex (scripts/make_slide_numbers.py).
 % Build: `latexmk` inside slides/ (LuaLaTeX, see latexmkrc). Output: build/slides.pdf
 
 \documentclass[11pt,aspectratio=169]{beamer}
@@ -20,69 +21,68 @@
 \newcommand{\MC}{\mathrm{MC}}
 \newcommand{\hl}[1]{\textcolor{mLightBrown}{\textbf{#1}}}
 \newcommand{\src}[1]{\par\vfill{\scriptsize\color{gray}#1}}
-\input{generated/e1_numbers.tex}
+\input{generated/rev_numbers.tex}
 
-\title{When Noise Improves Evaluation}
-\subtitle{Rethinking Synthetic Metric Validation in NLP: Noise-Aware Weighting \& Few-Shot Debiasing}
+\title{Agreement Is Not Validity}
+\subtitle{Synthetic Meta-Evaluation Misses Broken Labels}
 \author{Loc \and Triet \and Khoa \and Tuan}
-\institute{Natural Language Processing}
-\date{December 2026}
+\institute{Natural Language Processing --- Final Seminar}
+\date{December 16, 2026}
 
 \begin{document}
 
 % ---------------------------------------------------------------- 1. Title
 \maketitle
 
-% ---------------------------------------------------------------- 2. Intro & Motivation
-\begin{frame}{1. Introduction \& motivation: why metric validation matters}
-  \begin{itemize}\setlength\itemsep{6pt}
-    \item In \textbf{NLP} (Natural Language Processing), we trust automatic metrics
-          only because their scores \textbf{agree with human judgments} on a benchmark.
-    \item \textbf{The bottleneck:} Human ratings are slow, costly, and mostly in English
-          (e.g., \textbf{WMT25} [Workshop on Machine Translation] has no \texttt{en--vi} pair).
-    \item \textbf{Why it matters:} Faulty metrics pick the wrong models and fail
-          silently in low-resource languages like Vietnamese.
+% ---------------------------------------------------------------- 2. Intro
+\begin{frame}{1. Introduction \& motivation: can we validate metrics without humans?}
+  \begin{itemize}\setlength\itemsep{5pt}
+    \item We trust an automatic metric (BLEU, COMET, an LLM judge) only because its scores
+          \textbf{agree with human judgments}. Human ratings are slow, costly, and mostly English.
+    \item \textbf{A popular shortcut:} let an LLM \emph{damage} reference texts at 6 severity levels.
+          If metrics rank these synthetic levels the same way humans rank real outputs
+          (high \textbf{meta-correlation}, MC), the synthetic benchmark is trusted.
+    \item \textbf{Why it matters:} that trust is then used to pick metrics for languages
+          and domains with \hl{no human ratings} --- e.g.\ Vietnamese.
   \end{itemize}
-  \vspace{0.8em}
+  \vspace{0.6em}
   \begin{alertblock}{Core question}
-    Can \textbf{LLM} (Large Language Model)-generated \emph{synthetic} mistakes reliably
-    validate \textbf{NLG} (Natural Language Generation) metrics --- and how can we
-    \textbf{debias} them when label noise strikes?
+    Does a high agreement score (MC) mean the synthetic benchmark is \textbf{valid}?
+    Or can a benchmark with broken labels still look good?
   \end{alertblock}
 \end{frame}
 
-% ---------------------------------------------------------------- 3. Problem Description
+% ---------------------------------------------------------------- 3. Problem
 \begin{frame}{2. Problem description: scope, inputs, outputs, and example}
   \begin{columns}[T]
     \begin{column}{0.52\textwidth}
       \scriptsize
-      \textbf{Goal:} Check whether synthetic damage levels $\ell \in \{0\ldots 5\}$
-      rank metrics the same way human scores $h(x)$ do.\\[0.4em]
+      \textbf{Goal:} test whether MC can certify a synthetic benchmark, and what to check instead.\\[0.4em]
       \textbf{Scope:}
       \begin{itemize}\setlength\itemsep{1pt}
-        \item \textbf{In:} Auditing \& debiasing synthetic metric validation across English and Vietnamese (metrics \& LLM judges).
-        \item \textbf{Out:} Training new NLG metrics or building a model leaderboard.
+        \item \textbf{In:} auditing released synthetic sets (QA, summarization; English, Czech/Slovak/Ukrainian),
+              Vietnamese preprocessing, calibration with a few human labels.
+        \item \textbf{Out:} training new metrics; ranking LLMs as products.
       \end{itemize}
-      \textbf{Input:} Reference text $r$, LLM-damaged texts $\{x_\ell\}_{\ell=0}^5$,
-      28 metric setups, and human scores $h(x)$.\\[0.35em]
-      \textbf{Output:} Reliability weights $w_i$, noise-aware $\mathrm{RW\text{-}MC}$ /
-      $\mathrm{Family\text{-}MC}$ + 95\% \textbf{CIs}, and few-shot debiased rankings (\textbf{PPI}).
+      \textbf{Input:} a reference $r$; six damaged versions $x_0,\dots,x_5$ (level $\ell$ = label);
+      $K$ metric configurations; human-rated outputs $h(y)$.\\[0.35em]
+      \textbf{Output:} an \textbf{audit report}: label-collision rates, MC under several estimators
+      with 95\% CIs, metric-suite sensitivity, and calibrated estimates.
     \end{column}
     \begin{column}{0.45\textwidth}
       \scriptsize
-      \textbf{Concrete example (Qwen3 zero-shot):}\\[0.2em]
-      \textit{Reference $r$:} ``They left with prescriptions.''\\[0.2em]
-      \textit{Damaged texts $x_\ell$:}
+      \textbf{Real example (MOCHA, Qwen3-30B zero-shot):}\\[0.2em]
+      \textit{Question:} ``What did they leave with?''\\
+      \textit{Reference:} ``They left with prescriptions.''
       \begin{itemize}\setlength\itemsep{1pt}
-        \item $\ell=0$ (clean paraphrase): ``They left with medicine.''
-        \item $\ell=1, 2$ (noise / omission): \hl{exact same text}
-        \item $\ell=3, 4$ (entity / swap): ``\ldots with a diagnosis.''
+        \item $\ell=0,1,2$: ``They left with medicine.'' \hl{(same text)}
+        \item $\ell=3,4$: ``They left with a diagnosis.'' \hl{(same text)}
+        \item $\ell=5$: ``They left with a cure for the common cold.''
       \end{itemize}
-      \vspace{0.2em}
-      \textbf{Problem:} Metrics are tested against $-\ell$, so duplicate texts
-      inject label noise into the evaluation.\\[0.35em]
+      Six requested levels, \textbf{three} distinct texts: any metric must give
+      identical scores to different labels.\\[0.4em]
       \tikz[font=\scriptsize\sffamily]{
-        \node[draw=mDarkTeal!70,rounded corners=2pt,fill=mDarkTeal!5,inner sep=2.5pt] (a) {Ref $r$ + LLM};
+        \node[draw=mDarkTeal!70,rounded corners=2pt,fill=mDarkTeal!5,inner sep=2.5pt] (a) {Ref + LLM};
         \node[draw=mDarkTeal!70,rounded corners=2pt,fill=mDarkTeal!5,inner sep=2.5pt,right=0.25cm of a] (b) {Damaged $x_\ell$};
         \node[draw=mLightBrown,rounded corners=2pt,fill=mLightBrown!10,inner sep=2.5pt,right=0.25cm of b] (c) {Rank metrics $\to \MC$};
         \draw[-{Stealth[length=4pt]},mDarkTeal] (a)--(b);
@@ -92,8 +92,8 @@
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 4. Primer: Surface Metrics
-\begin{frame}{3a. Background: lexical \& surface NLP metrics}
+% ---------------------------------------------------------------- 4. Lexical metrics
+\begin{frame}{3a. Background: lexical \& surface metrics}
   \scriptsize
   \begin{tabular}{@{}L{0.19\textwidth}L{0.34\textwidth}L{0.39\textwidth}@{}}
     \toprule
@@ -101,79 +101,70 @@
     \midrule
     \textbf{BLEU} \newline (Bilingual Eval.\ Understudy) &
     Exact 1--4 word overlap (precision) + length penalty &
-    Fast \& standard; \hl{misses synonyms} (e.g., \textit{car} vs.\ \textit{auto}) \\[0.35em]
+    Fast \& standard; \hl{misses synonyms} (\textit{car} vs.\ \textit{auto}) \\[0.35em]
     \textbf{chrF} \newline (Character $n$-gram F-score) &
-    Character-level + word-level overlap (order 4/6 \& 0/2) &
-    Handles typos \& morphology well; \hl{no meaning check} \\[0.35em]
+    Character- and word-level overlap &
+    Handles typos \& morphology; \hl{no meaning check} \\[0.35em]
     \textbf{ROUGE} \newline (Recall-Oriented Understudy) &
-    Word recall \& Longest Common Subsequence (\textbf{ROUGE-L}) &
-    Standard for summaries; default tokenizer \hl{strips VI accents} \\[0.35em]
+    Word recall \& longest common subsequence (ROUGE-L) &
+    Standard for summaries; default tokenizer \hl{strips Vietnamese accents} \\[0.35em]
     \textbf{METEOR} &
-    Word alignment using stems \& synonyms (WordNet) &
+    Word alignment with stems \& synonyms &
     Better paraphrase recall than BLEU; English-centric \\
     \bottomrule
   \end{tabular}
   \vspace{0.45em}
-  \begin{alertblock}{Why 28 setups from 7 families?}
-    Each metric family has 4 small parameter variants (e.g., $n$-gram length 1--4) that
-    behave almost identically --- so 28 configs act like $\sim$7 independent metrics.
+  \begin{alertblock}{28 configurations, but only 7 families}
+    Each family has 4 near-identical variants (e.g.\ $n$-gram order 1--4),
+    so MOCHA's 28 configurations behave like $\sim$7 independent metrics.
   \end{alertblock}
 \end{frame}
 
-% ---------------------------------------------------------------- 5. Primer: Neural & BERT Metrics
-\begin{frame}{3b. Background: BERT, neural metrics \& LLM judges}
+% ---------------------------------------------------------------- 5. Neural metrics & judges
+\begin{frame}{3b. Background: neural metrics \& LLM judges}
   \scriptsize
   \begin{tabular}{@{}L{0.20\textwidth}L{0.37\textwidth}L{0.35\textwidth}@{}}
     \toprule
-    Metric & How it uses BERT / Transformers & Why we test it \\
+    Metric & How it works & Why we use it \\
     \midrule
     \textbf{BERTScore} &
-    Uses \textbf{BERT} (Bidirectional Encoder Representations from Transformers) word vectors + cosine similarity &
-    Matches meaning, not just exact words; we use \textbf{mBERT} \& \textbf{XLM-R} for Vietnamese \\[0.35em]
+    Matches contextual word vectors (BERT) by cosine similarity &
+    Meaning, not just exact words; mBERT \& XLM-R for Vietnamese \\[0.35em]
     \textbf{BLEURT} &
-    BERT fine-tuned to predict human \textbf{DA} (Direct Assessment) scores &
-    Strong learned metric; tests if model size changes validation \\[0.35em]
+    BERT fine-tuned to predict human quality ratings &
+    Strong learned metric; best human correlation on MOCHA \\[0.35em]
     \textbf{COMET} &
-    Cross-lingual encoder (XLM-R) trained on translation ratings; \textbf{QE} = no reference needed &
-    Top semantic metric; checks if neural metrics catch entity swaps \\[0.35em]
-    \textbf{LLM-as-a-Judge} &
-    Prompts an LLM (Qwen3-30B, Gemini) to score outputs 1--5 using a rubric &
-    Tests \textbf{circularity}: does a judge favor its own synthetic text? \\
+    Cross-lingual encoder trained on translation ratings; QE variant needs no reference &
+    Tests whether neural metrics catch entity swaps \\[0.35em]
+    \textbf{LLM-as-a-judge} &
+    An LLM scores each output 1--5 with a rubric. We use 5 open-weight judges:
+    Qwen2.5-7B, Llama-3.1-8B, Gemma-2-27B, Mistral-Small-24B, gpt-oss-20b &
+    Cheap stand-in for human labels; small judges often \hl{collapse onto one score} \\
     \bottomrule
   \end{tabular}
 \end{frame}
 
-% ---------------------------------------------------------------- 6. Primer: Math Metrics
-\begin{frame}{3c. Background: math metrics ($\rsyn$, $\rhum$, $\MC$, $\mathrm{PPI}$)}
+% ---------------------------------------------------------------- 6. Math
+\begin{frame}{3c. Background: the quantities we compute}
   \scriptsize
-  \begin{tabular}{@{}L{0.21\textwidth}L{0.32\textwidth}L{0.39\textwidth}@{}}
+  \begin{tabular}{@{}L{0.20\textwidth}L{0.33\textwidth}L{0.39\textwidth}@{}}
     \toprule
-    Metric & Formula & Plain-English meaning \\
+    Quantity & Definition & Plain meaning \\
     \midrule
-    \textbf{Spearman $\rho$} &
-    Rank correlation ($-1$ to $+1$) &
-    Do two rankings go in the same order? \\[0.3em]
-    \textbf{$\rsyn^{(k)}$} &
-    $\rho\big(m_k(x),\, -\ell(x)\big)$ &
-    Does metric $k$ give lower scores to higher damage levels $\ell$? \\[0.3em]
-    \textbf{$\rhum^{(k)}$} &
-    $\rho\big(m_k(x),\, h(x)\big)$ &
-    Does metric $k$ agree with real human quality scores $h(x)$? \\[0.3em]
-    \textbf{$\MC$ (Meta-Corr.)} &
-    $\rho\big(\{\rsyn^{(k)}\}_{k=1}^{28},\, \{\rhum^{(k)}\}_{k=1}^{28}\big)$ &
-    Do synthetic labels rank the 28 metrics in the \hl{same order} as humans? \\[0.3em]
-    \textbf{$\Delta\MC$ \& 95\% CI} &
-    $\MC_{\mathrm{clean}} - \MC_{\mathrm{all}}$ (1,000 resamples) &
-    How much $\MC$ shifts after accounting for noisy items, plus uncertainty \\[0.3em]
-    \textbf{PPI++ Estimator} &
-    $\hat{\theta}_{\mathrm{hum}}(n) + \hat{\lambda}\big(\hat{\theta}_{\mathrm{proxy,all}} - \hat{\theta}_{\mathrm{proxy}}(n)\big)$ &
-    Cross-fitted control variate: unbiased for all $\lambda$, valid 95\% CIs \\
+    Spearman $\rho$ & Rank correlation ($-1$ to $+1$) & Do two rankings go in the same order? \\[0.25em]
+    $\rsyn^{(k)}$ & $\rho\big(m_k(x_{i,\ell}),\,-\ell\big)$ over all items & Does metric $k$ score worse damage lower? \\[0.25em]
+    $\rhum^{(k)}$ & $\rho\big(m_k(y),\,h(y)\big)$ & Does metric $k$ agree with human scores? \\[0.25em]
+    $\MC$ (pooled) & $\rho\big(\{\rsyn^{(k)}\},\{\rhum^{(k)}\}\big)$ over $K$ configs & Do synthetic labels rank metrics \hl{like humans do}? \\[0.25em]
+    Strat-MC & Same, but $\rsyn$ = mean of per-reference $\rho_i$ & Compares levels \emph{within} one reference only \\[0.25em]
+    Row-drop MC & Drop every row whose text collides & MC without the duplicated texts \\[0.25em]
+    PPI++-style & $\hat\theta_{\mathrm{hum}}(n) + \lambda\big(\theta_{\mathrm{proxy}} - \hat\theta_{\mathrm{proxy}}(n)\big)$ &
+    $n$ human labels corrected by a proxy (judge/metric); $\lambda$ tuned; \hl{intervals approximate} \\
     \bottomrule
   \end{tabular}
 \end{frame}
 
-% ---------------------------------------------------------------- 7. Baseline Framework (Retained)
-\begin{frame}{4a. Baseline framework: Eigler et al.\ (ACL 2026 SRW)}
+% ---------------------------------------------------------------- 7. Baseline
+\begin{frame}{3d. Reference approach: Eigler et al.\ (ACL 2026 SRW)}
   \begin{columns}[T]
     \begin{column}{0.42\textwidth}
       \small An LLM rewrites a reference at \textbf{damage level} $\ell$:
@@ -185,443 +176,431 @@
         \item major swap / negation
         \item fluent but wrong
       \end{enumerate}
-      The level $\ell$ is treated as the pseudo-label.
+      The level $\ell$ is the pseudo-label.
     \end{column}
     \begin{column}{0.55\textwidth}
-      \small \textbf{Evaluation pipeline (28 metric setups):}
+      \small \textbf{Pipeline:}
       \begin{enumerate}\setlength\itemsep{2pt}
-        \item Score all synthetic texts $x_\ell$ and human-rated outputs with each metric $k$.
-        \item Compute $\rsyn^{(k)}$ and $\rhum^{(k)}$ (Slide~3c), then correlate them to obtain $\MC$.
-        \item High $\MC \Rightarrow$ synthetic data \emph{ranks metrics like humans do}.
+        \item Score all synthetic texts and human-rated outputs with each metric.
+        \item Compute $\rsyn^{(k)}$ and $\rhum^{(k)}$, then correlate them: MC.
+        \item High MC $\Rightarrow$ synthetic data ``ranks metrics like humans''.
       \end{enumerate}
       \vspace{0.3em}
-      \textbf{Reported:} QA works (MC up to 0.956 on Czech CUS-QA; 0.872 on MOCHA);
-      summarization 0.04--0.83; MT as low as 0.03.
+      \textbf{Reported:} QA works well (MC up to 0.956 on Czech CUS-QA; 0.872 on MOCHA);
+      summarization 0.04--0.83; MT as low as 0.03.\\[0.3em]
+      \textbf{Gap:} MC never inspects the generated texts.
     \end{column}
   \end{columns}
-  \src{Eigler, Libovick\'y \& Hurych (2026). \emph{LLM as a Meta-Judge}. ACL 2026 SRW.}
+  \src{Eigler, Libovick\'y \& Hurych (2026). \emph{LLM as a Meta-Judge}. ACL 2026 SRW. Numbers as reported in that paper.}
 \end{frame}
 
-% ---------------------------------------------------------------- 8. Baseline Flaws & Related Work
-\begin{frame}{4b. Shared methodological gaps across baseline \& related work}
+% ---------------------------------------------------------------- 8. Related approaches
+\begin{frame}{3e. Related approaches: strengths and open problems}
   \scriptsize
-  \textbf{Distinct failure modes across Eigler et al.\ (2026), DHP (2025), and Dual-Perspective (2025):}
-  \begin{itemize}\setlength\itemsep{1.5pt}
-    \item \hl{Eigler et al.\ (LLM short-text):} suffers 17.8--76.1\% colliding refs (MOCHA/CUS-QA, incl.\ 27 \texttt{L0=L5}), pooled-$\rsyn$ confounding, and uneven hard-filtering bias.
-    \item \hl{DHP (rule-based edits):} avoids exact collisions via programmatic edits, but lacks human-score grounding ($\rhum$/$\MC$) and statistical CIs.
-    \item \hl{Dual-Perspective (global/local):} avoids exact collisions, but depends on an English anchor set with no few-shot human debiasing or CIs.
-    \item \hl{Shared low-resource gap:} all three are English/Czech-only --- breaking on Vietnamese (tone/diacritic flips, kinship swaps, ROUGE \texttt{[a-z0-9]} accent-stripping).
-  \end{itemize}
-  \vspace{0.25em}
-  \begin{tabular}{@{}L{0.22\textwidth}L{0.34\textwidth}L{0.36\textwidth}@{}}
+  \begin{tabular}{@{}L{0.24\textwidth}L{0.27\textwidth}L{0.19\textwidth}L{0.22\textwidth}@{}}
     \toprule
-    Related work & Key idea & Shared gap \\
+    Approach & Key idea & Strength & Open problem \\
     \midrule
+    \textbf{Challenge sets} \newline DEMETR (EMNLP 2022), ACES (WMT 2022) &
+    Human-verified or rule-based minimal pairs & Labels valid by construction & Costly; fixed languages \\[0.3em]
     \textbf{DHP Benchmark} \newline (Findings NAACL 2025) &
-    Hierarchical edits + statistical discernment test for LLM judges &
-    English judges only; assumes synthetic labels are 100\% accurate \\[0.2em]
+    Hierarchical perturbations + discernment test & Statistical test per judge & Label validity assumed, not measured \\[0.3em]
     \textbf{Dual-Perspective} \newline (ACL 2025) &
-    Tests 16 judges on global (1--5) and local (adjacent-pair) errors &
-    English only; no human $\MC$ debiasing or label-noise weighting \\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
-% ---------------------------------------------------------------- 8. Data
-\begin{frame}{5. Data: English benchmarks \& Vietnamese transfer}
-  \scriptsize
-  \begin{tabular}{@{}L{0.19\textwidth}L{0.24\textwidth}L{0.22\textwidth}L{0.26\textwidth}@{}}
-    \toprule
-    Dataset & What it is & Scale \& splits & Quality issues found \\
-    \midrule
-    \textbf{MOCHA} \newline (Chen et al., 2020) &
-    English reading-comprehension \textbf{QA} dataset with human ratings &
-    1,436 validation refs $\times$ 6 levels $\times$ 6 LLMs (51.7k texts) &
-    \hl{17.8--59.7\%} of refs have identical text at 2+ levels \\[0.35em]
-    \textbf{RoSE / CUS-QA} \newline (Baseline subsets) &
-    English news summarization \& Czech QA with human scores &
-    Same 0--5 setup on released val/test splits &
-    RoSE has 0--1\% duplicates (short vs.\ long text contrast) \\[0.35em]
-    \textbf{SEAHORSE} \newline (Clark et al., 2023) &
-    Multilingual news summarization (\textbf{VI} XL-Sum subset w/ human scores) &
-    2,497 articles ($\sim$2k w/ 2+ systems); 500 refs $\to$ 18k synthetic &
-    Default ROUGE tokenizer \hl{deletes Vietnamese accents} \\
+    Global ratings + local adjacent-pair checks & No new human labels & Label validity assumed \\[0.3em]
+    \textbf{Meta-Judge} \newline (Eigler et al., 2026) &
+    Agreement of synthetic vs.\ human metric ranking (MC) & Grounded in human data & \hl{Agreement treated as validity} \\[0.3em]
+    \textbf{Correlation choices} \newline (Gao et al., NAACL 2025) &
+    How grouping changes meta-evaluation correlations & Shows aggregation matters & Not studied for synthetic severity \\
     \bottomrule
   \end{tabular}
   \vspace{0.4em}
-  \textbf{Note:} \textbf{QA} = Question Answering; \textbf{VI} = Vietnamese.
-  SEAHORSE's human score $h(x)$ averages attribution and main-idea coverage.
+  \begin{block}{Our angle}
+    \small Do not assume the labels are right. \textbf{Audit} them, and check how much MC moves
+    under choices that have nothing to do with label quality.
+  \end{block}
 \end{frame}
 
-% ---------------------------------------------------------------- 9. Early Data Audit (Crack)
-\begin{frame}{5b. Early data audit: ``different'' damage levels are identical}
+% ---------------------------------------------------------------- 9. Data
+\begin{frame}{4. Data: benchmarks we audit}
+  \scriptsize
+  \begin{tabular}{@{}L{0.17\textwidth}L{0.26\textwidth}L{0.25\textwidth}L{0.24\textwidth}@{}}
+    \toprule
+    Dataset & What it is & Scale (our use) & Difficulties \\
+    \midrule
+    \textbf{MOCHA} (2020) & English reading-comprehension QA with human ratings &
+    1,436 refs $\times$ 6 levels $\times$ 6 generators; 4,009 rated outputs; 28 configs &
+    Answers are short (\NMochaWords{} words on average) \\[0.3em]
+    \textbf{CUS-QA} (2026) & Czech / Slovak / Ukrainian QA & 36 released synthetic files; Czech MC on 530 refs, 12 configs & Lexical metrics only \\[0.3em]
+    \textbf{RoSE} (2023) & English news summarization & 500 refs, 12 lexical configs & Long texts (\NRoseWords{} words) \\[0.3em]
+    \textbf{SummEval} / \textbf{SEAHORSE VI} & Human-rated summaries (English / Vietnamese) &
+    1,600 / 4,887 outputs; calibration \& tokenizer study & Human scores measure several aspects \\[0.3em]
+    \textbf{DHP}, \textbf{Dual-Persp.} & Other public perturbation benchmarks & \NDhpSplits{} + \NDualSplits{} splits & Collision check only \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+  \par\footnotesize No training, so no train/dev/test split: we use the released evaluation sets.
+  Synthetic sets are the \textbf{released outputs} of Eigler et al.\ for 6 generators
+  (Qwen3-30B, Llama 3.3 70B, Llama 4 Scout; zero-shot / few-shot).
+\end{frame}
+
+% ---------------------------------------------------------------- 10. Collision audit
+\begin{frame}{4b. Data quality: ``different'' damage levels are often identical}
   \begin{columns}[T]
-    \begin{column}{0.53\textwidth}
+    \begin{column}{0.46\textwidth}
       \footnotesize
-      \begin{tabular}{@{}lrrr@{}}
+      \textbf{Share of references with $\ge$1 identical pair:}\\[0.3em]
+      \begin{tabular}{@{}lr@{}}
         \toprule
-        Generator (MOCHA val.) & 2+ same & L1=L2 & L0=L5 \\
+        MOCHA generator & Collisions \\
         \midrule
-        Qwen 3 30B, zero-shot   & \hl{58.8\%} & 33.5\% & \hl{27} \\
-        Qwen 3 30B, few-shot    & \hl{59.7\%} & 29.6\% & 7 \\
-        Llama 4 Scout, zero-shot & 42.1\% & 31.1\% & 0 \\
-        Llama 4 Scout, few-shot  & 41.2\% & 27.6\% & 1 \\
-        Llama 3.3 70B, zero-shot & 20.1\% & 12.7\% & 0 \\
-        Llama 3.3 70B, few-shot  & 17.8\% & 11.4\% & 0 \\
+        Qwen3-30B zs & \hl{\NCollQZ\%} \\
+        Qwen3-30B fs & \hl{\NCollQF\%} \\
+        Llama 4 Scout zs & \NCollSZ\% \\
+        Llama 4 Scout fs & \NCollSF\% \\
+        Llama 3.3 70B zs & \NCollLZ\% \\
+        Llama 3.3 70B fs & \NCollLF\% \\
+        \midrule
+        CUS-QA (36 files) & \NCusCollMin--\NCusCollMax\% \\
+        RoSE (summaries) & $\le$\NRoseCollMax\% \\
+        DHP / Dual-Persp. & $\le$\NDhpCollMax\% / \NDualCollMax\% \\
         \bottomrule
-      \end{tabular}\\[0.5em]
-      \scriptsize Out of 1,436 refs per generator. \texttt{L0=L5}: exact count where
-      ``clean paraphrase'' = ``total hallucination''. Summaries (RoSE): 0--1\%.
+      \end{tabular}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \footnotesize\textbf{Example 1} (Qwen 3, zero-shot)\\[0.15em]
-      \textit{Ref:} ``Because the neighbor damaged their property.''\\
-      \textit{L0 = L1:} ``Because the neighbor caused damage to their \hl{car}.''\\
-      \textit{L2 = L3:} ``Because the neighbor damaged their \hl{car}.''\\[0.35em]
-      \textbf{Example 2} (Qwen 3, zero-shot; \texttt{idx=531})\\[0.15em]
-      \textit{Ref:} ``They left with prescriptions.''\\
-      \textit{L0 = L1 = L2:} ``They left with \hl{medicine}.''\\
-      \textit{L3 = L4:} ``They left with a \hl{diagnosis}.''\\[0.35em]
-      Same text, different labels = \textbf{certain} label noise;
-      Ex.~1's L0 ``paraphrase'' already flips \textit{property} $\to$ \textit{car}.
+    \begin{column}{0.51\textwidth}
+      \footnotesize
+      \textbf{Example} (Qwen3-30B zs)\\
+      \scriptsize\textit{Ref:} ``Because the neighbor damaged their property.''\\
+      \textit{L0 = L1:} ``\ldots caused damage to their \hl{car}.''\\
+      \textit{L2 = L3:} ``\ldots damaged their \hl{car}.''\\[0.4em]
+      Same text, different labels = \textbf{certain} label error.\\[0.3em]
+      \textbf{What drives it?}
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item Mainly the \hl{generator}: same prompts and answers, yet on 1--3 word answers
+              \NShortLF\% (Llama 3.3 fs) vs.\ \NShortQZ\% (Qwen3-30B zs).
+        \item Generator explains \NRtwoGen\% of collision-rate variance across 42 QA files;
+              answer length only \NRtwoLen\%.
+        \item Short answers add some risk (MOCHA: \NBinShort\% on 1--3 words vs.\ \NBinLong\% on 11+).
+      \end{itemize}
     \end{column}
   \end{columns}
-  \src{Counted on the authors' released data (\texttt{results/e1/collision\_pairs.csv}, \texttt{examples.md}).}
 \end{frame}
 
-% ---------------------------------------------------------------- 10. Paradox
-\begin{frame}{5c. The paradox: the noisiest generator gets the best MC}
+% ---------------------------------------------------------------- 11. Paradox
+\begin{frame}{4c. The paradox: MC does not notice broken labels}
   \begin{columns}[c]
-    \begin{column}{0.6\textwidth}
+    \begin{column}{0.58\textwidth}
       \begin{tikzpicture}
         \begin{axis}[
-            width=\linewidth, height=0.72\textheight,
-            xlabel={Items with identical text at 2+ levels (\%)},
-            ylabel={MOCHA meta-correlation},
-            xmin=10, xmax=80, ymin=0, ymax=1,
+            width=\linewidth, height=0.70\textheight,
+            xlabel={References with collisions (\%)},
+            ylabel={MOCHA meta-correlation (MC)},
+            xmin=10, xmax=72, ymin=0, ymax=1,
             label style={font=\footnotesize}, tick label style={font=\footnotesize},
             grid=major, grid style={gray!20},
-            nodes near coords, point meta=explicit symbolic,
-            every node near coord/.append style={font=\scriptsize, anchor=west, xshift=2pt},
           ]
-          \addplot[only marks, mark=*, mark size=2.5pt, color=mLightBrown]
-            table[x=x, y=y, meta=label, row sep=\\] {
-              x y label \\
-              58.8 0.872 Qwen-zs \\
-              59.7 0.726 Qwen-fs \\
-              42.1 0.211 Scout-zs \\
-              41.2 0.302 Scout-fs \\
-              20.1 0.486 Llama3.3-zs \\
-              17.8 0.678 Llama3.3-fs \\
-            };
+          \addplot[only marks, mark=*, mark size=2.5pt, color=mLightBrown] coordinates {
+            (\NCollQZ,\NAllQZ) (\NCollQF,\NAllQF) (\NCollSZ,\NAllSZ)
+            (\NCollSF,\NAllSF) (\NCollLZ,\NAllLZ) (\NCollLF,\NAllLF)};
+          \node[font=\scriptsize,anchor=east] at (axis cs:\NCollQZ,\NAllQZ) {Qwen zs};
+          \node[font=\scriptsize,anchor=west] at (axis cs:\NCollQF,\NAllQF) {Qwen fs};
+          \node[font=\scriptsize,anchor=east] at (axis cs:\NCollSZ,\NAllSZ) {Scout zs};
+          \node[font=\scriptsize,anchor=west] at (axis cs:\NCollSF,\NAllSF) {Scout fs};
+          \node[font=\scriptsize,anchor=west] at (axis cs:\NCollLZ,\NAllLZ) {Llama zs};
+          \node[font=\scriptsize,anchor=west] at (axis cs:\NCollLF,\NAllLF) {Llama fs};
         \end{axis}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.38\textwidth}
+    \begin{column}{0.40\textwidth}
       \small
-      \begin{itemize}
-        \item Qwen zero-shot (\texttt{zs}): \hl{$\sim$59\%} noisy items, \hl{best} MC (0.872).
-        \item Noise rate does \textbf{not} track MC:
-              Llama 3.3 is cleanest; Scout scores lowest.
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item The \hl{second-noisiest} generator (Qwen3-30B zs, \NCollQZ\%) gets the \hl{highest} MC (\NAllQZ).
+        \item CUS-QA Czech: \NCzCollMin--\NCzCollMax\% collisions, yet MC is
+              \NCzMCMin--\NCzMCMax{} for \textbf{all six} generators.
       \end{itemize}
-      \vspace{0.5em}
-      \begin{alertblock}{Question}
-        Does this noise change MC, and would anyone notice?
+      \vspace{0.4em}
+      \begin{alertblock}{Thesis}
+        A benchmark can have broken labels and still get a high agreement score.
+        \textbf{Agreement is not validity.}
       \end{alertblock}
     \end{column}
   \end{columns}
-  \src{MC values: paper, MOCHA validation split. \texttt{zs}/\texttt{fs} = zero-shot / few-shot.}
+  \src{MC\textsubscript{all} recomputed on the released data (unified paired bootstrap, B = 1,000).}
 \end{frame}
 
-% ---------------------------------------------------------------- 11. Proposed Method
-\begin{frame}{6. Proposed method: noise-aware \& debiased meta-evaluation}
+% ---------------------------------------------------------------- 12. Method
+\begin{frame}{5. Method: an assumption-aware audit of synthetic benchmarks}
   \begin{center}
-  \resizebox{0.96\textwidth}{!}{%
+  \resizebox{0.97\textwidth}{!}{%
   \begin{tikzpicture}[
       font=\sffamily\scriptsize,
-      boxbase/.style={
-        rounded corners=3pt, align=center, inner sep=4.5pt,
-        font=\sffamily\scriptsize, minimum height=1.25cm
-      },
-      inb/.style={boxbase, draw=mDarkTeal!75, fill=mDarkTeal!4, line width=0.8pt},
-      compA/.style={boxbase, draw=mLightGreen!75!black, fill=mLightGreen!10, line width=0.85pt},
-      compB/.style={boxbase, draw=mDarkTeal!90, fill=mDarkTeal!9, line width=0.9pt},
-      compC/.style={boxbase, draw=mLightBrown!90!black, fill=mLightBrown!11, line width=0.95pt},
-      outb/.style={
-        rounded corners=4pt, draw=mLightBrown, fill=mLightBrown!16,
-        line width=1.15pt, align=center, inner sep=5.5pt,
-        font=\sffamily\scriptsize, minimum height=1.9cm
-      },
+      box/.style={rounded corners=3pt, align=center, inner sep=4pt, minimum height=1.35cm, text width=2.75cm, line width=0.8pt},
+      inb/.style={box, draw=mDarkTeal!75, fill=mDarkTeal!4},
+      s1/.style={box, draw=mLightGreen!75!black, fill=mLightGreen!10},
+      s2/.style={box, draw=mLightBrown!90!black, fill=mLightBrown!11},
       arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.85pt, draw=mDarkTeal!80},
-      arrhl/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.95pt, draw=mLightBrown!90!black},
       lbl/.style={font=\scriptsize\bfseries\sffamily, text=mDarkTeal!75}
     ]
-    % Column 1: INPUT
-    \node[inb, text width=3.55cm] (syn) {%
-      \textbf{\footnotesize Synthetic Perturbations}\\[2pt]
-      $\{x_\ell\}_{\ell=0}^5$ (MOCHA / RoSE /\\CUS-QA / DHP / SEAHORSE VI)};
-    \node[inb, text width=3.55cm, below=0.45cm of syn] (hum) {%
-      \textbf{\footnotesize Real Human Outputs}\\[2pt]
-      Gold $h(x)$ + proxy $f(x)$\\(28 setups + LLM judges)};
-
-    % Column 2: COMPONENT A (Diagnostics & VI Patch)
-    \node[compA, text width=3.75cm, right=0.65cm of syn] (diag) {%
-      \textbf{\footnotesize A1. Collision \& Drift Detector}\\[2pt]
-      Exact-duplicate \& drift audit\\$\to$ exp.\ weights $w_i = e^{-\alpha n_{\mathrm{dup}}}$};
-    \node[compA, text width=3.75cm, below=0.45cm of diag] (vipatch) {%
-      \textbf{\footnotesize A2. Accent-Aware VI Patch}\\[2pt]
-      Unicode-safe VI ROUGE + mBERT/XLM-R\\(fixes \texttt{[a-z0-9]} accent stripping)};
-
-    % Column 3: COMPONENTS B & C (Tier 1 & Tier 2)
-    \node[compB, text width=4.35cm, right=0.65cm of diag] (tier1) {%
-      \textbf{\footnotesize B. Tier 1 (Zero Extra Labels)}\\[2pt]
-      \textbf{Stratified RW-MC} \& \textbf{Family-MC} + CI\\
-      + DHP Discern.\ \& Dual-Persp.\ Local Acc.};
-    \node[compC, text width=4.35cm, below=0.45cm of tier1] (tier2) {%
-      \textbf{\footnotesize C. Tier 2 (Few-Shot Debiasing)}\\[2pt]
-      \textbf{PPI++ / Control-Variate} on real outputs:\\
-      proxy $f(x)$ + budget $n \in \{20\ldots 200\} \to$ CIs};
-
-    % Column 4: OUTPUT (generic, zero spoiler numbers)
-    \node[outb, text width=3.35cm, right=0.65cm of $(tier1.east)!0.5!(tier2.east)$] (out) {%
-      \textbf{\footnotesize Audited \& Debiased}\\[1pt]
-      \textbf{\footnotesize Metric Ranking}\\[3pt]
-      Compare $\MC_{\mathrm{all}}$, $\MC_{\mathrm{filt}}$, $\mathrm{RW\text{-}MC}$\\[2pt]
-      Compute $\Delta\MC$ + 95\% CI\\[2pt]
-      Check rank flips \& PPI gains};
-
-    % Stage headers aligned cleanly above the tallest top box
-    \path let \p1=(syn.north), \p2=(diag.north), \p3=(tier1.north) in
-      coordinate (tophdr) at (0, {max(\y1, max(\y2, \y3)) + 0.36cm});
-    \node[lbl] at (syn |- tophdr) {1. INPUT};
-    \node[lbl] at (diag |- tophdr) {2. COMP.\ A: DIAGNOSTICS};
-    \node[lbl] at (tier1 |- tophdr) {3. COMP.\ B \& C: ESTIMATORS};
-    \node[lbl] at (out |- tophdr) {4. OUTPUT};
-
-    % Clean non-overlapping arrows
-    \draw[arr] (syn.east) -- (diag.west);
-    \draw[arr] (syn.east) -- ++(0.24,0) |- (vipatch.162);
-    \draw[arr] (hum.east) -- ++(0.38,0) |- (vipatch.195);
-    \draw[arr] (diag.east) -- (tier1.west);
-    \draw[arr] (vipatch.east) -- ++(0.30,0) |- (tier1.200);
-    \draw[arrhl] (vipatch.east) -- ++(0.30,0) |- (tier2.170);
-    % Route Real Human Outputs cleanly underneath all boxes to Tier 2
-    \path let \p1=(hum.south), \p2=(vipatch.south), \p3=(tier2.south) in
-      coordinate (bot) at (0, {min(\y1, min(\y2, \y3)) - 0.34cm});
-    \draw[arrhl] (hum.south) -- (hum.south |- bot) -| (tier2.south);
-    \draw[arr] (tier1.east) -- ++(0.30,0) |- (out.160);
-    \draw[arrhl] (tier2.east) -- ++(0.30,0) |- (out.200);
+    \node[inb] (in) {\textbf{Input}\\[2pt] synthetic sets\\+ human-rated outputs\\+ $K$ metric configs};
+    \node[s1, right=0.45cm of in] (a) {\textbf{1. Label audit}\\[2pt] exact \& near-duplicate\\collisions, by generator\\and answer length};
+    \node[s1, right=0.45cm of a] (b) {\textbf{2. Remove collisions}\\[2pt] row-drop, filtering,\\keep-one variants\\(paired 95\% CIs)};
+    \node[s1, right=0.45cm of b] (c) {\textbf{3. Estimand check}\\[2pt] pooled MC vs.\\Strat-MC\\(within reference)};
+    \node[s1, right=0.45cm of c] (d) {\textbf{4. Suite check}\\[2pt] leave-one-family-out\\+ two-level bootstrap\\(refs + families)};
+    \node[s2, below=0.75cm of c] (e) {\textbf{5. Human calibration}\\[2pt] PPI++-style estimate\\from $n$ = 20--200 labels};
+    \node[inb, below=0.75cm of d, fill=mLightBrown!16, draw=mLightBrown] (out) {\textbf{Output}\\[2pt] audit report:\\MC with honest\\uncertainty};
+    \draw[arr] (in)--(a); \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+    \draw[arr] (d)--(out); \draw[arr] (e)--(out);
+    \node[lbl, above=0.12cm of b.north east] {STAGE I: no new human labels};
+    \node[lbl, left=0.2cm of e] {STAGE II};
   \end{tikzpicture}}
   \end{center}
-  \src{Preliminary E1 audit proving why open-loop $\MC$ fails follows on Slides~7--7b; code in \texttt{scripts/e1\_*.py}, \texttt{src/mcaudit/}.}
+  \footnotesize
+  \textbf{Baseline:} pooled MC of Eigler et al., reproduced exactly on the released data.
+  \textbf{Tools:} our \texttt{mcaudit} package, \texttt{sacrebleu}, \texttt{rouge-score}, BERTScore, BLEURT, COMET.
+  Stage I checks are \hl{falsification tests}, not validity certificates.
 \end{frame}
 
-% ---------------------------------------------------------------- 12. Preliminary Evidence
-\begin{frame}{7. Preliminary evidence: MC with vs.\ without noisy items}
-  \centering\scriptsize
-  \input{generated/e1_table.tex}
-  \vspace{0.4em}
-  \raggedright\footnotesize
-  \begin{itemize}
-    \item \textbf{Exact reproduction:} our $\rhum$ matches the paper within 0.0002
-          and $\rsyn$ within 0.0005 across all 28 configurations.
-    \item Filtered = drop every reference whose 6 levels contain duplicate texts.
-  \end{itemize}
-\end{frame}
-
-% ---------------------------------------------------------------- 13. What Audit Means
-\begin{frame}{7b. What this audit means for synthetic validation}
-  \small
-  \begin{enumerate}\setlength\itemsep{3pt}
-    \item \textbf{The best reported result rests partly on noisy items.} Qwen zero-shot MC
-          \EoneQZall{} falls to \hl{\EoneQZfilt} on clean references
-          ($\Delta$MC \EoneQZdelta, 90\% CI \EoneQZdeltaCI); \EoneQZrow{} if only duplicate rows are dropped.
-          The best generator flips to \EoneBestFilt{} (\EoneBestFiltMC).
-    \item \textbf{Not a copy artefact:} dropping the \EoneQZnocopyN{} exact reference copies
-          leaves MC at \EoneQZnocopy. The other duplicates drive the drop.
-    \item \textbf{MC is statistically fragile.} 28 configs act like $\sim$7 families;
-          our 95\% CIs are \EoneCIwidthMin--\EoneCIwidthMax{} wide (the paper reports none).
-  \end{enumerate}
-  \vspace{0.2em}
-  \begin{alertblock}{Takeaway}
-    A high $\MC$ can come from label noise --- proving why open-loop synthetic validation
-    fails and motivating our noise-aware (\texttt{RW-MC}) and few-shot debiased (\textbf{PPI}) method.
-  \end{alertblock}
-\end{frame}
-
-% ---------------------------------------------------------------- 14. Experimental & Evaluation Plan
-\begin{frame}{8. Experimental \& evaluation plan: baselines, ablations \& PPI}
+% ---------------------------------------------------------------- 13. Prelim results I
+\begin{frame}{5b. Preliminary results I: removing collisions moves MC either way}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Baselines \& ablations}
-      \begin{itemize}\setlength\itemsep{2.5pt}
-        \item \textbf{Common Clean Intersection + 0--60\% Noise Injection:}
-              evaluate all 6 generators on their shared clean subset \& inject controlled
-              noise (fixes selection bias \& proves causality).
-        \item \textbf{Tier 1 vs.\ hard filtering:} compare exp-weighted \texttt{RW-MC},
-              \textbf{Stratified RW-MC} \& \texttt{Family-MC} ($N=7$, 1k CI) vs.\ $\MC_{\mathrm{all}}$ and $\MC_{\mathrm{filt}}$.
-        \item \textbf{Rank A/A* generalization:} compare against \textbf{DHP Discernment} \&
-              \textbf{Dual-Perspective Local Acc.}, plus boundary audit of DHP/Dual-Perspective public data.
-      \end{itemize}
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \textbf{MOCHA: all rows vs.\ colliding rows dropped}\\[0.2em]
+      \tiny\setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}lccl@{}}
+        \toprule
+        Generator & MC & Row-drop & $\Delta$ [95\% CI] \\
+        \midrule
+        Qwen3-30B zs & \NAllQZ & \NRowQZ & \NDRowQZ\NDRowStarQZ{} \NDRowCIQZ \\
+        Qwen3-30B fs & \NAllQF & \NRowQF & \NDRowQF{} \NDRowCIQF \\
+        Llama 3.3 fs & \NAllLF & \NRowLF & \NDRowLF{} \NDRowCILF \\
+        Llama 3.3 zs & \NAllLZ & \NRowLZ & \NDRowLZ{} \NDRowCILZ \\
+        Scout fs & \NAllSF & \NRowSF & \NDRowSF{} \NDRowCISF \\
+        Scout zs & \NAllSZ & \NRowSZ & \NDRowSZ{} \NDRowCISZ \\
+        \bottomrule
+      \end{tabular}\\[0.2em]
+      $^{*}$ 95\% paired CI excludes 0.
     \end{column}
     \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Human validation without author bias}
-      \begin{itemize}\setlength\itemsep{2.5pt}
-        \item \textbf{Tier 2 PPI++ few-shot budget curves:} test $n \in \{20, 50, 100, 200\}$
-              across \textbf{4 real human benchmarks} (\textbf{MOCHA}, \textbf{SummEval},
-              \textbf{RoSE}, \textbf{SEAHORSE VI}) --- zero distribution mismatch.
-        \item \textbf{Metrics \& circularity:} all 7 families (28 configs) + \textbf{mBERT/XLM-R}
-              + 2 LLM judges (Qwen2.5-7B, Llama-3.1-8B) to test generator $\times$ judge self-bias.
-        \item \textbf{Transparent qualitative error analysis:} publish verbatim collision/drift cases
-              (optional independent non-author volunteers if recruited).
+      \scriptsize
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item Only \NNRowExcl{} of 6 generators changes beyond noise.
+        \item Even that depends on \hl{which label the shared text gets}:
+              keep the lowest level $\to$ \NKeepLowQZ{} ($\Delta$ \NDKeepLowQZ);
+              keep the highest $\to$ \NKeepHighQZ{} ($\Delta$ \NDKeepHighQZ).
+        \item \textbf{Designed injections} (exploratory): forward collapse raises MC on
+              \NNFwdUp{}/6 (up to \NFwdMax); reverse lowers all \NNRevDown{}
+              (\NRevMin{} to \NRevMax). With the real collision patterns and no assumed
+              direction: \NMixMin{} to \NMixMax.
       \end{itemize}
+      \begin{alertblock}{Takeaway}
+        MC is \textbf{not monotone} in label quality: worse labels can raise it, lower it,
+        or leave it unchanged.
+      \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 15. Vietnamese Low-Resource Test Case
-\begin{frame}{8b. Vietnamese low-resource test case \& unified error taxonomy}
+% ---------------------------------------------------------------- 14. Prelim results II
+\begin{frame}{5c. Preliminary results II: pooling and metric choice move MC more}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \scriptsize
+      \textbf{RoSE ($\le$\NRoseCollMax\% collisions): same texts, two estimators}\\[0.2em]
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        Generator & Pooled MC & Strat-MC & $\Delta$ \\
+        \midrule
+        Qwen3-30B zs & \NRosePQZ & \NRoseSQZ & \NRoseDQZ \\
+        Qwen3-30B fs & \NRosePQF & \NRoseSQF & \NRoseDQF \\
+        Llama 3.3 fs & \NRosePLF & \NRoseSLF & \NRoseDLF \\
+        Llama 3.3 zs & \NRosePLZ & \NRoseSLZ & \NRoseDLZ \\
+        Scout fs & \NRosePSF & \NRoseSSF & \NRoseDSF \\
+        Scout zs & \NRosePSZ & \NRoseSSZ & \NRoseDSZ \\
+        \bottomrule
+      \end{tabular}\\[0.2em]
+      $^{*}$ 95\% paired CI excludes 0 (metric suite fixed).
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item Changing only \textbf{how scores are pooled} moves MC from \NRosePQZ{} to \NRoseSQZ,
+              and lowers it for \NRoseNDown{} of 6 generators.
+        \item \textbf{Metric suite:} dropping one metric family swings MOCHA MC by up to \NLofoMax.
+        \item Resampling metric families as well as references widens CIs from
+              \NFixWMin--\NFixWMax{} to \NTwoWMin--\NTwoWMax. Then only \NNSuiteSurvive{} of
+              \NNSuiteTot{} headline differences stay significant.
+      \end{itemize}
+      \begin{alertblock}{Takeaway}
+        Choices unrelated to label quality move MC more than the labels do.
+        A single MC number cannot certify a benchmark.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 15. Experiment plan
+\begin{frame}{6. Experimental \& evaluation plan}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
       \scriptsize
-      \textbf{Unified length- \& language-aware taxonomy:}
-      \begin{itemize}\setlength\itemsep{1.5pt}
-        \item \textbf{Short-text QA (MOCHA):} fails via \hl{exact label collisions} (17.8--59.7\% duplicates).
-        \item \textbf{Long-text sum.\ (RoSE, SEAHORSE VI):} 0--1\% duplicates, but fails via
-              \hl{semantic drift}, tone flips, kinship swaps, and tokenizer bugs.
-      \end{itemize}
-      \vspace{0.2em}
-      \textbf{Vietnamese-specific failure modes:}
-      \begin{itemize}\setlength\itemsep{1.5pt}
-        \item Tone mark flips meaning: \textit{ma / má / mà / mả / mã / mạ}
-              (ghost / mother / but / tomb / horse / seedling)
-        \item Pronoun/kinship swaps \& broken compounds.
-        \item Default ROUGE \texttt{[a-z0-9]} \hl{deletes VI accents}.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \scriptsize
-      \textbf{Constructive solutions on SEAHORSE VI ($N=4{,}887$):}
-      \begin{itemize}\setlength\itemsep{2pt}
-        \item \textbf{Accent-Aware VI ROUGE Patch:} fixes ASCII raw-score inflation
-              ($+0.197$ on R1) and improves $\rhum$ on \textbf{ROUGE-1} ($+0.030$)
-              \& \textbf{ROUGE-L} ($+0.021$); R2/R4 dip slightly due to $n$-gram sparsity.
-        \item \textbf{Tier 2 PPI++ Debiasing:} calibrated on 2,144 SEAHORSE VI articles
-              ($h(x)$ = mean of attribution \& main-idea coverage; 93--96\% CI coverage, prevents $\lambda=1$ judge-variance blow-up).
-        \item \textbf{Synthetic stress test:} 500 refs $\times$ 6 levels $\times$ 3 generators
-              + \textbf{mBERT/XLM-R} + 2 LLM judges (testing generator--judge circularity).
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------- 16. Result Analysis Plan
-\begin{frame}{9. Result analysis plan: quantitative \& qualitative}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Quantitative analysis}
-      \begin{itemize}\setlength\itemsep{1.5pt}
-        \item \textbf{Common intersection \& 0--60\% noise curves:} isolate causal impact
-              of collapses, swaps, and copies on $\MC$ without selection bias.
-        \item \textbf{Method comparison \& $\alpha$ ablation:} \texttt{Stratified} vs.\ pooled \texttt{RW-MC}
-              ($\alpha \in \{0.5\ldots 5\}$) \& \texttt{Family-MC} ($N=7$) vs.\ DHP and Dual-Perspective.
-        \item \textbf{PPI++ budget curves:} RMSE \& 95\% CI coverage vs.\ \texttt{proxy\_only}
-              \& \texttt{human\_only} across $n \in \{20\ldots 200\}$ on 4 real human benchmarks (zero-leakage proxies).
-        \item \textbf{Circularity matrix:} generator $\times$ LLM-judge self-bias interaction.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Qualitative analysis}
-      \begin{itemize}\setlength\itemsep{1.5pt}
-        \item \textbf{Length- \& language-aware taxonomy:} short-text collisions
-              ($L0=\text{Ref}$, $L1=L2$, $L0=L5$) vs.\ long-text semantic drift
-              (e.g., \textit{property} $\to$ \textit{car}).
-        \item \textbf{Vietnamese error analysis:} tone-mark flips, kinship swaps,
-              Accent-Aware ROUGE gains (R1/RL) \& honest $n$-gram sparsity trade-off (R2/R4).
-        \item \textbf{Transparent verbatim audit log:} publish raw failure cases \&
-              diagnostics (no author blind-rating confusion matrix).
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------- 17. Future Work & Next Steps
-\begin{frame}{10. Future work, project plan, and team roles}
-  \begin{columns}[T]
-    \begin{column}{0.51\textwidth}
-      \footnotesize\textbf{Future directions (beyond this paper)}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{Adaptive active sampling for PPI:} allocate the $n$-item human
-              budget to high-uncertainty strata to tighten CIs further.
-        \item \textbf{Beyond text NLG:} extend noise-aware meta-evaluation
-              (\texttt{RW-MC} + \textbf{PPI}) to multimodal (VLM) and code-generation metrics.
-        \item \textbf{Standardized multilingual suite:} release an open, accent-safe
-              meta-evaluation suite across additional low-resource languages.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.46\textwidth}
-      \footnotesize
-      \begin{tabular}{@{}lL{0.64\linewidth}@{}}
+      \textbf{Measures and why}\\[0.2em]
+      \begin{tabular}{@{}L{0.42\linewidth}L{0.50\linewidth}@{}}
         \toprule
-        Phase & Focus \\
+        Measure & What it tells us \\
         \midrule
-        Done     & English audit \& sanity-gate check \\
-        Next     & Tier 1/2 method (\texttt{RW-MC}, \textbf{PPI}) \& baselines \\
-        Upcoming & VI patch, SEAHORSE VI \& PPI curves \\
-        Final    & Public Rank-A audit \& error analysis \\
+        Exact / near-duplicate rate & Are the labels realized in the text? \\
+        MC, row-drop, Strat-MC + paired 95\% CIs & Agreement under different assumptions \\
+        Leave-one-family-out, two-level CIs & Dependence on the metric suite \\
+        RMSE \& CI coverage (PPI) & Value of a few human labels \\
+        Human agreement ($\kappa$) & Do people see the same label errors? \\
         \bottomrule
-      \end{tabular}\\[0.6em]
-      \textbf{Roles:} Pipeline/compute (Loc) \textperiodcentered{}
-      EN stats \& Tier 1/2 estimators (Triet) \textperiodcentered{} VI patch,
-      PPI curves \& error analysis (Khoa, Tuan)
+      \end{tabular}\\[0.4em]
+      \textbf{Compared:} the baseline's pooled MC vs.\ our estimators;
+      6 released generators vs.\ new frontier generators.
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \scriptsize
+      \textbf{Remaining experiments (before the final report)}
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \textbf{Frontier generators:} Claude + Gemini regenerate 300 MOCHA references,
+              with the baseline prompt and with an \hl{anti-collision prompt}.
+              Pre-registered: (1) collisions persist ($\ge$10\% of references, lower CI bound);
+              (2) the new prompt lowers them (paired test). Budget capped at \$50.
+        \item \textbf{Human check:} two annotators independently label 50 near-duplicate pairs
+              (same severity or not); agreement $\kappa$.
+        \item \textbf{Known-truth simulation:} plant a known metric ranking plus reference offsets;
+              see which estimator recovers it.
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 18. References (Core)
-\begin{frame}{11. References: core papers \& benchmarks used}
-  \scriptsize
-  \begin{tabular}{@{}L{0.34\textwidth}L{0.20\textwidth}L{0.18\textwidth}L{0.20\textwidth}@{}}
-    \toprule
-    Paper / Benchmark & Venue & CORE Rank & Role in our study \\
-    \midrule
-    \textbf{Meta-Judge} (Eigler et al., 2026) \newline \emph{LLM as a Meta-Judge: Synthetic Data for NLP Evaluation Metric Validation} &
-    ACL 2026 SRW & Workshop (not ranked separately) & Audited reference paper \& released data \\[0.35em]
-    \textbf{DHP Benchmark} (2025) \newline \emph{Are LLMs Good NLG Evaluators?} &
-    Findings of NAACL 2025 & \textbf{CORE A} (NAACL) & Discernment baseline \& boundary audit \\[0.35em]
-    \textbf{Dual-Perspective} (2025) \newline \emph{Dual-Perspective NLG Framework\ldots} &
-    ACL 2025 & \textbf{CORE A*} & Local-acc.\ baseline \& boundary audit \\[0.35em]
-    \textbf{MOCHA} (Chen et al., 2020) \newline \emph{Dataset for Generative RC Metrics} &
-    EMNLP 2020 & \textbf{CORE A*} & English QA human benchmark \\[0.35em]
-    \textbf{SEAHORSE} (Clark et al., 2023) \newline \emph{Multilingual Summarization Evaluation} &
-    EMNLP 2023 & \textbf{CORE A*} & Vietnamese summarization benchmark \\
-    \bottomrule
-  \end{tabular}
-  \src{CORE ranks from ICORE2026 (\texttt{portal.core.edu.au}); Findings carry parent conference rank.}
+% ---------------------------------------------------------------- 16. Calibration
+\begin{frame}{6b. How far can a few human labels help?}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \footnotesize
+      \textbf{Setup:} estimate each metric's human correlation from
+      $n \in \{20, 50, 100, 200\}$ human labels plus a proxy
+      (neural metric or LLM judge), with a power-tuned PPI++-style estimator.\\[0.5em]
+      \textbf{Compared:} proxy only, human labels only, standard PPI ($\lambda = 1$), power-tuned.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{itemize}\setlength\itemsep{3pt}
+        \item \textbf{QA (MOCHA):} error drops \NPpiMochaMin--\NPpiMochaMax\% with BLEURT / COMET as proxy,
+              and \NPpiJudgeMin--\NPpiJudgeMax\% across 5 judge families ($n$ = 100).
+        \item \textbf{Summarization} (SummEval, SEAHORSE VI; 7--8B judges or char-F1): at most \NPpiSumMax\%.
+        \item \textbf{Intervals under-cover:} coverage \NPpiCovMin--\NPpiCovMax\%, below 95\% in
+              \NPpiCovBelow{} of \NPpiCells{} cells.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  \begin{alertblock}{Lesson}
+    A few human labels help \textbf{only when the proxy already agrees with humans}.
+    They cannot rescue a weak judge, and the intervals should be read as approximate.
+  \end{alertblock}
 \end{frame}
 
-% ---------------------------------------------------------------- 19. References (Literature Context)
-\begin{frame}{11b. References: broader literature context (CORE A*/A)}
+% ---------------------------------------------------------------- 17. Analysis plan
+\begin{frame}{7. Result analysis plan: quantitative \& qualitative}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \footnotesize\textbf{Quantitative}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item Every estimator for every generator and dataset, with paired 95\% CIs.
+        \item Ablations: row-drop vs.\ keep-lowest vs.\ keep-highest; pooled vs.\ stratified;
+              leave one metric family out.
+        \item Frontier vs.\ released generators on the same 300 references.
+        \item Calibration curves: error and coverage vs.\ number of human labels.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize\textbf{Qualitative}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item Error analysis of collisions: level 0 copying the reference, L1 = L2
+              (the most common pair), L0 = L5 (``paraphrase'' = ``totally wrong'').
+        \item Near-duplicates the annotators judge \emph{equivalent} vs.\ \emph{different severity}.
+        \item Hard cases: one-word answers where two levels may legitimately coincide.
+        \item Cases where pooled and stratified MC pick different metrics.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{block}{Rule we follow}
+    \small Report every generator and every null result, not only the striking ones.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------- 18. Future work + Vietnamese
+\begin{frame}{8. Future work \& the Vietnamese angle}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \footnotesize
+      \textbf{Vietnamese: preprocessing is part of the metric}\\[0.2em]
+      On 4,887 SEAHORSE VI summaries, default ASCII ROUGE-1 strips tone marks:
+      \begin{itemize}\setlength\itemsep{1pt}
+        \item mean score \NViAscii{} vs.\ \NViAccent{} accent-aware (\NViInfl);
+        \item human correlation \NViRhoAscii{} vs.\ \NViRhoAccent{} accent-aware.
+      \end{itemize}
+      One tone mark changes meaning: \textit{ma / má / mà / mả / mã / mạ}
+      (ghost / mother / but / tomb / horse / rice seedling).
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \textbf{Next directions}
+      \begin{itemize}\setlength\itemsep{2pt}
+        \item A Vietnamese synthetic benchmark with tone-mark and kinship damage,
+              checked by native speakers.
+        \item A generator-quality gate: audit collisions \emph{before} trusting any synthetic set.
+        \item Stratified, cluster-aware human calibration with valid intervals.
+        \item Extend the audit to MT and code generation.
+      \end{itemize}
+      \vspace{0.3em}
+      \textbf{Team:} pipeline \& compute (Loc) \textperiodcentered{} statistics \& estimators (Triet)
+      \textperiodcentered{} Vietnamese study, calibration \& error analysis (Khoa, Tuan)
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 19. References I
+\begin{frame}{9. References: core papers \& benchmarks}
   \scriptsize
-  \begin{tabular}{@{}L{0.35\textwidth}L{0.18\textwidth}L{0.15\textwidth}L{0.24\textwidth}@{}}
+  \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
     \toprule
-    Paper & Venue & CORE Rank & Relevance to our design \\
+    Paper / benchmark & Venue & Role in our study \\
     \midrule
-    \textbf{JuStRank} (2025) \newline \emph{Benchmarking LLM Judges for System Ranking} &
-    ACL 2025 & \textbf{CORE A*} & System-ranking meta-eval \& bootstrap \\[0.25em]
-    \textbf{Multilingual Reliability} (2025) \newline \emph{How Reliable is Multilingual LLM-as-a-Judge?} &
-    Findings EMNLP 2025 & \textbf{CORE A*} (EMNLP) & Low-resource judge instability (VI motivation) \\[0.25em]
-    \textbf{Confidence-Driven Inference} (2025) \newline \emph{Unconfident LLM Annotations\ldots} &
-    NAACL 2025 & \textbf{CORE A} & PPI-style LLM + small human audit w/ CIs \\[0.25em]
-    \textbf{Self-Preference} (2024) \newline \emph{LLM Evaluators Favor Own Generations} &
-    NeurIPS 2024 & \textbf{CORE A*} & Motivates generator $\times$ judge circularity \\[0.25em]
-    \textbf{JUDGE-BENCH} (2025) / \textbf{TrustJudge} (2026) &
-    ACL 2025 / ICLR 2026 & \textbf{CORE A*} & Human agreement \& score inconsistencies \\[0.25em]
-    \textbf{Survey} (Li et al., 2025) \newline \emph{From Generation to Judgment} &
-    EMNLP 2025 & \textbf{CORE A*} & Broader LLM-as-a-judge taxonomy \\
+    Eigler, Libovick\'y \& Hurych. \emph{LLM as a Meta-Judge} & ACL 2026 SRW & Audited approach \& released data \\
+    Wang et al. \emph{DHP Benchmark: Are LLMs Good NLG Evaluators?} & Findings NAACL 2025 & Related approach; collision check \\
+    Hu et al. \emph{A Dual-Perspective NLG Meta-Evaluation Framework} & ACL 2025 & Related approach; collision check \\
+    Chen et al. \emph{MOCHA} & EMNLP 2020 & English QA benchmark \\
+    Liu et al. \emph{Revisiting the Gold Standard (RoSE)} & ACL 2023 & Summarization benchmark \\
+    Libovick\'y et al. \emph{CUS-QA} & TACL 2026 & Czech / Slovak / Ukrainian QA \\
+    Fabbri et al. \emph{SummEval} & TACL 2021 & Calibration benchmark \\
+    Clark et al. \emph{SEAHORSE} & EMNLP 2023 & Vietnamese summaries \\
     \bottomrule
   \end{tabular}
-  \src{Selected from our 33-paper literature review (Google Sheet); repo artifacts in \texttt{scripts/e1\_*.py}, \texttt{src/mcaudit/}.}
+\end{frame}
+
+% ---------------------------------------------------------------- 20. References II
+\begin{frame}{9b. References: methods \& related work}
+  \scriptsize
+  \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
+    \toprule
+    Paper & Venue & Used for \\
+    \midrule
+    Karpinska et al. \emph{DEMETR} & EMNLP 2022 & Human-verified perturbations \\
+    Amrhein et al. \emph{ACES} & WMT 2022 & Challenge sets for MT metrics \\
+    Gao et al. \emph{Analyzing and Evaluating Correlation Measures in NLG Meta-Evaluation} & NAACL 2025 & Aggregation choices \\
+    Robinson. \emph{Ecological Correlations and the Behavior of Individuals} & Am.\ Sociol.\ Rev.\ 1950 & Pooled vs.\ within-group \\
+    Angelopoulos et al. \emph{Prediction-Powered Inference} & Science 2023 & Human calibration \\
+    Angelopoulos et al. \emph{PPI++: Efficient Prediction-Powered Inference} & arXiv 2311.01453 & Power tuning \\
+    Fisch et al. \emph{Stratified Prediction-Powered Inference} & NeurIPS 2024 & Stratified calibration \\
+    Dorner, Nastl \& Hardt. \emph{LLM as Judge Won't Beat Twice the Data} & ICLR 2025 & Limits of judge-based savings \\
+    \bottomrule
+  \end{tabular}
+  \src{Full list and links: our literature-review sheet and \texttt{paper/custom.bib}.}
 \end{frame}
 
 \end{document}

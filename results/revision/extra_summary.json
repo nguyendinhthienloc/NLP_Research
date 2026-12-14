@@ -1,0 +1,23 @@
+{
+  "git_commit": "808a17d",
+  "elapsed_sec": 330.0,
+  "seeds": {
+    "unified": 20261205,
+    "twolevel_delta": 202612143
+  },
+  "length": {
+    "n_files": 48,
+    "n_distinct_lengths_all": 8,
+    "rho_all48": -0.4641518350824467,
+    "p_all48_naive": 0.0008903686187072709,
+    "n_qa_files": 42,
+    "n_distinct_lengths_qa": 7,
+    "rho_qa42": -0.19937982878870278,
+    "p_qa42": 0.20555270704581238,
+    "rho_cusqa36": -0.1847531476384015,
+    "p_cusqa36": 0.28071378224193666,
+    "r2_qa_generator": 0.8274505991540133,
+    "r2_qa_length_group": 0.11979046361598022
+  },
+  "rowdrop_reproduces_table1_max_abs_diff": 9.020562075079397e-17
+}
