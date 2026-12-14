@@ -153,6 +153,8 @@ Before scoring, a **tokenizer**, the step that cuts text into words, prepares th
 On 4,887 Vietnamese summaries, ROUGE scores go **up**, from 0.326 to 0.523, because more words now "match". But the correlation with human scores goes **down**, from 0.310 to 0.280.
 So for Vietnamese, the tokenizer is part of the metric.
 
+We ran the SEAHORSE Vietnamese data ourselves: ROUGE, BERTScore, the five LLM judges and the human-label calibration. We present it here for the course. Our paper version leaves Vietnamese out, so the paper can stay on collisions and pooling.
+
 ---
 
 ## Slide 10 — Data quality: identical levels (~45 s)

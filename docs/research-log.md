@@ -679,3 +679,14 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** Moving the note out of the plot area fixes the overlap without touching the axis, the plotted intervals, or the generated macros. Rejected: moving the note below the x-axis label (would collide with the axis label) and shrinking the plot (would change the layout of the other slides' figure).
 - **AI Usage Disclosure:** AI (Claude Code) found the overlap in the rendered PDF, edited the slide, and rebuilt it with latexmk. The human directed the task.
 - **Verification:** latexmk rebuild: 20 slide pages, no new errors; page 12/19 rendered at 220 dpi and checked visually: no overlap. **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: report and slides say the paper drops SEAHORSE VI
+
+- **What happened / Artifacts:** at the user's request, the course deliverables now state the scope difference with the paper, and that the team ran the SEAHORSE VI data itself.
+  - `report/main.tex`: new paragraph in Experimental Setup ("Vietnamese data: our runs, course version only"): the team ran accent-aware ROUGE, mBERT/XLM-R BERTScore, the five LLM judges and PPI++ on all SEAHORSE VI summaries; the ARR paper leaves SEAHORSE VI out, so its calibration counts cover 16 settings instead of 28 (12 instead of 23 below 95% coverage). Numbers come from macros: `\rpNSeahorse`, `\NPpiCells`, `\NPpiCovBelow` (existing) and `\nvCells`, `\nvCovBelow` from `paper/figures/data/novi_numbers.tex` (now input by the report).
+  - `slides/slides.tex`: one footer line on slide 4b ("Our own runs on SEAHORSE VI ... course version only"). `slides/script.md`: two sentences added to the slide 9 script.
+- **Rationale & Alternatives:** the report, slides and paper now differ in scope; saying so in each place makes the difference easy to check and tells the instructor the VI work was actually run. Rejected: leaving the difference unstated.
+- **AI Usage Disclosure:** AI (Claude Code) wrote the text and edits; the decision and the wording request are human.
+- **Verification:** report `latexmk` OK, 5 pages (main text and Limitations still end on page 4), numbers render as 16/28 and 12/23; slides `latexmk` OK, 20 pages, slide 4b rendered and checked (no overlap). **Pending human review.**

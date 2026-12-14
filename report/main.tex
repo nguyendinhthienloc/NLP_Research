@@ -35,6 +35,7 @@
 \input{../paper/figures/data/rev_extra_numbers.tex}
 \input{generated/report_numbers.tex}
 \input{../paper/figures/data/fig1_numbers.tex}
+\input{../paper/figures/data/novi_numbers.tex}
 
 \title{Agreement Is Not Validity:\\ Synthetic Data Evaluation and Broken Labels}
 
@@ -152,6 +153,8 @@ All code is our \texttt{mcaudit} package; metric scores use \texttt{sacrebleu}, 
 \label{sec:setup}
 
 \paragraph{Data.} We use the \emph{released} synthetic sets of \citet{eigler-etal-2026-meta-judge} for six generators (\GenQwen, \GenLlama, \GenScout; zero-shot and few-shot): MOCHA \citep{chen-etal-2020-mocha}, English QA with \rpNref{} references and \rpNMochaHum{} human-rated outputs (answers average \NMochaWords{} words); 36 CUS-QA files \citep{libovicky-etal-2026-cus} in Czech, Slovak and Ukrainian; and RoSE \citep{liu-etal-2023-revisiting} news summaries (\NRoseWords{} words). For calibration we add SummEval \citep{fabbri-etal-2021-summeval} and \rpNSeahorse{} Vietnamese SEAHORSE summaries \citep{clark-etal-2023-seahorse}; DHP and Dual-Perspective are used only for the collision audit. We train nothing, so there is no train/test split.
+
+\paragraph{Vietnamese data: our runs, course version only.} We ran the full SEAHORSE VI pipeline ourselves on all \rpNSeahorse{} summaries: accent-aware ROUGE, mBERT and XLM-R BERTScore, the five LLM judges and PPI++. The main results are reported here and in the slides. Our ARR paper version leaves SEAHORSE VI out to stay on label collisions and aggregation, so its calibration counts cover \nvCells{} settings instead of \NPpiCells{} (\nvCovBelow{} instead of \NPpiCovBelow{} below 95\% coverage); the calibration conclusions do not change.
 
 \paragraph{Metrics and judges.} MOCHA uses 28 configurations from 7 families (BLEU, chrF, ROUGE, METEOR, BERTScore, BLEURT, COMET); CUS-QA and RoSE use 12 lexical configurations. As proxies we use BLEURT, COMET and five open-weight LLM judges (Qwen2.5-7B, Llama-3.1-8B, Gemma-2-27B, Mistral-Small-24B, gpt-oss-20b), quantized to 4-bit or MXFP4, which score each output 1--5 on one faithfulness rubric with greedy decoding (prompt in Appendix~\ref{app:judge}).
 

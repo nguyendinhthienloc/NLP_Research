@@ -19,7 +19,7 @@ They change the scope of §1, §3 and §5 below. Items marked *on hold* wait for
 - [x] 👥 **Adopt Hoang Loc's suggested Introduction** after fixing the 5 points in `notes/lit/llm-judge-lit-review-2026-12-14.md` §4. *Done Dec 14 in `01-introduction.tex`; 4 new bib entries.*
 - [ ] 👤 Owner D and Hoang Loc: read the new Introduction (AI-adapted, pending human review).
 - [x] 🤖 **Survey fixes for LLM-as-a-judge.** *Done Dec 14: 7 families, notes §2. Only the statistical-correction family is in our scope (§7).*
-- [x] 👥 **Drop the Vietnamese dataset** from the **paper** *(decided and done Dec 14; branch `paper-drop-vietnamese-2026-12-14`)* (SEAHORSE VI, §8 and its appendix; the intro also names Vietnamese). *Decided after the meeting (Dec 14): the course report and the slides keep the Vietnamese parts (they count for the course grade).*
+- [x] 👥 **Drop the Vietnamese dataset** from the **paper** *(decided and done Dec 14; branch `paper-drop-vietnamese-2026-12-14`)* (SEAHORSE VI, §8 and its appendix; the intro also names Vietnamese). *Decided after the meeting (Dec 14): the course report and the slides keep the Vietnamese parts (they count for the course grade). Both now say the paper leaves Vietnamese out and that the team ran SEAHORSE VI itself (Dec 14).*
 - [x] 👥 **Confidence intervals: drop** (anh Cao Hoang Loc, Dec 14). *Done in the paper, Dec 14:* printed 95% CIs removed from text, tables and Figure 1; the `*` marks (CI excludes 0) stay. Not changed: injection bands (Fig. 2/3, Table D), PPI coverage, the report and the slides.
 
 ## 1. Before Wednesday, Dec 16 (seminar + protocol freeze)
