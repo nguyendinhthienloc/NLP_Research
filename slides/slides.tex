@@ -27,6 +27,7 @@
 \newcommand{\hl}[1]{\textcolor{mLightBrown}{\textbf{#1}}}
 \newcommand{\src}[1]{\par\vfill{\scriptsize\color{gray}#1}}
 \input{generated/rev_numbers.tex}
+\input{../report/generated/report_numbers.tex}
 
 % ---- colours
 \definecolor{cGood}{HTML}{2E8B57}
@@ -719,27 +720,29 @@
 % ---------------------------------------------------------------- 17. Analysis plan
 \begin{frame}{7. Result analysis plan: quantitative \& qualitative}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.50\textwidth}
+    \begin{column}{0.56\textwidth}
       \footnotesize
-      \textcolor{cBlue}{\faChartBar}~\textbf{Quantitative}
+      \textcolor{cBlue}{\faChartBar}~\textbf{Quantitative}: one test per assumption {\tiny\color{gray}(paper section)}
       \begin{itemize}\setlength\itemsep{0pt}\scriptsize
-        \item Every estimator $\times$ generator $\times$ dataset, paired 95\% CIs
-        \item Ablations: row-drop vs.\ keep-one; pooled vs.\ stratified; drop one metric family
-        \item Frontier vs.\ released generators (same 300 refs)
-        \item Calibration: error \& coverage vs.\ $n$
+        \item \textbf{Labels:} collision rate, by generator \& length {\tiny\color{gray}§4.1}
+        \item \textbf{MC:} row-drop, filtering, keep-lowest / keep-highest {\tiny\color{gray}§4.2}
+        \item \textbf{Pooling:} pooled vs.\ Strat-MC, and what drives the gap {\tiny\color{gray}§5}
+        \item \textbf{Suite:} drop one metric family; resample families {\tiny\color{gray}§4.2}
+        \item \textbf{Injections} (exploratory): collapse, swap, copy {\tiny\color{gray}§4.3}
+        \item \textbf{Calibration:} error \& coverage vs.\ $n$ human labels {\tiny\color{gray}§7}
       \end{itemize}
-      \vspace{0.3em}
-      \textcolor{mLightBrown}{\faMicroscope}~\textbf{Qualitative}
+      \vspace{0.2em}
+      \textcolor{mLightBrown}{\faMicroscope}~\textbf{Qualitative}: read the cases behind the numbers
       \begin{itemize}\setlength\itemsep{0pt}\scriptsize
-        \item Which levels collide, and why (heat map $\to$)
-        \item Level 0 copying the reference; L0 = L5
-        \item Hard cases: one-word answers where two levels may truly coincide
-        \item Where pooled and stratified MC pick different metrics
+        \item Which levels collide (heat map $\to$)
+        \item Level 0 copies the reference (\rpVerbatimQZ{} refs, Qwen3-30B zs)
+        \item Pooled and Strat-MC pick different best metrics
+        \item One-word answers: two levels may truly coincide
       \end{itemize}
-      \vspace{0.4em}
-      \textcolor{cGood}{\faCheckCircle}~\textbf{Rule:} report every generator and every null result.
+      \vspace{0.2em}
+      \textcolor{cGood}{\faCheckCircle}~\textbf{Rule:} report every generator, every null result, every pre-specified hypothesis.
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.42\textwidth}
       \centering
       \begin{tikzpicture}
         \begin{axis}[slide, x=0.58cm, y=0.58cm, xmin=0.5, xmax=5.5, ymin=-0.5, ymax=4.5, y dir=reverse,
@@ -757,9 +760,9 @@
             table[x=j, y=i, meta=refs] {generated/coll_pairs.dat};
         \end{axis}
       \end{tikzpicture}\\[1pt]
-      {\scriptsize References with level $i$ = level $j$, summed over the 6 MOCHA generators.\\
-       \textbf{\NTopPair} is the top pair for all \NNTopPairGens{} generators;
-       \textbf{\NAdjPairShare\%} of identical pairs are adjacent levels.}
+      {\scriptsize References with level $i$ = level $j$, all 6 MOCHA generators.
+       \textbf{\NTopPair} is the top pair for all \NNTopPairGens;
+       \textbf{\NAdjPairShare\%} of identical pairs are adjacent levels.\par}
     \end{column}
   \end{columns}
 \end{frame}
