@@ -407,11 +407,11 @@
     \begin{column}{0.56\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[slide, xbar, width=\linewidth, height=0.84\textheight, xmin=0, xmax=90,
+        \begin{axis}[slide, xbar, scale only axis, width=0.58\linewidth, height=0.66\textheight, xmin=0, xmax=90,
             bar width=7pt, bar shift=0pt,
             symbolic y coords={RO,CU,LF,LZ,SF,SZ,QZ,QF}, ytick={RO,CU,LF,LZ,SF,SZ,QZ,QF},
             yticklabels={RoSE (summ.), CUS-QA (36 files), Llama 3.3 fs, Llama 3.3 zs, Scout fs, Scout zs, Qwen3-30B zs, Qwen3-30B fs},
-            enlarge y limits=0.07,
+            enlarge y limits=0.07, ytick pos=left, xtick pos=bottom,
             xlabel={References with $\ge$1 identical level pair (\%)},
             title={Identical texts under different labels}, xmajorgrids]
           \addplot[fill=mDarkTeal!75, draw=none, nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/.cd, fixed, fixed zerofill, precision=1}]
@@ -426,7 +426,7 @@
     \begin{column}{0.42\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[slide, xbar, width=0.92\linewidth, height=0.33\textheight, xmin=0, xmax=115,
+        \begin{axis}[slide, xbar, scale only axis, width=0.42\linewidth, height=0.17\textheight, xmin=0, xmax=115,
             bar width=9pt, symbolic y coords={len,gen}, ytick={len,gen},
             yticklabels={Answer length, Generator}, enlarge y limits=0.5,
             title={Variance explained (42 QA files)},
@@ -436,7 +436,7 @@
         \end{axis}
       \end{tikzpicture}\\[0.1cm]
       \begin{tikzpicture}
-        \begin{axis}[slide, xbar, width=0.92\linewidth, height=0.33\textheight, xmin=0, xmax=62,
+        \begin{axis}[slide, xbar, scale only axis, width=0.42\linewidth, height=0.17\textheight, xmin=0, xmax=62,
             bar width=9pt, symbolic y coords={long,short}, ytick={long,short},
             yticklabels={11+ words, 1--3 words}, enlarge y limits=0.5,
             title={MOCHA collisions by answer length},
@@ -459,7 +459,8 @@
         \begin{axis}[slide, width=\linewidth, height=0.82\textheight,
             xlabel={References with collisions (\%)}, ylabel={Meta-correlation (MC)},
             xmin=10, xmax=75, ymin=0, ymax=1.05, grid=major,
-            legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, draw=none, legend columns=2, column sep=8pt}]
+            legend to name=paradoxleg, legend columns=1, legend cell align=left,
+            legend style={font=\scriptsize, draw=gray!40, fill=white}]
           \fill[cGood!30, draw=cGood] (axis cs:\NCzCollMin,\NCzMCMin) rectangle (axis cs:\NCzCollMax,\NCzMCMax);
           \addlegendimage{area legend, fill=cGood!30, draw=cGood}
           \addlegendentry{CUS-QA Czech (6 gens, range)}
@@ -467,7 +468,7 @@
             (\NCollQZ,\NAllQZ) (\NCollQF,\NAllQF) (\NCollSZ,\NAllSZ)
             (\NCollSF,\NAllSF) (\NCollLZ,\NAllLZ) (\NCollLF,\NAllLF)};
           \addlegendentry{MOCHA generators}
-          \node[font=\scriptsize,anchor=north] at (axis cs:\NCollQZ,\NAllQZ) {Qwen zs};
+          \node[font=\scriptsize,anchor=north west, inner sep=2pt] at (axis cs:\NCollQZ,\NAllQZ) {Qwen zs};
           \node[font=\scriptsize,anchor=west] at (axis cs:\NCollQF,\NAllQF) {Qwen fs};
           \node[font=\scriptsize,anchor=east] at (axis cs:\NCollSZ,\NAllSZ) {Scout zs};
           \node[font=\scriptsize,anchor=west] at (axis cs:\NCollSF,\NAllSF) {Scout fs};
@@ -480,6 +481,7 @@
       \end{tikzpicture}
     \end{column}
     \begin{column}{0.35\textwidth}
+      \centering\ref*{paradoxleg}\par\vspace{0.6cm}
       \begin{tikzpicture}
         \node[draw=mLightBrown, line width=1.2pt, fill=mLightBrown!8, rounded corners=4pt, text width=4.3cm,
           align=center, inner sep=8pt, font=\sffamily]
@@ -503,7 +505,7 @@
       s1/.style={box, draw=mLightGreen!75!black, fill=mLightGreen!10},
       s2/.style={box, draw=mLightBrown!90!black, fill=mLightBrown!11},
       arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.85pt, draw=mDarkTeal!80},
-      lbl/.style={font=\scriptsize\bfseries\sffamily, text=mDarkTeal!75}
+      lbl/.style={font=\small\bfseries\sffamily, text=mDarkTeal!85}
     ]
     \node[inb] (in) {\textbf{Input}\\[2pt] synthetic sets\\+ human-rated outputs\\+ $K$ metric configs};
     \node[s1, right=0.45cm of in] (a) {\textbf{1. Label audit}\\[2pt] exact \& near-duplicate\\collisions, by generator\\and answer length};
@@ -514,7 +516,7 @@
     \node[inb, below=0.75cm of d, fill=mLightBrown!16, draw=mLightBrown] (out) {\textbf{Output}\\[2pt] audit report:\\MC with honest\\uncertainty};
     \draw[arr] (in)--(a); \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
     \draw[arr] (d)--(out); \draw[arr] (e)--(out);
-    \node[lbl, anchor=south] at ($(a.north)!0.5!(d.north)+(0,0.12)$) {STAGE I: no new human labels --- falsification tests, not validity certificates};
+    \node[lbl, anchor=south] at ($(in.north)!0.5!(d.north)+(0,0.15)$) {STAGE I: no new human labels --- falsification tests, not validity certificates};
     \node[lbl, left=0.2cm of e] {STAGE II};
   \end{tikzpicture}}
   \end{center}
@@ -832,7 +834,6 @@
     Dorner, Nastl \& Hardt. \emph{LLM as Judge Won't Beat Twice the Data} & ICLR 2025 & Limits of judge-based savings \\
     \bottomrule
   \end{tabular}
-  \src{Full list and links: our literature-review sheet ``Papers: LLM-as-a-judge'' and \texttt{paper/custom.bib}.}
 \end{frame}
 
 \end{document}
