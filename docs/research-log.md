@@ -589,3 +589,27 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** tighter A1/A2 story; §8 was the part least connected to it. Rejected: keeping §8 as a short case study.
 - **AI Usage Disclosure:** AI (Claude Code) wrote the script, made the text edits and rebuilt the PDF; the decision is human. The H1 handling is an AI proposal for the team to confirm.
 - **Verification:** `latexmk` build OK, 0 undefined references; 20 pages (was 22); main text and the start of Limitations on page 8; Figure 4 and Table 4 checked visually; SEAHORSE appears only in Ethics, the bibliography and Table A. **Pending human review** (owners B, C).
+
+---
+
+### 2026-12-14 — AI-Assisted: literature review round 2, Hoang Loc's materials, ACL skills
+
+- **What happened / Artifacts:**
+  - 41 papers added to the Drive sheet "Papers: LLM-as-a-judge (literature review)" (rows #34–#74; new groups G = validity of meta-evaluation and synthetic benchmarks, H = fixes for LLM judges) and a provenance note in its "How this list was made" tab. Repo copy: `notes/lit/new_rows_2026-12-14.tsv`; synthesis: `notes/lit/llm-judge-lit-review-2026-12-14.md`. Rows were pasted through the user's Chrome; a re-export of the sheet matched the TSV in all 41 rows.
+  - Hoang Loc's suggested Introduction (Google Doc) checked against our results: its numbers match, but five points overstate the paper (exploratory injections as headline, "attribute" to metric-family sensitivity, filtering instead of row-drop, RW-MC as mitigation, PPI++ gain under the RMSE target only). Listed in the notes, §4.
+  - AutoMetrics (Ryan et al., ICLR 2026), sent by Hoang Loc as similar work: read from the proceedings PDF; it uses LLM-generated "worse" outputs for construct validity, i.e., our assumption A1. Added to the sheet (#53).
+  - PPI++ citation verified on Crossref (closes a housekeeping TODO).
+  - 12 `acl-*` skills from brycewang-stanford/Awesome-Journal-Skills (MIT, v1.2.0) copied unchanged into `.claude/skills/` after reading them (no hidden instructions; the pack's `tools/preflight.py` and `resources/` not copied). Source note: `.claude/skills/ACL-SKILLS-SOURCE.md`.
+- **Rationale & Alternatives:** Loc's comments 5–6 and Hoang Loc's links. Rejected: arXiv 2606.19544 (withdrawn by arXiv admin). Venues taken only from an arXiv comment are marked "per arXiv".
+- **AI Usage Disclosure:** AI (Claude Code) did the literature search, metadata verification (Crossref, ACL Anthology, arXiv API, OpenReview, Semantic Scholar), one-line summaries from abstracts, the intro check and the skill review. No citation was added to `paper/custom.bib`.
+- **Verification:** metadata per paper from the sources above; sheet re-export compared cell by cell. **Pending human review** of the new rows and the intro notes.
+
+---
+
+### 2026-12-14 — AI-Assisted: Introduction rewritten from Hoang Loc's suggested version
+
+- **What happened / Artifacts:** `paper/sections/01-introduction.tex` replaced by an adaptation of Hoang Loc's suggested Introduction (Google Doc). Structure kept (evaluator trust → synthetic meta-evaluation → MC's two assumptions → A1 and A2 findings → calibration → contributions). Four entries added to `paper/custom.bib` from ACL Anthology BibTeX: `yang-etal-2026-measuring`, `nimah-etal-2023-nlg`, `ernst-etal-2023-examining`, `xu-etal-2025-progress`. `paper/main.tex` now also inputs the generated `figures/data/fig1_numbers.tex` in the preamble, so the intro uses `\figdMCall`, `\figdMCrow`, `\figdRosePooled`, `\figdRoseStrat`, `\pxMixMin/Max`, `\nvXMochaRed{Min,Max}` instead of typed numbers.
+- **Changes from the suggested text (to match Sections 4–7):** (1) the injection result is labelled exploratory with an assumed direction and paired with the direction-free injection range; (2) "we attribute this to unequal noise sensitivity" → "consistent with"; C2 "Mechanistic characterization / formal invariance analysis" dropped; (3) 0.872→0.541 (reference filtering) replaced by row-drop 0.872→0.632 plus the keep-highest-copy result; (4) "reliability weighting" removed from the mitigations (RW-MC is in the appendix as circular); (5) PPI++ result stated as an RMSE reduction with its summarization/under-coverage limits; "across languages" removed (Vietnamese is out of the paper). The previous author-drafted motivation paragraph (Czech/Ukrainian, Qwen3-30B hook) was replaced; "tasks and languages where human judgments are scarce" keeps the motivation.
+- **Rationale & Alternatives:** Team asked to adopt Hoang Loc's draft (Loc's comment 1, motivation). Alternative was merging his framing into the old intro; rejected because his structure already covers the old content. Several sentences were shortened to keep the main text within 8 pages.
+- **AI Usage Disclosure:** AI (Claude Code) adapted the text, narrowed claims, replaced typed numbers with generated macros, and fetched BibTeX. Human-directed: the decision to adopt the draft; the draft itself is Hoang Loc's.
+- **Verification:** latexmk build: 21 pages, 0 undefined references; Conclusion ends on page 8 and Limitations starts on page 8. Remaining typed numbers (14.3–76.1, +0.192, 0.567, 0–1%, 5 of 6) are the same as in the abstract/§4/appendix. **Pending human review** (owner D, Hoang Loc).
