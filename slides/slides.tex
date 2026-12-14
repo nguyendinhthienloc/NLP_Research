@@ -563,11 +563,11 @@
     \begin{column}{0.45\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[slide, ybar, width=\linewidth, height=0.50\textheight, ymin=0, ymax=1.0,
+        \begin{axis}[slide, ybar, width=\linewidth, height=0.50\textheight, ymin=0,
             bar width=16pt, enlarge x limits=0.17, bar shift=0pt,
             symbolic x coords={all,high,row,low}, xtick={all,high,row,low},
             xticklabels={All rows, Keep highest, Row-drop, Keep lowest},
-            x tick label style={font=\tiny}, ytick={0,0.5,1},
+            x tick label style={font=\tiny}, ytick={0,0.5,1}, ymax=1.15, clip=false,
             title={Qwen3-30B zs: which label is kept?},
             nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3}, ymajorgrids]
           \addplot[fill=mDarkTeal!70, draw=none] coordinates {(all,\NAllQZ) (high,\NKeepHighQZ)};
@@ -579,7 +579,7 @@
       reverse \textbf{lowers} all \NNRevDown. Real collision patterns: \NMixMin{} to \NMixMax.
     \end{column}
   \end{columns}
-  \vspace{0.25em}
+  \vspace{1.1em}
   \begin{alertblock}{Takeaway}
     \small MC is \textbf{not monotone} in label quality: worse labels can raise it, lower it, or leave it unchanged.
   \end{alertblock}
@@ -639,7 +639,7 @@
       \end{tikzpicture}
     \end{column}
   \end{columns}
-  \vspace{0.2em}
+  \vspace{1.1em}
   \begin{alertblock}{Takeaway}
     \small Non-label choices move MC more than the labels do: one MC number cannot certify a benchmark.
   \end{alertblock}

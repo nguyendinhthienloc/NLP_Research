@@ -721,3 +721,12 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Notes:** `scripts/export_paper_tables_csv.py` is still in the repo, so the table CSVs can be regenerated; nothing in the paper, report or slides reads `paper/tables_csv/`. The example CSVs were not written or checked in this session.
 - **AI Usage Disclosure:** AI (Claude Code) did the merge, the branch deletion and this entry; the decision to merge is human. The content of `d3d6585` comes from another session.
 - **Verification:** merge clean; no file outside the deleted folder and the exporter script refers to `paper/tables_csv/`. Example CSVs: **Pending human review**.
+
+---
+
+### 2026-12-14 — AI-Assisted: spacing on slides 12–13 and bar labels on slide 12
+
+- **What happened / Artifacts:** `slides/slides.tex`: added vertical space above the Takeaway box on slides 12 (5b) and 13 (5c) (`\vspace` 0.25em/0.2em → 1.1em); on slide 12 the bar chart's y-limit was raised from 1.0 to 1.15 (`clip=false`) so the value labels 0.872 and 0.867 sit inside the axis box. No data, numbers or plotted values changed.
+- **Rationale & Alternatives:** Raising the axis limit keeps the bars at the same scale and only adds headroom for labels. Rejected: removing the value labels (they carry the reported numbers).
+- **AI Usage Disclosure:** AI (Claude Code) edited the slide source and rebuilt with latexmk. The human directed the change.
+- **Verification:** latexmk rebuild: 20 pages; slides 12 and 13 rendered at 200 dpi and checked visually. **Pending human review.**
