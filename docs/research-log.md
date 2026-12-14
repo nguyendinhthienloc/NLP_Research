@@ -395,3 +395,59 @@ Append-only chronological log of research decisions, experiments, findings, pivo
   - Not verified, because there are no keys: the exact response schema of the Gemini Interactions API (the raw JSON is cached, so the pilot will show it), and real token counts.
   - The Decision Log in `docs/plan.md` has not been updated yet.
   - **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: Exp B design fixed as "flagships + cost pilot"; budget rule and power note added
+
+- **What happened / Artifacts:**
+  - The user chose option 1 ("Flagships + pilot"), relayed through the coordinating session: `claude-opus-5-5` (effort `low`) and `gemini-4-carbon` (`thinking_level` `low`). No temperature, top_p or top_k is sent. Output cap 2,000 tokens. Only the visible text is scored, and thinking tokens are logged for each call.
+  - `scripts/expb_generate.py` rewritten:
+    - `--pilot [N]` cost pilot (about 20 calls per model, reused by the full run). Prints measured input, thinking and visible tokens and the projected cost per model and in total. Writes `results/expb/cost_pilot.csv` and `cost_pilot_decision.json`.
+    - Pre-registered budget rule: if the projected cost of 300 references is above $50, run the first 150 references of the same draw order. The $50 cap is never raised, and the hard stop remains.
+    - The parse gate (more than 10% failures in the first 50 references → stop) now runs inside `--full`.
+    - Keys are read only from `.env`.
+  - `scripts/expb_score_and_analyze.py`:
+    - `--power` writes `results/expb/power.csv`.
+    - `--n-refs 150` gives the existing-generator baseline for 150 references (`results/expb/existing_generators_150*.csv`).
+    - The frontier analysis uses the number of references the budget rule chose.
+    - Hypotheses with fewer than 100 complete references are labelled "underpowered".
+  - `docs/expb_prereg_draft.md`:
+    - The decoding is stated as part of the pre-registered design (not a post-freeze deviation), with the reason: the current flagship APIs allow neither temperature control nor thinking off.
+    - Adds the budget rule, the parse gate, a power note (§7.1), and cost tables for 150 and 300 references.
+- **Findings (script outputs):**
+  - **HB1 at n = 150:** needs at least 23 colliding references (15.3%). Power is 0.94 if the true rate is 20%, and 0.49 if it is 15%.
+  - **HB2:** needs at least 6 discordant references. Power at n = 150 is 0.79–0.995 across the pre-specified scenarios.
+  - **Dry run at 150 references:** typical $8.17; 400-token worst case $23.76; break-even about 996 thinking tokens per call.
+  - **Existing generators on the first 150 references:** collision rates 20.7–63.3%, with every full-set rate inside the Wilson CI.
+- **Rationale & Alternatives:**
+  - Cutting to a prefix of the fixed draw order keeps the analysis set a simple random sample and leaves no analyst choice.
+  - Raising the cap was rejected by the user.
+- **AI Usage Disclosure:** AI (Claude Code) implemented the scripts, computed the power, and edited the draft. Humans made the design decision. No API calls were made.
+- **Verification:**
+  - Offline end-to-end test with fake API clients: at 100 thinking tokens per call the rule keeps 300 references ($24.17 spent); at 900 it cuts to 150 ($45.69); at 1,500 the hard stop ends the run at $49.96.
+  - Keys are read only from `.env`; an environment variable is ignored.
+  - Real calls are refused until the freeze.
+  - **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: Exp B budget rule aligned with the user's decision; pilot cost made explicit
+
+- **What happened / Artifacts:**
+  - `docs/expb_prereg_draft.md` §6:
+    - The number of references (300 if the projection is ≤ $50, else 150) is fixed before the main run and not revisited.
+    - The $50 hard stop is a backstop only. If it fires after ≥ 150 references, the analysis uses the first 150. If it fires before 150, the run is reported as incomplete, with no hypothesis verdict. This replaces the earlier "≥ 100 references" rule in this unfrozen draft.
+    - Added the cost of the pilot itself, and of the first 50-reference parse-gate block, to step 2.
+  - §7.1: added power at plausible values (the existing generators' 300-reference collision rates).
+  - `scripts/expb_generate.py --dry-run` now prints the cost of the pilot and of the parse-gate block.
+  - `scripts/expb_score_and_analyze.py`: new `analysis_refs()` applies the hard-stop rule. Hypotheses get the outcome "incomplete: no verdict" when fewer than 150 references are complete. `--power` adds the plausible-value rows to `results/expb/power.csv`.
+- **Findings (script outputs):**
+  - The cost pilot (42 calls) costs $0.18 typical, $0.48 if every call returns 400 visible tokens, $1.02 with an assumed 1,000 thinking tokens per call, and $1.84 if every call hits the cap.
+  - The 50-reference parse-gate block (700 calls) costs $2.68 typical. It is the first part of the main run, not of the pilot.
+  - Power at n = 150, at the lowest (21.3%) and highest (63.0%) existing-generator collision rates: HB1 0.97 / 1.00; HB2 (rate halved) 0.94 / 1.00.
+- **AI Usage Disclosure:** AI (Claude Code) made the edits and computations. The budget rule is the user's decision, relayed by the coordinating session. No API calls were made.
+- **Verification:**
+  - Mock analysis: 150 complete references give verdicts; 120 complete references give "incomplete: no verdict" for every hypothesis.
+  - The fake-client flow test still stops at $49.96.
+  - **Pending human review.**

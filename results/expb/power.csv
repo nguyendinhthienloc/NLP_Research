@@ -1,0 +1,31 @@
+test,n_refs,scenario,k_min,min_observed_rate,power
+HB1,150,true collision rate 0.12,23.0,0.15333333333333332,0.13044455066029964
+HB1,150,true collision rate 0.15,23.0,0.15333333333333332,0.4892947646693621
+HB1,150,true collision rate 0.20,23.0,0.15333333333333332,0.9409996081502092
+HB1,150,true collision rate 0.25,23.0,0.15333333333333332,0.9985095108999221
+HB1,150,true collision rate 0.30,23.0,0.15333333333333332,0.9999899852187976
+HB2,150,"baseline 0.10 -> anti 0.02 (p10=0.10, p01=0.02)",,,0.791537784512396
+HB2,150,"baseline 0.15 -> anti 0.05 (p10=0.12, p01=0.02)",,,0.9135971506627323
+HB2,150,"baseline 0.20 -> anti 0.05 (p10=0.17, p01=0.02)",,,0.9948783228799429
+HB2,150,"baseline 0.20 -> anti 0.10 (p10=0.12, p01=0.02)",,,0.9135971506627312
+HB2,150,"baseline 0.30 -> anti 0.15 (p10=0.17, p01=0.02)",,,0.9948783228799428
+HB1,150,plausible: lowest existing-generator rate 0.213,23.0,0.15333333333333332,0.9745583883673216
+HB2,150,plausible: lowest existing-generator rate 0.213 -> half,,,0.9377274389804704
+HB1,150,plausible: highest existing-generator rate 0.630,23.0,0.15333333333333332,1.0
+HB2,150,plausible: highest existing-generator rate 0.630 -> half,,,0.9999999969374302
+HB2,150,minimum discordant refs (all in favour of anti-collision),6.0,0.04,
+HB1,300,true collision rate 0.12,41.0,0.13666666666666666,0.20959325884486793
+HB1,300,true collision rate 0.15,41.0,0.13666666666666666,0.7638247521535036
+HB1,300,true collision rate 0.20,41.0,0.13666666666666666,0.9983303341555477
+HB1,300,true collision rate 0.25,41.0,0.13666666666666666,0.9999995173051899
+HB1,300,true collision rate 0.30,41.0,0.13666666666666666,0.9999999999902319
+HB2,300,"baseline 0.10 -> anti 0.02 (p10=0.10, p01=0.02)",,,0.9838839851218715
+HB2,300,"baseline 0.15 -> anti 0.05 (p10=0.12, p01=0.02)",,,0.9982682544148928
+HB2,300,"baseline 0.20 -> anti 0.05 (p10=0.17, p01=0.02)",,,0.9999983653971478
+HB2,300,"baseline 0.20 -> anti 0.10 (p10=0.12, p01=0.02)",,,0.9982682544148921
+HB2,300,"baseline 0.30 -> anti 0.15 (p10=0.17, p01=0.02)",,,0.9999983653971479
+HB1,300,plausible: lowest existing-generator rate 0.213,41.0,0.13666666666666666,0.9997472479832402
+HB2,300,plausible: lowest existing-generator rate 0.213 -> half,,,0.9992401613805438
+HB1,300,plausible: highest existing-generator rate 0.630,41.0,0.13666666666666666,1.0
+HB2,300,plausible: highest existing-generator rate 0.630 -> half,,,0.9999999999999994
+HB2,300,minimum discordant refs (all in favour of anti-collision),6.0,0.02,
