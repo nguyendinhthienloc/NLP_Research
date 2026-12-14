@@ -1,0 +1,8 @@
+Family,Four configurations
+BLEU,"orders 1--4, smoothed"
+chrF,"character order \4, 6\ word order \0, 2\, = 2"
+ROUGE,"ROUGE-1, -2, -4, -L"
+METEOR,"alpha \0.2, 0.9\ \0.0, 0.5\, = 3"
+BLEURT,"tiny-128, base-512, large-512, BLEURT-20-D12"
+BERTScore,"language \en, cs\ layers \all, 5\"
+COMET,"wmt22-da, cometinho-da, wmt20-da, wmt20-qe"

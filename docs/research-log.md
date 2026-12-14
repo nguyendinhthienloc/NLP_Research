@@ -661,3 +661,21 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** Follows the rename of the main problem to synthetic data evaluation (previous entry); the user asked to change the title. "Mislead" instead of "Distort": collisions and pooling make the evaluation of the synthetic data (MC) give a misleading verdict. Rejected: a title without the two findings (e.g. "...: Synthetic Data Evaluation for NLG Meta-Evaluation").
 - **AI Usage Disclosure:** AI (Claude Code) proposed the wording and edited the file; the decision to retitle came from the user.
 - **Verification:** paper builds, 21 pages, 0 undefined references; title shown on page 1. Older notes and log entries keep the old title (history). **Pending human review** of the wording.
+
+---
+
+### 2026-12-14 — AI-Assisted: layout fix for Table 14 overlap in paper build
+
+- **What happened / Artifacts:** Table 14 (`tab:app-twolevel-deltas`) was wider than one column (LaTeX overfull box, 36.8 pt) and printed over the Figure 4 panels on page 17. Wrapped its `tabular` in `\resizebox{\columnwidth}{!}{...}` in both `scripts/make_paper_correctness_assets.py` (generator) and `paper/tables/tabK-twolevel-deltas.tex` (generated output, edited to match the generator so no regeneration was needed). Also added `\allowbreak` inside the long `\texttt` path in `paper/sections/12-appendix.tex` (overfull 61.9 pt). No numbers or text changed.
+- **Rationale & Alternatives:** Scaling the table to the column width fixes the overlap without changing its content, labels, or the generator inputs. Rejected: reducing the table text (would change wording of contrast labels) and moving the table to `table*` (would alter the page layout of the appendix).
+- **AI Usage Disclosure:** AI (Claude Code) diagnosed the overflow from the LaTeX log, made the two edits, and rebuilt the PDF. The human directed the task.
+- **Verification:** Rebuilt with lualatex + bibtex (build dir), 21 pages, 0 undefined references, 0 overfull boxes; page 17 rendered and checked visually: Table 14 no longer overlaps Figure 4. **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: overlap fix on slide 12 (5b, preliminary results I)
+
+- **What happened / Artifacts:** On the slide numbered 12/19 (`5b. Preliminary results I`), the grey "* CI excludes 0" note was placed inside the MOCHA forest-plot axis at the bottom right and printed over the Scout zs confidence line. Removed that node from `slides/slides.tex`; the footnote "* 95% paired CI excludes 0." now sits on its own line under the "Only 1 of 6 generators" caption. No numbers or plot data changed.
+- **Rationale & Alternatives:** Moving the note out of the plot area fixes the overlap without touching the axis, the plotted intervals, or the generated macros. Rejected: moving the note below the x-axis label (would collide with the axis label) and shrinking the plot (would change the layout of the other slides' figure).
+- **AI Usage Disclosure:** AI (Claude Code) found the overlap in the rendered PDF, edited the slide, and rebuilt it with latexmk. The human directed the task.
+- **Verification:** latexmk rebuild: 20 slide pages, no new errors; page 12/19 rendered at 220 dpi and checked visually: no overlap. **Pending human review.**

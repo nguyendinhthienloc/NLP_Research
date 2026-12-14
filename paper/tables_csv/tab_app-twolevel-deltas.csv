@@ -1,0 +1,8 @@
+Data,Contrast,Delta,LOFO range
+MOCHA GenQwen zs,row-drop - all,-0.240,"[-0.391, -0.094]"
+RoSE GenScout fs,strat. - pooled,-0.147,"[-0.476, -0.024]"
+RoSE GenScout zs,strat. - pooled,+0.042,"[-0.071, 0.214]"
+RoSE GenLlama fs,strat. - pooled,-0.203,"[-0.286, -0.095]"
+RoSE GenLlama zs,strat. - pooled,-0.098,"[-0.310, -0.095]"
+RoSE GenQwen fs,strat. - pooled,+0.462*,"[0.333, 0.524]"
+RoSE GenQwen zs,strat. - pooled,+0.734,"[0.095, 0.976]"

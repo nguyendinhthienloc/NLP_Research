@@ -3,6 +3,7 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}llcc@{}}
 \toprule
 Data & Contrast & $\Delta$ & \shortstack{LOFO\\range} \\
@@ -15,7 +16,7 @@ RoSE \GenLlama{} zs & strat. $-$ pooled & $-$0.098 & [$-$0.310, $-$0.095] \\
 RoSE \GenQwen{} fs & strat. $-$ pooled & $+$0.462$^*$ & [0.333, 0.524] \\
 RoSE \GenQwen{} zs & strat. $-$ pooled & $+$0.734 & [0.095, 0.976] \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Headline contrasts when the metric suite is also uncertain. The two-level bootstrap ($B=1{,}000$, seed 202612143) resamples references and metric families (MOCHA also human source units; RoSE keeps the released per-configuration $\rhum$ fixed). LOFO range: contrast after leaving out each metric family. $^*$: two-level 95\% CI excludes 0 (intervals not shown).}
 \label{tab:app-twolevel-deltas}
 \end{table}
