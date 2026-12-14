@@ -1,0 +1,6 @@
+Benchmark,Files or splits,Collision rate (%)
+MOCHA,6,17.8--59.7
+CUS-QA,36,14.3--76.1
+RoSE,6,0.0--1.0
+DHP,4,0--1
+Dual-Perspective,9,0.0

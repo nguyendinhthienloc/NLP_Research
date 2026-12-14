@@ -14,9 +14,12 @@ They change the scope of §1, §3 and §5 below. Items marked *on hold* wait for
 - [ ] 👥 **Rewrite the motivation** with anh Lộc's help. The Dec 14 version is a draft again.
 - [ ] 👥 **Is the API run (Exp B) needed?** Decide before the Dec 16 freeze: if it is dropped, do not freeze its pre-registration (§1) and skip §3.
 - [ ] 👥 **Generalize another way:** cover more AI tasks, not only QA and summarization. Check first which released synthetic benchmarks with human ratings cover other tasks (e.g. DHP, already audited).
-- [ ] 🤖 **Find more related work for the Introduction** (synthetic meta-evaluation, perturbation benchmarks, validity of LLM-as-a-judge). Add only verified entries to `paper/custom.bib`.
-- [ ] 🤖 **Survey fixes for LLM-as-a-judge** (what methods suit it, and which ones our audit could recommend).
-- [ ] 👥 **Possibly drop the Vietnamese dataset** (SEAHORSE VI, §8 and its appendix; the intro also names Vietnamese).
+- [x] 🤖 **Find more related work for the Introduction.** *Done Dec 14: 41 verified papers in the Drive sheet (#34–74); summary in `notes/lit/llm-judge-lit-review-2026-12-14.md`.*
+- [ ] 👤 Check the new sheet rows. *(The 4 the intro uses are already in `paper/custom.bib`.)*
+- [x] 👥 **Adopt Hoang Loc's suggested Introduction** after fixing the 5 points in `notes/lit/llm-judge-lit-review-2026-12-14.md` §4. *Done Dec 14 in `01-introduction.tex`; 4 new bib entries.*
+- [ ] 👤 Owner D and Hoang Loc: read the new Introduction (AI-adapted, pending human review).
+- [x] 🤖 **Survey fixes for LLM-as-a-judge.** *Done Dec 14: 7 families, notes §2. Only the statistical-correction family is in our scope (§7).*
+- [x] 👥 **Drop the Vietnamese dataset** from the **paper** *(decided and done Dec 14; branch `paper-drop-vietnamese-2026-12-14`)* (SEAHORSE VI, §8 and its appendix; the intro also names Vietnamese). *Decided after the meeting (Dec 14): the course report and the slides keep the Vietnamese parts (they count for the course grade). Both now say the paper leaves Vietnamese out and that the team ran SEAHORSE VI itself (Dec 14).*
 - [x] 👥 **Confidence intervals: drop** (anh Cao Hoang Loc, Dec 14). *Done in the paper, Dec 14:* printed 95% CIs removed from text, tables and Figure 1; the `*` marks (CI excludes 0) stay. Not changed: injection bands (Fig. 2/3, Table D), PPI coverage, the report and the slides.
 
 ## 1. Before Wednesday, Dec 16 (seminar + protocol freeze)
@@ -80,7 +83,7 @@ They change the scope of §1, §3 and §5 below. Items marked *on hold* wait for
 - [ ] 🤖 Remove the `[TODO]`/`[TBD]` markers that still print in the PDF.
 - [ ] 👥 Name one human owner per section (`% Owner` lines).
 - [ ] 🤖 Fix the Ethics claim "every number is generated" (or generate the prose numbers).
-- [ ] 👤 Verify the PPI++ citation (venue and year).
+- [x] 👤 Verify the PPI++ citation (venue and year). *Checked on Crossref Dec 14: Ann. Appl. Stat. 20(3):2235–2252, 2026, DOI 10.1214/26-AOAS2215; `custom.bib` already matches.*
 - [ ] 🤖 Fix `paper/latexmkrc` so BibTeX finds its files (same fix as `report/latexmkrc`).
 - [ ] 🤖 Build an anonymous archive for submission (no names, `docs/`, `notes/`, owner comments).
 - [ ] 👥 Full human read-through of the paper.

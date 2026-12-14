@@ -128,6 +128,7 @@ def main() -> int:
         r"\centering",
         r"\footnotesize",
         r"\setlength{\tabcolsep}{2.5pt}",
+        r"\resizebox{\columnwidth}{!}{%",
         r"\begin{tabular}{@{}llcc@{}}",
         r"\toprule",
         r"Data & Contrast & $\Delta$ & \shortstack{LOFO\\range} \\",
@@ -141,7 +142,7 @@ def main() -> int:
         )
     lines += [
         r"\bottomrule",
-        r"\end{tabular}",
+        r"\end{tabular}}",
         r"\caption{Headline contrasts when the metric suite is also uncertain. The two-level bootstrap ($B=1{,}000$, seed 202612143) resamples references and metric families (MOCHA also human source units; RoSE keeps the released per-configuration $\rhum$ fixed). LOFO range: contrast after leaving out each metric family. $^*$: two-level 95\% CI excludes 0 (intervals not shown).}",
         r"\label{tab:app-twolevel-deltas}",
         r"\end{table}",

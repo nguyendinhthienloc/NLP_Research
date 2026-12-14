@@ -1,0 +1,8 @@
+,"MOCHA (28 configs, 7 metric families)",,,"RoSE (12 configs, 3 families)",
+Generator,MC_all,LOFO range (driver),No QE,Pooled LOFO range,Stratified LOFO range
+Qwen3-30B zs,0.872,"[0.811, 0.910] (COMET)",0.857,"[-0.095, 0.476]","[0.571, 0.881]"
+Qwen3-30B fs,0.731,"[0.577, 0.825] (BLEU)",0.700,"[0.333, 0.548]","[0.833, 0.976]"
+Llama 3.3 70B fs,0.678,"[0.515, 0.753] (COMET)",0.641,"[0.571, 0.619]","[0.333, 0.500]"
+Llama 3.3 70B zs,0.486,"[0.197, 0.719] (COMET)",0.427,"[0.429, 0.643]","[0.167, 0.500]"
+Llama 4 Scout fs,0.302,"[0.157, 0.708] (BLEU)",0.221,"[0.786, 1.000]","[0.524, 0.762]"
+Llama 4 Scout zs,0.211,"[0.070, 0.637] (BLEU)",0.120,"[0.738, 0.833]","[0.762, 1.000]"

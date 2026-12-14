@@ -592,3 +592,101 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Verification:** `latexmk` builds 20 pages with no undefined references. Slides 9, 10 and 11 were rendered and checked; a first try that put the legend inside the plot covered a data point and was replaced. **Pending human review.**
 - **Follow-up (same day):** the user reported #9 still overlapped. The cause was that the left bar chart's tick labels pushed its plot area past its column, so its right edge crossed the right column. Fix: `scale only axis` with a fixed plot width (0.58 of the column). Re-rendered at 160 dpi; nothing overlaps. **Pending human review.**
 - **Follow-up (same day):** at the user's request, the "Full list and links" source line on the last reference slide (9b) was removed. Build: 20 pages.
+
+### 2026-12-14 — Decision: Vietnamese stays in the course report and slides
+
+- **What happened / Artifacts:** after the team meeting, the user decided that `report/` and `slides/` keep their Vietnamese parts (SEAHORSE VI accent-aware ROUGE study; slide 4b and its script lines), because they count for the course grade. Checked: both already contain them; no file content changed. Recorded in `TODO.md` §0 and the `docs/plan.md` decision log.
+- **Rationale & Alternatives:** the course grade rewards the multilingual part; whether the ARR paper drops §8 remains a separate item (Loc's comment 7). Rejected: removing Vietnamese from every deliverable.
+- **AI Usage Disclosure:** AI (Claude Code) recorded the decision; the decision is human.
+- **Verification:** bookkeeping only. **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / Pivot / AI-Assisted: SEAHORSE VI removed from the paper
+
+- **Decision:** after the team meeting, the user decided to remove the Vietnamese dataset (SEAHORSE VI) from the ARR paper (Loc's comment 7). It stays in the course report and the slides.
+- **What happened / Artifacts (branch `paper-drop-vietnamese-2026-12-14`):**
+  - New `scripts/make_paper_no_vi_assets.py` writes the calibration tables without SEAHORSE VI (`tab4-ppi`, `tabH-ppi-n20`, `tabH-ppi-n50-n200`, `tabH-ppi-x8`, `tabG-judges-x7`), the 5-row audit card (`tab6`), and `paper/figures/data/novi_numbers.tex` (macros `\nv...`) for every pooled number in §7, Limitations and Appendix H. `paper/tables/make_tables.py` can no longer run (its ledger file is gone), so this script replaces its VI-bearing writers; `scripts/generate_revision_paper_assets.py` no longer writes those tables.
+  - `paper/figures/data/make_fig_data.py`: Figure 4(b) now SummEval × Llama-3.1-8B (was SEAHORSE VI); `fig4_seahorse_llama.dat` deleted.
+  - Text: §8 is now "Practical Evaluation Recommendations" (label `sec:recommendations`); the Vietnamese appendix section and Table `tab:app-rouge` removed; VI mentions removed from intro motivation, §3, §6, §7, Limitations, Appendix A/H and the negative-results list.
+  - Kept on purpose: the pre-specified H1 row in Table A still reports its SEAHORSE VI cells (deleting them would silently change a pre-specified outcome); its caption now says why. Ethics still lists SEAHORSE and its license because Table A uses it. `tab3-judges.tex` and `tab5-vietnamese.tex` remain in the repo but are no longer input.
+- **Numbers that changed** (all from the new script): standard PPI loses in all 8 judge cells (was 16); power tuning beats standard PPI in all 16 (was 28); SummEval has 1 loss in 8 cells (was 3 in 20 non-MOCHA cells); coverage below 95% in 12 of 16 cells (was 23 of 28), range still 90.2–97.0%; matched-500 n = 20 coverage 88.5–92.3% (was 88.5–92.8%); alignment pooled over 10 cells 0.952 (was 0.961 over 15), λ̄ correlation 0.964 (was 0.943); audit bias at n = 20 0.026–0.051 (was 0.023–0.051), n ≥ 50 0.018 (was 0.026), strict refit RMSE at n ≥ 50 ≤ 0.0001 (was 0.0002). Reproduced unchanged: MOCHA 8.3–14.6%, matched MOCHA 16.7–28.2%, SummEval max 4.46% (|z| = 1.07 < 1.1, unpaired z from `rmse_sd`, R = 200), matched SummEval ≤ 4.6%, within-benchmark alignment 0.900 / 0.700.
+- **Rationale & Alternatives:** tighter A1/A2 story; §8 was the part least connected to it. Rejected: keeping §8 as a short case study.
+- **AI Usage Disclosure:** AI (Claude Code) wrote the script, made the text edits and rebuilt the PDF; the decision is human. The H1 handling is an AI proposal for the team to confirm.
+- **Verification:** `latexmk` build OK, 0 undefined references; 20 pages (was 22); main text and the start of Limitations on page 8; Figure 4 and Table 4 checked visually; SEAHORSE appears only in Ethics, the bibliography and Table A. **Pending human review** (owners B, C).
+
+---
+
+### 2026-12-14 — AI-Assisted: literature review round 2, Hoang Loc's materials, ACL skills
+
+- **What happened / Artifacts:**
+  - 41 papers added to the Drive sheet "Papers: LLM-as-a-judge (literature review)" (rows #34–#74; new groups G = validity of meta-evaluation and synthetic benchmarks, H = fixes for LLM judges) and a provenance note in its "How this list was made" tab. Repo copy: `notes/lit/new_rows_2026-12-14.tsv`; synthesis: `notes/lit/llm-judge-lit-review-2026-12-14.md`. Rows were pasted through the user's Chrome; a re-export of the sheet matched the TSV in all 41 rows.
+  - Hoang Loc's suggested Introduction (Google Doc) checked against our results: its numbers match, but five points overstate the paper (exploratory injections as headline, "attribute" to metric-family sensitivity, filtering instead of row-drop, RW-MC as mitigation, PPI++ gain under the RMSE target only). Listed in the notes, §4.
+  - AutoMetrics (Ryan et al., ICLR 2026), sent by Hoang Loc as similar work: read from the proceedings PDF; it uses LLM-generated "worse" outputs for construct validity, i.e., our assumption A1. Added to the sheet (#53).
+  - PPI++ citation verified on Crossref (closes a housekeeping TODO).
+  - 12 `acl-*` skills from brycewang-stanford/Awesome-Journal-Skills (MIT, v1.2.0) copied unchanged into `.claude/skills/` after reading them (no hidden instructions; the pack's `tools/preflight.py` and `resources/` not copied). Source note: `.claude/skills/ACL-SKILLS-SOURCE.md`.
+- **Rationale & Alternatives:** Loc's comments 5–6 and Hoang Loc's links. Rejected: arXiv 2606.19544 (withdrawn by arXiv admin). Venues taken only from an arXiv comment are marked "per arXiv".
+- **AI Usage Disclosure:** AI (Claude Code) did the literature search, metadata verification (Crossref, ACL Anthology, arXiv API, OpenReview, Semantic Scholar), one-line summaries from abstracts, the intro check and the skill review. No citation was added to `paper/custom.bib`.
+- **Verification:** metadata per paper from the sources above; sheet re-export compared cell by cell. **Pending human review** of the new rows and the intro notes.
+
+---
+
+### 2026-12-14 — AI-Assisted: Introduction rewritten from Hoang Loc's suggested version
+
+- **What happened / Artifacts:** `paper/sections/01-introduction.tex` replaced by an adaptation of Hoang Loc's suggested Introduction (Google Doc). Structure kept (evaluator trust → synthetic meta-evaluation → MC's two assumptions → A1 and A2 findings → calibration → contributions). Four entries added to `paper/custom.bib` from ACL Anthology BibTeX: `yang-etal-2026-measuring`, `nimah-etal-2023-nlg`, `ernst-etal-2023-examining`, `xu-etal-2025-progress`. `paper/main.tex` now also inputs the generated `figures/data/fig1_numbers.tex` in the preamble, so the intro uses `\figdMCall`, `\figdMCrow`, `\figdRosePooled`, `\figdRoseStrat`, `\pxMixMin/Max`, `\nvXMochaRed{Min,Max}` instead of typed numbers.
+- **Changes from the suggested text (to match Sections 4–7):** (1) the injection result is labelled exploratory with an assumed direction and paired with the direction-free injection range; (2) "we attribute this to unequal noise sensitivity" → "consistent with"; C2 "Mechanistic characterization / formal invariance analysis" dropped; (3) 0.872→0.541 (reference filtering) replaced by row-drop 0.872→0.632 plus the keep-highest-copy result; (4) "reliability weighting" removed from the mitigations (RW-MC is in the appendix as circular); (5) PPI++ result stated as an RMSE reduction with its summarization/under-coverage limits; "across languages" removed (Vietnamese is out of the paper). The previous author-drafted motivation paragraph (Czech/Ukrainian, Qwen3-30B hook) was replaced; "tasks and languages where human judgments are scarce" keeps the motivation.
+- **Rationale & Alternatives:** Team asked to adopt Hoang Loc's draft (Loc's comment 1, motivation). Alternative was merging his framing into the old intro; rejected because his structure already covers the old content. Several sentences were shortened to keep the main text within 8 pages.
+- **AI Usage Disclosure:** AI (Claude Code) adapted the text, narrowed claims, replaced typed numbers with generated macros, and fetched BibTeX. Human-directed: the decision to adopt the draft; the draft itself is Hoang Loc's.
+- **Verification:** latexmk build: 21 pages, 0 undefined references; Conclusion ends on page 8 and Limitations starts on page 8. Remaining typed numbers (14.3–76.1, +0.192, 0.567, 0–1%, 5 of 6) are the same as in the abstract/§4/appendix. **Pending human review** (owner D, Hoang Loc).
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: main problem renamed to "synthetic data evaluation"
+
+- **What happened / Artifacts:** Pulled Triết's two slide-layout commits (merge of `origin/master`; research-log conflict resolved by keeping both sides). Renamed the main problem from LLM-as-a-judge to **synthetic data evaluation** (is LLM-generated evaluation data valid?):
+  - `slides/slides.tex`: subtitle "Synthetic Data Evaluation: High Agreement Can Hide Broken Labels"; problem slide opens with "Problem: synthetic data evaluation"; reference-slide search strip lists the keywords Synthetic Data Evaluation, Meta-Evaluation, LLM-as-a-Judge. `slides/script.md` updated to match (slides 1, 3, references).
+  - `report/main.tex`: title "Agreement Is Not Validity: Synthetic Data Evaluation and Broken Labels".
+  - `paper/sections/01-introduction.tex`: first paragraph now opens with LLM-generated data replacing human annotation (Long et al., 2024; Gill et al., 2025, both added to `custom.bib` from ACL Anthology BibTeX), and names the problem "synthetic data evaluation". Paper title unchanged.
+  - Drive sheet renamed to "Papers: Synthetic data evaluation (literature review)"; main tab renamed "Synthetic data evaluation"; A1 direction text rewritten; provenance note added (row 14 of "How this list was made"). Papers and columns unchanged.
+  - `README.md` title and sheet link; `docs/plan.md` Decision Log row.
+- **Rationale & Alternatives:** The experiments audit LLM-generated evaluation data and validate classic metrics; LLM judges appear only in §7. Framing the paper as LLM-as-a-judge would promise judge results the paper does not have. Alternative kept open: add LLM judges to the MC metric suite, which would allow a "metrics and LLM judges" claim.
+- **AI Usage Disclosure:** AI (Claude Code) made the text edits, fetched BibTeX, and edited the sheet through the user's Chrome. The decision and the name came from the user.
+- **Verification:** paper 21 pages, 0 undefined references, Conclusion ends on page 8; slides 20 pages, no new overfull boxes (22 before and after); report 5 pages; the changed slides and report title page were checked visually. Earlier log entries that mention "LLM-as-a-judge" are left as they were (append-only). **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: paper retitled
+
+- **What happened / Artifacts:** `paper/main.tex` title changed from *"Agreement Is Not Validity: Label Collisions and Aggregation Distort Synthetic Meta-Evaluation"* to *"Agreement Is Not Validity: Label Collisions and Aggregation Mislead Synthetic Data Evaluation"*. `docs/plan.md` Decision Log row for the problem rename updated.
+- **Rationale & Alternatives:** Follows the rename of the main problem to synthetic data evaluation (previous entry); the user asked to change the title. "Mislead" instead of "Distort": collisions and pooling make the evaluation of the synthetic data (MC) give a misleading verdict. Rejected: a title without the two findings (e.g. "...: Synthetic Data Evaluation for NLG Meta-Evaluation").
+- **AI Usage Disclosure:** AI (Claude Code) proposed the wording and edited the file; the decision to retitle came from the user.
+- **Verification:** paper builds, 21 pages, 0 undefined references; title shown on page 1. Older notes and log entries keep the old title (history). **Pending human review** of the wording.
+
+---
+
+### 2026-12-14 — AI-Assisted: layout fix for Table 14 overlap in paper build
+
+- **What happened / Artifacts:** Table 14 (`tab:app-twolevel-deltas`) was wider than one column (LaTeX overfull box, 36.8 pt) and printed over the Figure 4 panels on page 17. Wrapped its `tabular` in `\resizebox{\columnwidth}{!}{...}` in both `scripts/make_paper_correctness_assets.py` (generator) and `paper/tables/tabK-twolevel-deltas.tex` (generated output, edited to match the generator so no regeneration was needed). Also added `\allowbreak` inside the long `\texttt` path in `paper/sections/12-appendix.tex` (overfull 61.9 pt). No numbers or text changed.
+- **Rationale & Alternatives:** Scaling the table to the column width fixes the overlap without changing its content, labels, or the generator inputs. Rejected: reducing the table text (would change wording of contrast labels) and moving the table to `table*` (would alter the page layout of the appendix).
+- **AI Usage Disclosure:** AI (Claude Code) diagnosed the overflow from the LaTeX log, made the two edits, and rebuilt the PDF. The human directed the task.
+- **Verification:** Rebuilt with lualatex + bibtex (build dir), 21 pages, 0 undefined references, 0 overfull boxes; page 17 rendered and checked visually: Table 14 no longer overlaps Figure 4. **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: overlap fix on slide 12 (5b, preliminary results I)
+
+- **What happened / Artifacts:** On the slide numbered 12/19 (`5b. Preliminary results I`), the grey "* CI excludes 0" note was placed inside the MOCHA forest-plot axis at the bottom right and printed over the Scout zs confidence line. Removed that node from `slides/slides.tex`; the footnote "* 95% paired CI excludes 0." now sits on its own line under the "Only 1 of 6 generators" caption. No numbers or plot data changed.
+- **Rationale & Alternatives:** Moving the note out of the plot area fixes the overlap without touching the axis, the plotted intervals, or the generated macros. Rejected: moving the note below the x-axis label (would collide with the axis label) and shrinking the plot (would change the layout of the other slides' figure).
+- **AI Usage Disclosure:** AI (Claude Code) found the overlap in the rendered PDF, edited the slide, and rebuilt it with latexmk. The human directed the task.
+- **Verification:** latexmk rebuild: 20 slide pages, no new errors; page 12/19 rendered at 220 dpi and checked visually: no overlap. **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: report and slides say the paper drops SEAHORSE VI
+
+- **What happened / Artifacts:** at the user's request, the course deliverables now state the scope difference with the paper, and that the team ran the SEAHORSE VI data itself.
+  - `report/main.tex`: new paragraph in Experimental Setup ("Vietnamese data: our runs, course version only"): the team ran accent-aware ROUGE, mBERT/XLM-R BERTScore, the five LLM judges and PPI++ on all SEAHORSE VI summaries; the ARR paper leaves SEAHORSE VI out, so its calibration counts cover 16 settings instead of 28 (12 instead of 23 below 95% coverage). Numbers come from macros: `\rpNSeahorse`, `\NPpiCells`, `\NPpiCovBelow` (existing) and `\nvCells`, `\nvCovBelow` from `paper/figures/data/novi_numbers.tex` (now input by the report).
+  - `slides/slides.tex`: one footer line on slide 4b ("Our own runs on SEAHORSE VI ... course version only"). `slides/script.md`: two sentences added to the slide 9 script.
+- **Rationale & Alternatives:** the report, slides and paper now differ in scope; saying so in each place makes the difference easy to check and tells the instructor the VI work was actually run. Rejected: leaving the difference unstated.
+- **AI Usage Disclosure:** AI (Claude Code) wrote the text and edits; the decision and the wording request are human.
+- **Verification:** report `latexmk` OK, 5 pages (main text and Limitations still end on page 4), numbers render as 16/28 and 12/23; slides `latexmk` OK, 20 pages, slide 4b rendered and checked (no overlap). **Pending human review.**

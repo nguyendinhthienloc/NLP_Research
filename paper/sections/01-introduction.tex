@@ -2,34 +2,42 @@
 \section{Introduction}
 \label{sec:intro}
 
-% Motivation: the author's own draft, polished with AI assistance (2026-12-14) and approved by the author.
-Automatic metrics and LLM judges are only trusted because they agree with human ratings.
-However, human labelling is expensive, which is why it is so scarce.
-To skip it, recent work builds synthetic benchmarks instead \citep{eigler-etal-2026-meta-judge,wang-etal-2025-dhp,hu-etal-2025-dual}: an LLM damages each reference at several severity levels, and if metrics rank these levels the way humans rank real outputs (a high meta-correlation, MC), the benchmark is trusted.
-This matters even more for languages where no human can check the result, such as Czech, Ukrainian or Vietnamese: there, MC is the only evidence a practitioner has before choosing a metric.
-When we reproduced the released benchmark of \citet{eigler-etal-2026-meta-judge}, we noticed something strange.
-In \pxCollMin{}--\pxCollMax{}\% of the MOCHA references, the generators collapsed and produced identical texts for different damage levels.
-Still, one of the noisiest generators, Qwen3-30B, received the highest MC.
-MC never noticed this because it never looks at the generated texts; it only compares two rankings of metrics.
-So, does a high MC mean that the synthetic labels are valid?
+% Based on Hoang Loc's suggested Introduction (2026-12-14). Claims narrowed to match Sections 4--7
+% (see notes/lit/llm-judge-lit-review-2026-12-14.md, Sec. 4). Adapted with AI assistance; pending human review.
+% 2026-12-14: reframed around synthetic data evaluation (main problem); LLM-as-a-judge is context.
+Large language models (LLMs) increasingly generate the data that NLP is trained and evaluated on, replacing costly human annotation \citep{long-etal-2024-llms}, but what such data loses in validity is only beginning to be studied \citep{gill-etal-2025-lost}.
+The question is sharpest when synthetic data is used to validate evaluators: automatic metrics and LLM judges now carry natural language generation (NLG) evaluation, with LLM-based evaluation appearing in more NLG papers than human evaluation in 2025 \citep{yang-etal-2026-measuring}, and agreement with human judgments is evidence of validity, not proof \citep{xiao-etal-2023-evaluating-evaluation}.
 
-In this paper, we show that \textbf{MC is not monotone in label quality} and rests on two untested assumptions:
+Validating evaluators (meta-evaluation) traditionally requires human-annotated benchmarks, and their cost has motivated synthetic alternatives.
+Controlled perturbations test whether metrics respond to specific degradations \citep{sai-etal-2021-perturbation}, and recent work builds meta-evaluation benchmarks without new human judgments \citep{hu-etal-2025-dual,wang-etal-2025-dhp}.
+In particular, \citet{eigler-etal-2026-meta-judge} let an LLM rewrite references at predefined severity levels and trust the resulting benchmark when its metric ranking agrees with a human-derived one, measured by meta-correlation (MC).
+This promises scalable metric validation for tasks and languages where human judgments are scarce.
+
+But can agreement with a human-derived ranking establish that the synthetic evidence behind it is valid?
+High correlations with human judgments can hide undesirable metric behavior \citep{nimah-etal-2023-nlg,ernst-etal-2023-examining}, and strong overall meta-evaluation results can mask weak discrimination between systems \citep{xu-etal-2025-progress}.
+We study this as \emph{synthetic data evaluation}: checking whether LLM-generated evaluation data is valid. Interpreting MC rests on two assumptions that MC never checks:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-  \item \textbf{A1 (Label validity):} each perturbation realizes its requested severity level, violated when identical texts receive conflicting severity labels.
-  \item \textbf{A2 (Estimand alignment):} pooled correlation across all items measures within-reference damage sensitivity, violated when cross-reference score offsets distort the pooled ranking.
+  \item \textbf{A1 (Label validity):} each generated text realizes its requested severity level; violated when identical texts receive conflicting severity labels.
+  \item \textbf{A2 (Estimand alignment):} the correlation statistic measures the within-reference discrimination that controlled degradation is designed to test; violated when cross-reference score offsets drive the pooled ranking.
 \end{itemize}
 
-In the released data of \citet{eigler-etal-2026-meta-judge} across MOCHA, CUS-QA, and RoSE, both assumptions break in ways that can reverse conclusions about generators and metrics (Figure~\ref{fig:teaser}).
-Under A1, byte-identical \emph{collisions} affect 14.3--76.1\% of references in short-text QA, depending mainly on the generator.
-Dropping every colliding perturbation row lowers MC reliably for the top-scoring generator, Qwen3-30B zero-shot (0.872 to 0.632), while the remaining five generators lie within resampling noise; even this drop depends on which label a shared text keeps.
-In exploratory injections, forward adjacent-level collapses ($\ell{\to}\ell{+}1$) raise median MC on 5 of 6 MOCHA generators and reverse collapses lower all 6.
+Auditing the released data of \citet{eigler-etal-2026-meta-judge} on MOCHA, CUS-QA, and RoSE, we find that \textbf{MC is not monotone in label quality} (Figure~\ref{fig:teaser}).
+Under A1, label \emph{collisions} (byte-identical texts with conflicting severity labels) affect 14.3--76.1\% of short-text QA references, depending mainly on the generator, yet these benchmarks still reach high MC.
+Dropping every colliding row reliably lowers MC only for the top-scoring generator, Qwen3-30B zero-shot (\figdMCall{} to \figdMCrow{}), and keeping the highest-level copy of each shared text removes even that drop.
+In exploratory score-level injections with an assumed direction, forward adjacent-level collapses ($\ell{\to}\ell{+}1$) raise median MC on 5 of 6 MOCHA generators (by up to $+0.192$), while reverse collapses lower all 6; injecting the real collision patterns without an assumed direction moves MC by only \pxMixMin{} to \pxMixMax{}.
+Uneven degradation across metric families is consistent with this inflation: a validation score can rise while its evidence degrades.
 
-Under A2, even when collisions vanish on RoSE summarization (0--1\%), switching from pooled correlation to reference-stratified correlation moves Qwen3-30B zero-shot from 0.091 to 0.825 while reliably lowering two other generators, flipping the top generator and changing which metric a practitioner selects.
-We also show that MC itself is highly sensitive to the choice of metric suite (dropping one metric family swings MC by up to 0.567; with metric families resampled, only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts keeps a CI excluding zero) and examine how far a small budget of human labels can rescue evaluation via a power-tuned \PPIstyle{} estimator.
+Beyond label noise, controlled degradation asks whether a metric separates severity levels of the same reference, whereas pooled correlation also rewards variation across references with different difficulty and score ranges.
+Meta-evaluation is known to depend on correlation and grouping choices \citep{deutsch-etal-2022-examining,gao-etal-2025-analyzing}, but not what this means for synthetic degradation benchmarks.
+On RoSE summarization, where collisions are nearly absent (0--1\%), switching from pooled to reference-stratified correlation moves Qwen3-30B zero-shot from \figdRosePooled{} to \figdRoseStrat{} with data, metrics, and human labels fixed, while reliably lowering two other generators; the top generator and the metric a practitioner would select both change.
+MC is also fragile to the metric suite: leaving out one metric family swings it by up to 0.567, and when metric families are resampled only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts excludes zero.
+
+Rather than abandoning synthetic meta-evaluation, we argue for assumption-aware validation, and we test a low-cost link to human judgments: a power-tuned estimator based on prediction-powered inference \citep{angelopoulos-etal-2023-ppi,angelopoulos-etal-2024-ppipp}.
+With 100 human labels and five open-weight judge families, it cuts RMSE by \nvXMochaRedMin--\nvXMochaRedMax\% on matched MOCHA subsets, but gives no reliable gain on summarization with weaker 7B--8B judges, and its intervals under-cover.
 
 Within the audited benchmarks and generators, we make three contributions:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
-  \item \textbf{C1 (Failure modes and causes).} Collisions (driven mainly by the generator) and pooling distort MC in both directions; exploratory injections, variance decomposition, and LOFO checks expose how these distortions and metric-suite fragility arise.
+  \item \textbf{C1 (Failure modes).} High MC can coexist with conflicting synthetic labels, pooling can reverse generator and metric conclusions even without collisions, and MC is fragile to the choice of metric suite.
   \item \textbf{C2 (Audit protocol).} We assemble a low-cost diagnostic suite (collision/near-duplicate audits, row-drop, $\SMC$, LOFO) and argue that within-reference estimation matches the synthetic perturbation design.
-  \item \textbf{C3 (Limits of human rescue).} Across five open-weight judge families, we show where power-tuned calibration cuts error (16.7--28.2\% on MOCHA) and where weak judges and under-covering intervals limit it.
+  \item \textbf{C3 (Limits of human-grounded calibration).} We show where power-tuned calibration with a small human budget cuts error and where weak judges and under-covering intervals limit it.
 \end{itemize}

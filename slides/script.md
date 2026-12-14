@@ -57,6 +57,7 @@ Use these explanations when someone looks lost, or in the Q&A.
 
 Hello everyone. We are Loc, Triet, Khoa, and Tuan.
 Our project: **"Agreement Is Not Validity."**
+Our problem is **synthetic data evaluation**: checking whether test data made by an AI is good enough to test metrics.
 In short: a popular way to test evaluation metrics can be fooled by broken test data.
 
 ---
@@ -75,7 +76,7 @@ Our question: **if MC is high, is the test really correct?**
 
 ## Slide 3 — Problem description (~50 s)
 
-Our goal: check whether a high MC really proves a synthetic test is good, and if not, what to check instead.
+Our problem, **synthetic data evaluation**: is test data made by an AI valid? We check whether a high MC really proves a synthetic test is good, and if not, what to check instead.
 We study test sets others already made. We do not build new metrics.
 
 A real example. Question: "What did they leave with?" Reference: "They left with prescriptions."
@@ -151,6 +152,8 @@ Before scoring, a **tokenizer**, the step that cuts text into words, prepares th
 
 On 4,887 Vietnamese summaries, ROUGE scores go **up**, from 0.326 to 0.523, because more words now "match". But the correlation with human scores goes **down**, from 0.310 to 0.280.
 So for Vietnamese, the tokenizer is part of the metric.
+
+We ran the SEAHORSE Vietnamese data ourselves: ROUGE, BERTScore, the five LLM judges and the human-label calibration. We present it here for the course. Our paper version leaves Vietnamese out, so the paper can stay on collisions and pooling.
 
 ---
 
@@ -261,7 +264,7 @@ Later: a Vietnamese synthetic test checked by native speakers, a collision check
 
 ## Slides 19–20 — References (~20 s)
 
-These are the papers and datasets we used. To find related work, we searched for the keyword **"LLM-as-a-Judge"**, the name for using an LLM to score texts, in the main venues of our field: ACL, NAACL, EMNLP, EACL, NeurIPS, ICLR, and the TACL journal.
+These are the papers and datasets we used. To find related work, we searched for the keywords **"synthetic data evaluation"** and **"meta-evaluation"**, and for **"LLM-as-a-Judge"**, the name for using an LLM to score texts, in the main venues of our field: ACL, NAACL, EMNLP, EACL, NeurIPS, ICLR, and the TACL journal.
 Thank you. We are happy to take questions.
 
 ---

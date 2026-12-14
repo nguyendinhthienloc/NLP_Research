@@ -31,7 +31,7 @@ We audit seven public benchmarks:
 \textbf{CUS-QA} \citep{libovicky-etal-2026-cus} (Czech/Slovak/Ukrainian QA, 36 collision files; Czech MC on 530 refs, 12 lexical configs);
 \textbf{RoSE} \citep{liu-etal-2023-revisiting} (English summarization, 500 refs, 12 lexical configs);
 \textbf{DHP} \citep{wang-etal-2025-dhp} (4 splits) and \textbf{Dual-Perspective} \citep{hu-etal-2025-dual} (9 splits) for boundary-condition collision checks; and
-\textbf{SummEval} \citep{fabbri-etal-2021-summeval} (1{,}600 outputs) plus \textbf{\SEAHORSEVI} \citep{clark-etal-2023-seahorse} (4{,}887 Vietnamese summaries; 1{,}500 judge-scored) for calibration (Section~\ref{sec:calibration}) and preprocessing checks (Appendix~\ref{app:multilingual}).
+\textbf{SummEval} \citep{fabbri-etal-2021-summeval} (1{,}600 outputs) for calibration (Section~\ref{sec:calibration}).
 All MOCHA, CUS-QA, and RoSE synthetic sets are the released outputs of \citet{eigler-etal-2026-meta-judge} across six generators---\GenQwen{} \citep{qwen-team-2025-qwen3}, \GenLlama{} \citep{meta-2024-llama33-card}, and \GenScout{} \citep{meta-2025-llama4-card} (zero-shot zs and few-shot fs).
 Exact reproduction on MOCHA matches released $\rhum$ within 0.0003 (28 configs) and unfiltered $\rsyn$ within 0.0006 (168 generator--config pairs; Appendix~\ref{app:repro}).
 

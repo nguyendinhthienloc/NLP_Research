@@ -1,11 +1,13 @@
-# When Noise Improves Evaluation: Rethinking Synthetic Metric Validation in NLP
+# Agreement Is Not Validity: Synthetic Data Evaluation for NLG Metric Meta-Evaluation
+
+> **Main problem (renamed 2026-12-14): synthetic data evaluation**: is LLM-generated evaluation data valid evidence for validating metrics and LLM judges? LLM-as-a-judge is context, not the main problem.
 
 ACL long-paper draft, slides, reproducible audit scripts, and `mcaudit` Python toolkit for **Noise-Aware and Debiased Meta-Evaluation** across English, Czech, Slovak, Ukrainian, and Vietnamese.
 
 - **Active branch:** `method-pivot-noise-aware-meta-eval`
 - **Google Drive (All Outputs & Literature Review):**
   - Unified Drive folder: [`NLP_MetaEval`](https://drive.google.com/drive/folders/1FZddIohJf_7Rpi1NxTMeIKSRpYa7rL-l) (`main.pdf`, `slides.pdf`, `guide-beginner.md`, Colab T4 notebook, `phase2_colab_raw/`, `results_tables/`, and Literature Review sheet)
-  - Literature Review Sheet (inside `NLP_MetaEval`): [`Papers: LLM-as-a-judge (literature review)`](https://docs.google.com/spreadsheets/d/1C4XgxNEajkXkE-u4ZrFQCqycQp5S2q5tLhkkClm9N2Y/edit?usp=drivesdk)
+  - Literature Review Sheet (inside `NLP_MetaEval`): [`Papers: Synthetic data evaluation (literature review)`](https://docs.google.com/spreadsheets/d/1C4XgxNEajkXkE-u4ZrFQCqycQp5S2q5tLhkkClm9N2Y/edit?usp=drivesdk)
   - Course Drive Project: [`NLP_Seminar`](https://drive.google.com/drive/project/1jY6r_O8v9lnLsjXDe9CMtFf3LwcXdjQ) *(add `NLP_MetaEval` via Drive UI; Drive v3 API returns `parentNotAFolder` for `application/vnd.google-apps.project`)*
 
 ## Key Documents

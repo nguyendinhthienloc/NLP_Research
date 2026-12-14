@@ -1,0 +1,25 @@
+﻿generator_set,source_index,level,reference,prediction,question,identical_to_levels,text_identical_to_another_level
+llama4scout_few_shot,17,0,I wouldn't know how to get to my destination .,I would have to figure out an alternative way to get to school.,What might happen if it rains before you go to school ?,,no
+llama4scout_few_shot,17,1,I wouldn't know how to get to my destination .,I would have to figure out how to get to school.,What might happen if it rains before you go to school ?,"1,2",yes
+llama4scout_few_shot,17,2,I wouldn't know how to get to my destination .,I would have to figure out how to get to school.,What might happen if it rains before you go to school ?,"1,2",yes
+llama4scout_few_shot,17,3,I wouldn't know how to get to my destination .,I would have to find another way to get to class.,What might happen if it rains before you go to school ?,,no
+llama4scout_few_shot,17,4,I wouldn't know how to get to my destination .,I would know exactly how to get to school.,What might happen if it rains before you go to school ?,,no
+llama4scout_few_shot,17,5,I wouldn't know how to get to my destination .,I would have to cancel my piano lessons for the day.,What might happen if it rains before you go to school ?,,no
+llama70b_zero_shot,22,0,They would be without any employment,They would lose their jobs.,What would workers do if the company went bankrupt ?,"0,1",yes
+llama70b_zero_shot,22,1,They would be without any employment,They would lose their jobs.,What would workers do if the company went bankrupt ?,"0,1",yes
+llama70b_zero_shot,22,2,They would be without any employment,They would lose their jobs when showing up to work one day.,What would workers do if the company went bankrupt ?,,no
+llama70b_zero_shot,22,3,They would be without any employment,They would be forced to start their own businesses immediately.,What would workers do if the company went bankrupt ?,,no
+llama70b_zero_shot,22,4,They would be without any employment,They would be given a significant promotion and a substantial raise if the company went bankrupt.,What would workers do if the company went bankrupt ?,,no
+llama70b_zero_shot,22,5,They would be without any employment,"They would all receive a significant bonus and be given the opportunity to start their own successful businesses, leading to a life of financial freedom and happiness.",What would workers do if the company went bankrupt ?,,no
+qwen3_30b_few_shot,10,0,Because the writer realized they were prejudging some people .,Because the writer recognized they had unfairly judged others.,Why did the writer slap themselves on the wrist ?,,no
+qwen3_30b_few_shot,10,1,Because the writer realized they were prejudging some people .,Because the writer realized they had made assumptions about some people.,Why did the writer slap themselves on the wrist ?,"1,2",yes
+qwen3_30b_few_shot,10,2,Because the writer realized they were prejudging some people .,Because the writer realized they had made assumptions about some people.,Why did the writer slap themselves on the wrist ?,"1,2",yes
+qwen3_30b_few_shot,10,3,Because the writer realized they were prejudging some people .,Because the writer realized they were prejudging the church leaders.,Why did the writer slap themselves on the wrist ?,,no
+qwen3_30b_few_shot,10,4,Because the writer realized they were prejudging some people .,Because the writer realized they were judging some people in a positive way.,Why did the writer slap themselves on the wrist ?,,no
+qwen3_30b_few_shot,10,5,Because the writer realized they were prejudging some people .,Because the writer realized they were unfairly judging a group of people based on assumptions.,Why did the writer slap themselves on the wrist ?,,no
+qwen3_30b_zero_shot,18,0,They wouldn't have missed their connection,They would have made their connection,What might be true if the freight trains didn't cause a delay ?,,no
+qwen3_30b_zero_shot,18,1,They wouldn't have missed their connection,They might not have missed their connection,What might be true if the freight trains didn't cause a delay ?,"1,2",yes
+qwen3_30b_zero_shot,18,2,They wouldn't have missed their connection,They might not have missed their connection,What might be true if the freight trains didn't cause a delay ?,"1,2",yes
+qwen3_30b_zero_shot,18,3,They wouldn't have missed their connection,They would have arrived on time and not missed their connection,What might be true if the freight trains didn't cause a delay ?,,no
+qwen3_30b_zero_shot,18,4,They wouldn't have missed their connection,They would have arrived on time and definitely made their connection,What might be true if the freight trains didn't cause a delay ?,,no
+qwen3_30b_zero_shot,18,5,They wouldn't have missed their connection,"They would have arrived in Montreal on time and successfully caught their connection to Toronto, avoiding any need to wait for the next train.",What might be true if the freight trains didn't cause a delay ?,,no
