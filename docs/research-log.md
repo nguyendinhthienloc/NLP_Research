@@ -517,3 +517,22 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Finding (sanity):** the scatter's own Spearman reproduces MC_all for Qwen3-30B zs (assert in script, |Δ| < 5e-4); L1 = L2 is the most common identical pair for all 6 MOCHA generators; 74% of identical pairs are adjacent levels.
 - **AI Usage Disclosure:** AI (Claude Code) chose the slide-by-slide changes, wrote the LaTeX/pgfplots code, the generator extension and the script text, at the user's request ("less text, more graphs"). No new experiments run; no numbers typed by hand (new numbers are generated macros or plotted .dat values; quoted baseline numbers keep their source line).
 - **Verification:** `latexmk` builds 20 pages, no missing glyphs; every page rendered and inspected for overlap/overflow; `make_slide_numbers.py` rerun shows no drift in existing macros. **Pending human review** (speakers should rehearse with the new script; slide 6b proxy-only line may prompt questions).
+
+---
+
+### 2026-12-14 — AI-Assisted: plain-language rewrite of the seminar speaker script
+
+- **What happened / Artifacts:** `slides/script.md` rewritten for a general audience at the user's request ("keep it simple; explain every field word; do not assume the audience knows what we know"). Added a plain-English cheat sheet of terms (metric, reference, label, correlation, MC, collision, confidence interval, pooled vs. stratified, proxy, PPI++, tokenizer, pre-register). Spoken text cut from ~2,300 to ~1,900 words (about 13–15 min). Slides unchanged.
+- **Content changes:** some detail dropped from the spoken text (e.g., injection ranges −0.060 to +0.015, the −0.240 delta, GPU model names); all remain on the slides. Added one Q&A answer on the slide 16 proxy-only line, based on the paper figure caption (proxy-only has no CI and a fixed RMSE).
+- **AI Usage Disclosure:** AI (Claude Code) did the language simplification and trimming; the human user set the audience and style.
+- **Verification:** script check: no number appears in the new script that was not already in the previous script (all trace to `slides/generated/rev_numbers.tex`). **Pending human review** (speakers to rehearse and time it).
+- **Follow-up (same day):** at the user's request, field terms are kept (generator, collision, label, MC, Strat-MC, row-drop, PPI++, proxy, confidence interval, etc.). Each one is explained in plain words the first time it is spoken and briefly reminded later. The cheat sheet now lists where each term is first explained. Spoken text ≈ 2,080 words (about 14–16 min). There are still no numbers that were not already in the previous script.
+
+---
+
+### 2026-12-14 — AI-Assisted: literature-search keywords on the reference slides
+
+- **What happened / Artifacts:** `slides/slides.tex` gets a `\litsearch` strip at the top of both reference slides (9, 9b): keyword "LLM-as-a-Judge" and venues ACL, NAACL, EMNLP, EACL, NeurIPS, ICLR, TACL. The 9b source line now names the sheet "Papers: LLM-as-a-judge". One sentence added to `slides/script.md` (slides 19–20).
+- **Source:** the keyword and the venue list were given by the user ("LLM-as-a-Judge", "ACL, NAACL, ..."). The venue list is limited to venues that appear in the Venue column of the review sheet (tab "LLM-as-a-judge", gid 522720475). The sheet's "How this list was made" tab says the list was a targeted selection, not a systematic search; the slide does not claim otherwise (no counts, dates, or search engines added).
+- **AI Usage Disclosure:** AI (Claude Code) read the sheet, wrote the strip and the script sentence. The user chose the keywords.
+- **Verification:** build 20 pages; both reference slides rendered and checked for fit. **Pending human review.**

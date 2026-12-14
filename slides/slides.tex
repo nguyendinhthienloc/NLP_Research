@@ -82,6 +82,18 @@
     text width=2.95cm, inner sep=3pt]
     {{\large\bfseries\color{#1}#2}\\[0pt]{\tiny #3}};\end{tikzpicture}}
 
+% literature-search strip for the reference slides (keyword + venues from our review sheet, tab "LLM-as-a-judge")
+\newcommand{\kw}[2]{\tikz[baseline=(k.base)]\node[fill=#1, text=white, font=\sffamily\scriptsize\bfseries,
+  rounded corners=2pt, inner sep=2.5pt] (k) {#2};}
+\newcommand{\litsearch}{%
+  \begin{tikzpicture}\node[draw=mDarkTeal!40, fill=mDarkTeal!4, rounded corners=3pt, inner sep=4pt,
+    text width=0.97\textwidth, align=left, font=\sffamily\scriptsize]
+    {\faSearch~\textbf{How we found related work}\quad
+     keyword: \kw{mLightBrown}{LLM-as-a-Judge}\quad
+     venues: \kw{mDarkTeal!80}{ACL}\,\kw{mDarkTeal!80}{NAACL}\,\kw{mDarkTeal!80}{EMNLP}\,\kw{mDarkTeal!80}{EACL}\,%
+     \kw{cBlue}{NeurIPS}\,\kw{cBlue}{ICLR}\,\kw{cGrey}{TACL}};
+  \end{tikzpicture}\par\vspace{0.3em}}
+
 \title{Agreement Is Not Validity}
 \subtitle{Synthetic Meta-Evaluation Misses Broken Labels}
 \author{Loc \and Triet \and Khoa \and Tuan}
@@ -784,6 +796,7 @@
 
 % ---------------------------------------------------------------- 19. References I
 \begin{frame}{9. References: core papers \& benchmarks}
+  \litsearch
   \scriptsize
   \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
     \toprule
@@ -803,6 +816,7 @@
 
 % ---------------------------------------------------------------- 20. References II
 \begin{frame}{9b. References: methods \& related work}
+  \litsearch
   \scriptsize
   \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
     \toprule
@@ -818,7 +832,7 @@
     Dorner, Nastl \& Hardt. \emph{LLM as Judge Won't Beat Twice the Data} & ICLR 2025 & Limits of judge-based savings \\
     \bottomrule
   \end{tabular}
-  \src{Full list and links: our literature-review sheet and \texttt{paper/custom.bib}.}
+  \src{Full list and links: our literature-review sheet ``Papers: LLM-as-a-judge'' and \texttt{paper/custom.bib}.}
 \end{frame}
 
 \end{document}
