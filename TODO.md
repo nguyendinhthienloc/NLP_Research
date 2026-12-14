@@ -13,6 +13,7 @@ The old completed checklist (X1–X12) is in git history (commit `2276bd5` and e
 - [ ] 👤 **Freeze Exp B:** copy `docs/expb_prereg_draft.md` (from the "Marker" line) into `docs/protocol.md` and commit. The run script refuses paid calls until this is done.
 - [ ] 👤 **Rehearse the slides** with `slides/script.md` (about 14 min).
 - [ ] 👤 **Ask the teacher** the three questions on slide 18 (models, decoding, priorities).
+- [ ] 👤 **Prepare a Q&A answer:** "Is this only one protocol's problem?" (DHP and Dual-Perspective have ≤ 1% collisions; the problem appears where generators produce short outputs, and MC would not catch it anywhere; Exp B tests other generators).
 - [ ] 👤 **Drive cleanup:** delete the old `x10_blind_package_for_Triet.zip`.
 - [ ] 👤 **Send Triet** his X10 sheet link and the guide.
 
@@ -33,7 +34,7 @@ The old completed checklist (X1–X12) is in git history (commit `2276bd5` and e
 ## 4. Course report (`report/`)
 
 - [ ] 👤 Add full names and student IDs.
-- [ ] 👤 Rewrite the motivation paragraph in your own words.
+- [x] 👤 Rewrite the motivation paragraph in your own words. *(done Dec 14; in the report and the paper)*
 - [ ] 👤 Read it end to end; check every claim against the results.
 - [ ] 👤 Check the course deadline and upload code and data to Drive (links are in §9).
 
@@ -50,7 +51,7 @@ The old completed checklist (X1–X12) is in git history (commit `2276bd5` and e
 ### Writing
 
 - [ ] 👥 **Reframe** title, abstract and intro around "MC misses broken labels" (owner D signs off).
-- [ ] 👤 **Write a better motivation.**
+- [x] 👤 **Write a better motivation.** *(done Dec 14; owner D to sign off)*
 - [ ] 🤖 Cut the abstract to ≤ 200 words and ≤ 8 numbers (now 280 words).
 - [ ] 🤖 Remove the top-3-overlap argument for Strat-MC (after the simulation).
 - [ ] 🤖 Fix the remaining overclaims: "flipping the top generator", "confirmed", "confirms", "vanish completely", "severe".

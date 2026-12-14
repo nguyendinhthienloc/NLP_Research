@@ -58,14 +58,17 @@ One MC number cannot certify a synthetic benchmark.
 \section{Introduction}
 \label{sec:intro}
 
-% NOTE FOR AUTHORS: the motivation paragraph below is a draft; rewrite it in your own words before submission.
-Automatic metrics and LLM judges are trusted because they agree with human ratings, but human ratings are slow, costly and mostly English.
-A popular shortcut is \emph{synthetic meta-evaluation} \citep{eigler-etal-2026-meta-judge,hu-etal-2025-dual,wang-etal-2025-dhp}: an LLM degrades each reference to requested severity levels, metrics are ranked by how well they track the damage, and if this ranking matches the human one, the synthetic benchmark is trusted.
-That trust is then used exactly where no human can check it, such as Czech, Ukrainian or Vietnamese.
-If the synthetic labels are wrong, practitioners pick metrics on a benchmark that measures nothing, and the agreement score (MC) is the only signal they see.
-MC, however, never looks at the generated texts.
+% Motivation: the author's own draft, polished with AI assistance (2026-12-14) and approved by the author.
+Automatic metrics and LLM judges are only trusted because they agree with human ratings.
+However, human labelling is expensive, which is why it is so scarce.
+To skip it, recent work builds synthetic benchmarks instead \citep{eigler-etal-2026-meta-judge,wang-etal-2025-dhp,hu-etal-2025-dual}: an LLM damages each reference at several severity levels, and if metrics rank these levels the way humans rank real outputs (a high meta-correlation, MC), the benchmark is trusted.
+This matters even more for languages where no human can check the result, such as Czech, Ukrainian or Vietnamese: there, MC is the only evidence a practitioner has before choosing a metric.
+When we reproduced the released benchmark of \citet{eigler-etal-2026-meta-judge}, we noticed something strange.
+In \NCollMin--\NCollMax\% of the MOCHA references, the generators collapsed and produced identical texts for different damage levels.
+Still, one of the noisiest generators, Qwen3-30B, received the highest MC.
+MC never noticed this because it never looks at the generated texts; it only compares two rankings of metrics.
+So, does a high MC mean that the synthetic labels are valid?
 
-We ask whether a high MC means the synthetic labels are valid.
 Auditing the released data of \citet{eigler-etal-2026-meta-judge}, we find that it does not.
 Our contributions are:
 (1)~a label audit showing that byte-identical ``different'' severity levels are common in short-answer QA and are driven mainly by the generator;

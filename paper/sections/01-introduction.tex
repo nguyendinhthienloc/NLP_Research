@@ -2,11 +2,17 @@
 \section{Introduction}
 \label{sec:intro}
 
-Automatic evaluation metrics and LLM judges require validation against human judgments, which are expensive to collect and scarce outside English.
-Synthetic meta-evaluation offers an appealing shortcut \citep{hu-etal-2025-dual,eigler-etal-2026-meta-judge}: an LLM degrades each reference text across requested severity levels, metrics are ranked by how strongly they correlate with severity, and if that ranking matches a human-derived ranking---yielding a high \emph{meta-correlation} (MC)---the synthetic benchmark is trusted as a proxy for human validation.
+% Motivation: the author's own draft, polished with AI assistance (2026-12-14) and approved by the author.
+Automatic metrics and LLM judges are only trusted because they agree with human ratings.
+However, human labelling is expensive, which is why it is so scarce.
+To skip it, recent work builds synthetic benchmarks instead \citep{eigler-etal-2026-meta-judge,wang-etal-2025-dhp,hu-etal-2025-dual}: an LLM damages each reference at several severity levels, and if metrics rank these levels the way humans rank real outputs (a high meta-correlation, MC), the benchmark is trusted.
+This matters even more for languages where no human can check the result, such as Czech, Ukrainian or Vietnamese: there, MC is the only evidence a practitioner has before choosing a metric.
+When we reproduced the released benchmark of \citet{eigler-etal-2026-meta-judge}, we noticed something strange.
+In \pxCollMin{}--\pxCollMax{}\% of the MOCHA references, the generators collapsed and produced identical texts for different damage levels.
+Still, one of the noisiest generators, Qwen3-30B, received the highest MC.
+MC never noticed this because it never looks at the generated texts; it only compares two rankings of metrics.
+So, does a high MC mean that the synthetic labels are valid?
 
-Yet MC never inspects the generated texts or how scores are aggregated.
-Because MC is used to certify a synthetic benchmark before deploying it in languages or domains without human labels, a minimal validity requirement is that worse labels should not look like a better benchmark.
 In this paper, we show that \textbf{MC is not monotone in label quality} and rests on two untested assumptions:
 \begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
   \item \textbf{A1 (Label validity):} each perturbation realizes its requested severity level, violated when identical texts receive conflicting severity labels.
@@ -14,9 +20,9 @@ In this paper, we show that \textbf{MC is not monotone in label quality} and res
 \end{itemize}
 
 In the released data of \citet{eigler-etal-2026-meta-judge} across MOCHA, CUS-QA, and RoSE, both assumptions break in ways that can reverse conclusions about generators and metrics (Figure~\ref{fig:teaser}).
-Under A1, byte-identical \emph{collisions} affect 14.3--76.1\% of references in short-text QA, depending mainly on the generator: on the same 1--3 word MOCHA answers, \GenLlama{} fs collides on \pxShortLF\% of references and \GenQwen{} zs on \pxShortQZ\%.
+Under A1, byte-identical \emph{collisions} affect 14.3--76.1\% of references in short-text QA, depending mainly on the generator.
 Dropping every colliding perturbation row lowers MC reliably for the top-scoring generator, Qwen3-30B zero-shot (0.872 to 0.632), while the remaining five generators lie within resampling noise; even this drop depends on which label a shared text keeps.
-In exploratory score-level injections across all six MOCHA generators, forward adjacent-level collapses ($\ell{\to}\ell{+}1$) \emph{increase} median MC on 5 of 6 generators (up to $+0.192$), whereas reverse collapses ($\ell{+}1{\to}\ell$) decrease all 6: depending on its direction, label noise can raise or lower the agreement score.
+In exploratory injections, forward adjacent-level collapses ($\ell{\to}\ell{+}1$) raise median MC on 5 of 6 MOCHA generators and reverse collapses lower all 6.
 
 Under A2, even when collisions vanish on RoSE summarization (0--1\%), switching from pooled correlation to reference-stratified correlation moves Qwen3-30B zero-shot from 0.091 to 0.825 while reliably lowering two other generators, flipping the top generator and changing which metric a practitioner selects.
 We also show that MC itself is highly sensitive to the choice of metric suite (dropping one metric family swings MC by up to 0.567; with metric families resampled, only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts keeps a CI excluding zero) and examine how far a small budget of human labels can rescue evaluation via a power-tuned \PPIstyle{} estimator.

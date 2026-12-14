@@ -498,3 +498,11 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Open:** author line uses first names only (full names/IDs to add); the Introduction's motivation paragraph is an AI draft marked in a source comment for the authors to rewrite; PPI++ citation venue/year (rendered as 2026, Annals of Applied Statistics) still unverified (Review v2 housekeeping).
 - **AI Usage Disclosure:** AI (Claude Code) drafted the full text, the numbers script and the build setup at the user's request; scope and thesis were set by the user in earlier decisions.
 - **Verification:** build check and visual page check; every result number is a generated macro. **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: new motivation paragraph (report + paper intro)
+
+- **What happened / Artifacts:** the user wrote a motivation draft (writing exercise); AI critiqued it and, at the user's request, finished it in the user's voice. Inserted into `report/main.tex` and `paper/sections/01-introduction.tex` (replacing the old opening). Collision range comes from new macros `\pxCollMin`/`\pxCollMax` (`scripts/make_paper_correctness_assets.py`); the report uses `\NCollMin`/`\NCollMax`. To keep the paper within 8 pages, cut the $\MCinter$ Scout tie parenthetical (§4.2), the 1--3 word clause in the intro (kept in §4.1), and shortened the intro injection sentence.
+- **AI Usage Disclosure:** language polishing and completion of an author-written draft; content and voice approved by the author in chat.
+- **Verification:** both PDFs build with 0 undefined references; report sections 1–9 end on page 4; paper main text ends on page 8. Owner D has not signed off on the paper intro. **Pending human review.**
