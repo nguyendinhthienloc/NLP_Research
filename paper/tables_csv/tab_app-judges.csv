@@ -1,3 +1,0 @@
-Setting,Items,Valid,Modal share,Norm. entropy,Mean score,Counts of scores 1/2/3/4/5,rho
-"SummEval, JudgeQwen","1,600","1,600",51.0%,0.757,3.331,52/286/394/816/52,0.328
-"SummEval, JudgeLlama","1,600","1,595",80.3%,0.442,3.900,"0/96/93/1,280/126",0.291

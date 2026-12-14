@@ -1,7 +1,0 @@
-Generator,Pooled,RW-MC,Strat-MC,Strat-RW-MC
-GenQwen zs,0.872,0.535,0.698,0.615
-GenQwen fs,0.731,0.836,0.783,0.737
-GenLlama fs,0.678,0.732,0.747,0.768
-GenLlama zs,0.486,0.506,0.581,0.619
-GenScout fs,0.302,0.258,0.588,0.638
-GenScout zs,0.211,0.248,0.499,0.601
