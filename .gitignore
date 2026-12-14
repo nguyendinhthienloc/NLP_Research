@@ -39,3 +39,6 @@ Thumbs.db
 # Secrets / API keys (never commit)
 .env
 .aleph_tyk.env
+
+# X10 unblinding keys: never commit (repo is public; annotators must stay blind)
+results/revised_x/x10_v2/x10_v2_key_*.csv
