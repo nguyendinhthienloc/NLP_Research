@@ -509,6 +509,35 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 
 ---
 
+### 2026-12-14 — AI-Assisted: visual-first redesign of the Dec 16 seminar slides
+
+- **What happened / Artifacts:** `slides/slides.tex` rebuilt from text and tables to charts and diagrams (still 20 slides, same Section II order); `slides/script.md` rewritten for the new order; `scripts/make_slide_numbers.py` extended (`plot_data()`) to write plain-number plot macros (`\NPDRow*`, `\NScatter*`, `\NTopPair*`, `\NAdjPairShare`, `\NHeatMax`, `\NPpiRho*`) and plot files `slides/generated/{mc_scatter_qz,coll_pairs,ppi_mocha,ppi_sea}.dat` from `results/e1/{rsyn,rhum,collision_pairs}.csv` and `results/phase2/ppi_unified_all.csv`. All 132 existing macros are unchanged (regenerated output diffs by insertions only).
+- **Slide changes:** lexical + neural metric tables merged into one "metric spectrum" slide with a 7-family × 4-variant grid; the freed slot became a Vietnamese data slide (4b: ROUGE-1 ASCII vs accent-aware bars + tone-mark graphic, moved from future work). New charts: real 28-config r_syn/r_hum scatter (3b), collision-rate bars + variance-explained + length bars (4c), CUS-QA range box on the paradox scatter (4d), row-drop forest plot + keep-one bars (5b), RoSE pooled-vs-Strat dumbbell + CI-width bars (5c), PPI RMSE-vs-n curves for MOCHA/BLEURT and SEAHORSE VI/Llama-8B incl. proxy-only (6b), level-pair collision heat map (7). New diagrams: intro shortcut pipeline, problem example as "6 labels → 3 texts", damage staircase, dataset cards. Dropped from slides (kept in script or elsewhere in deck): the second "car" collision example, the 4c bullet text, the MOCHA/RoSE result tables (now charts).
+- **Rationale & Alternatives:** user asked for less text and more graphs; `LM-code_requirements.pdf` §II also asks for images/diagrams over text. Alternatives rejected: reusing paper figure files directly (paper-specific sizing); showing PPI curves without proxy-only (would hide that proxy-only has the lowest RMSE on SEAHORSE VI, as the paper figure shows).
+- **Finding (sanity):** the scatter's own Spearman reproduces MC_all for Qwen3-30B zs (assert in script, |Δ| < 5e-4); L1 = L2 is the most common identical pair for all 6 MOCHA generators; 74% of identical pairs are adjacent levels.
+- **AI Usage Disclosure:** AI (Claude Code) chose the slide-by-slide changes, wrote the LaTeX/pgfplots code, the generator extension and the script text, at the user's request ("less text, more graphs"). No new experiments run; no numbers typed by hand (new numbers are generated macros or plotted .dat values; quoted baseline numbers keep their source line).
+- **Verification:** `latexmk` builds 20 pages, no missing glyphs; every page rendered and inspected for overlap/overflow; `make_slide_numbers.py` rerun shows no drift in existing macros. **Pending human review** (speakers should rehearse with the new script; slide 6b proxy-only line may prompt questions).
+
+---
+
+### 2026-12-14 — AI-Assisted: plain-language rewrite of the seminar speaker script
+
+- **What happened / Artifacts:** `slides/script.md` rewritten for a general audience at the user's request ("keep it simple; explain every field word; do not assume the audience knows what we know"). Added a plain-English cheat sheet of terms (metric, reference, label, correlation, MC, collision, confidence interval, pooled vs. stratified, proxy, PPI++, tokenizer, pre-register). Spoken text cut from ~2,300 to ~1,900 words (about 13–15 min). Slides unchanged.
+- **Content changes:** some detail dropped from the spoken text (e.g., injection ranges −0.060 to +0.015, the −0.240 delta, GPU model names); all remain on the slides. Added one Q&A answer on the slide 16 proxy-only line, based on the paper figure caption (proxy-only has no CI and a fixed RMSE).
+- **AI Usage Disclosure:** AI (Claude Code) did the language simplification and trimming; the human user set the audience and style.
+- **Verification:** script check: no number appears in the new script that was not already in the previous script (all trace to `slides/generated/rev_numbers.tex`). **Pending human review** (speakers to rehearse and time it).
+- **Follow-up (same day):** at the user's request, field terms are kept (generator, collision, label, MC, Strat-MC, row-drop, PPI++, proxy, confidence interval, etc.). Each one is explained in plain words the first time it is spoken and briefly reminded later. The cheat sheet now lists where each term is first explained. Spoken text ≈ 2,080 words (about 14–16 min). There are still no numbers that were not already in the previous script.
+
+---
+
+### 2026-12-14 — AI-Assisted: literature-search keywords on the reference slides
+
+- **What happened / Artifacts:** `slides/slides.tex` gets a `\litsearch` strip at the top of both reference slides (9, 9b): keyword "LLM-as-a-Judge" and venues ACL, NAACL, EMNLP, EACL, NeurIPS, ICLR, TACL. The 9b source line now names the sheet "Papers: LLM-as-a-judge". One sentence added to `slides/script.md` (slides 19–20).
+- **Source:** the keyword and the venue list were given by the user ("LLM-as-a-Judge", "ACL, NAACL, ..."). The venue list is limited to venues that appear in the Venue column of the review sheet (tab "LLM-as-a-judge", gid 522720475). The sheet's "How this list was made" tab says the list was a targeted selection, not a systematic search; the slide does not claim otherwise (no counts, dates, or search engines added).
+- **AI Usage Disclosure:** AI (Claude Code) read the sheet, wrote the strip and the script sentence. The user chose the keywords.
+- **Verification:** build 20 pages; both reference slides rendered and checked for fit. **Pending human review.**
+
+---
 ### 2026-12-14 — Decision / Pivot (pending): Loc's comments on scope
 
 - **What happened / Artifacts:** Loc gave eight comments on the project. Recorded as §0 of `TODO.md`; the motivation items there are unticked again. No paper, data or code changed.

@@ -1,7 +1,10 @@
 % Seminar presentation (Dec 16, 2026) -- 20 slides total (<= 20 cap, incl. Title & References).
 % Order follows LM-code_requirements.pdf Section II: 1 Intro, 2 Problem, 3 Approaches, 4 Data,
 % 5 Method (+ preliminary results), 6 Experiment plan, 7 Analysis plan, 8 Future work, 9 References.
-% Every result number comes from generated/rev_numbers.tex (scripts/make_slide_numbers.py).
+% Visual-first layout (Dec 14 revision): detail moved to the speaker script (script.md).
+% Every result number and every plotted value comes from generated/ (scripts/make_slide_numbers.py):
+%   rev_numbers.tex (macros) and *.dat (plot data). Numbers quoted from other papers carry a source line.
+% Content area: 14.0 cm wide, about 7 cm tall under the frame title.
 % Build: `latexmk` inside slides/ (LuaLaTeX, see latexmkrc). Output: build/slides.pdf
 
 \documentclass[11pt,aspectratio=169]{beamer}
@@ -10,9 +13,11 @@
 \usepackage{booktabs}
 \usepackage{array}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
+\usepackage{pifont}
+\usepackage{fontawesome5}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds}
+\usetikzlibrary{arrows.meta,calc,positioning,fit,backgrounds,decorations.pathreplacing}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
@@ -22,6 +27,72 @@
 \newcommand{\hl}[1]{\textcolor{mLightBrown}{\textbf{#1}}}
 \newcommand{\src}[1]{\par\vfill{\scriptsize\color{gray}#1}}
 \input{generated/rev_numbers.tex}
+
+% ---- colours
+\definecolor{cGood}{HTML}{2E8B57}
+\definecolor{cBad}{HTML}{C0392B}
+\definecolor{cBlue}{HTML}{2F6690}
+\definecolor{cGrey}{HTML}{8A8A8A}
+\definecolor{cJudge}{HTML}{7B4F9D}
+\definecolor{cOrL}{HTML}{F3B27A}
+% damage levels 0 (paraphrase) .. 5 (fluent but wrong)
+\definecolor{lv0}{HTML}{2E8B57}\definecolor{lv1}{HTML}{6FAA4F}\definecolor{lv2}{HTML}{A8B83A}
+\definecolor{lv3}{HTML}{E0A030}\definecolor{lv4}{HTML}{E06A2B}\definecolor{lv5}{HTML}{C0392B}
+% metric families (lexical = blues, neural = green / oranges); same colours on slides 3a and 3b
+\definecolor{fBleu}{HTML}{1F4E79}\definecolor{fChrf}{HTML}{3D7AB3}\definecolor{fRouge}{HTML}{79A7D3}
+\definecolor{fMeteor}{HTML}{A9C4DE}\definecolor{fBert}{HTML}{2E8B57}\definecolor{fBleurt}{HTML}{EB811B}
+\definecolor{fComet}{HTML}{A0522D}
+
+\newcommand{\cmark}{\textcolor{cGood}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{cBad}{\ding{55}}}
+
+% TikZ styles with arguments must live in the preamble (not inside a frame).
+\tikzset{
+  card/.style={draw=mDarkTeal!55, fill=mDarkTeal!5, rounded corners=3pt, align=center, inner sep=4pt, line width=0.7pt},
+  hot/.style={draw=mLightBrown, fill=mLightBrown!12, rounded corners=3pt, align=center, inner sep=4pt, line width=0.8pt},
+  good/.style={draw=cGood, fill=cGood!10, rounded corners=3pt, align=center, inner sep=4pt, line width=0.8pt},
+  arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.9pt, draw=mDarkTeal!80},
+  lvl/.style={fill=lv#1, text=white, font=\sffamily\scriptsize\bfseries, rounded corners=2pt, inner sep=0pt},
+  tagl/.style={font=\sffamily\scriptsize\bfseries, text=mDarkTeal!65, anchor=west, inner sep=0pt},
+  colbox/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.7pt, minimum width=3.3cm,
+    minimum height=3.0cm, anchor=north west},
+  hdr/.style={fill=#1, text=white, font=\sffamily\footnotesize\bfseries, rounded corners=3pt,
+    minimum width=3.3cm, minimum height=0.5cm, anchor=north west},
+  body/.style={anchor=north west, text width=3.1cm, align=left, font=\sffamily\scriptsize},
+  dcard/.style={draw=#1, fill=#1!6, rounded corners=4pt, line width=0.8pt, anchor=north west},
+  dname/.style={anchor=north west, font=\sffamily\small\bfseries, text=#1, inner sep=0pt},
+  dtag/.style={anchor=north east, font=\sffamily\tiny\bfseries, fill=#1, text=white, rounded corners=2pt, inner sep=2pt},
+  dbody/.style={anchor=north west, align=left, font=\sffamily\scriptsize, inner sep=0pt},
+  exp/.style={draw=#1, fill=#1!7, rounded corners=3pt, line width=0.8pt, text width=6.0cm,
+    align=left, inner sep=4pt, anchor=north west, font=\sffamily\scriptsize},
+  ic/.style={font=\Large, text=#1, anchor=north},
+  fw/.style={anchor=north west, text width=6.4cm, align=left, font=\sffamily\scriptsize},
+}
+\pgfplotsset{
+  slide/.style={label style={font=\scriptsize}, tick label style={font=\scriptsize},
+    title style={font=\scriptsize\bfseries}, axis line style={gray!60}, tick style={gray!60},
+    grid style={gray!18}},
+  gens/.style={symbolic y coords={SZ,SF,LZ,LF,QF,QZ}, ytick={SZ,SF,LZ,LF,QF,QZ},
+    yticklabels={Scout zs, Scout fs, Llama 3.3 zs, Llama 3.3 fs, Qwen3-30B fs, Qwen3-30B zs},
+    enlarge y limits=0.10},
+}
+% big-number tile: \stat{colour}{number}{caption}
+\newcommand{\stat}[3]{%
+  \begin{tikzpicture}\node[draw=#1, fill=#1!8, rounded corners=3pt, line width=0.8pt, align=center,
+    text width=2.95cm, inner sep=3pt]
+    {{\large\bfseries\color{#1}#2}\\[0pt]{\tiny #3}};\end{tikzpicture}}
+
+% literature-search strip for the reference slides (keyword + venues from our review sheet, tab "LLM-as-a-judge")
+\newcommand{\kw}[2]{\tikz[baseline=(k.base)]\node[fill=#1, text=white, font=\sffamily\scriptsize\bfseries,
+  rounded corners=2pt, inner sep=2.5pt] (k) {#2};}
+\newcommand{\litsearch}{%
+  \begin{tikzpicture}\node[draw=mDarkTeal!40, fill=mDarkTeal!4, rounded corners=3pt, inner sep=4pt,
+    text width=0.97\textwidth, align=left, font=\sffamily\scriptsize]
+    {\faSearch~\textbf{How we found related work}\quad
+     keyword: \kw{mLightBrown}{LLM-as-a-Judge}\quad
+     venues: \kw{mDarkTeal!80}{ACL}\,\kw{mDarkTeal!80}{NAACL}\,\kw{mDarkTeal!80}{EMNLP}\,\kw{mDarkTeal!80}{EACL}\,%
+     \kw{cBlue}{NeurIPS}\,\kw{cBlue}{ICLR}\,\kw{cGrey}{TACL}};
+  \end{tikzpicture}\par\vspace{0.3em}}
 
 \title{Agreement Is Not Validity}
 \subtitle{Synthetic Meta-Evaluation Misses Broken Labels}
@@ -36,295 +107,389 @@
 
 % ---------------------------------------------------------------- 2. Intro
 \begin{frame}{1. Introduction \& motivation: can we validate metrics without humans?}
-  \begin{itemize}\setlength\itemsep{5pt}
-    \item We trust an automatic metric (BLEU, COMET, an LLM judge) only because its scores
-          \textbf{agree with human judgments}. Human ratings are slow, costly, and mostly English.
-    \item \textbf{A popular shortcut:} let an LLM \emph{damage} reference texts at 6 severity levels.
-          If metrics rank these synthetic levels the same way humans rank real outputs
-          (high \textbf{meta-correlation}, MC), the synthetic benchmark is trusted.
-    \item \textbf{Why it matters:} that trust is then used to pick metrics for languages
-          and domains with \hl{no human ratings} --- e.g.\ Vietnamese.
-  \end{itemize}
-  \vspace{0.6em}
-  \begin{alertblock}{Core question}
-    Does a high agreement score (MC) mean the synthetic benchmark is \textbf{valid}?
-    Or can a benchmark with broken labels still look good?
-  \end{alertblock}
+  \centering
+  \begin{tikzpicture}[font=\sffamily\small, x=1cm, y=1cm]
+    % row 1: the gold standard
+    \node[tagl] at (0,3.3) {HOW WE TRUST A METRIC TODAY};
+    \node[card] (met) at (2.25,2.55) {{\large\faRuler}~~Automatic metric\\{\scriptsize BLEU, COMET, LLM judge}};
+    \node[card] (hum) at (7.0,2.55) {{\large\faUsers}~~Human ratings};
+    \draw[{Stealth[length=5pt]}-{Stealth[length=5pt]}, line width=0.9pt, mDarkTeal!80]
+      (met) -- node[above, font=\sffamily\scriptsize]{agree?} (hum);
+    \node[anchor=west, font=\sffamily\footnotesize, text=cBad!90!black] at (8.75,2.55)
+      {\faHourglassHalf~slow \quad \faCoins~costly \quad \faGlobeAsia~mostly English};
+    % row 2: the synthetic shortcut
+    \node[tagl] at (0,1.75) {THE SHORTCUT: LET AN LLM MAKE THE TEST DATA};
+    \node[card, font=\sffamily\scriptsize, text width=1.35cm] (ref) at (0.75,0.45) {\textbf{Reference}\\correct text};
+    \node (llm) at (2.1,0.6) {\Large\faRobot};
+    \node[font=\sffamily\scriptsize] at (2.1,0.1) {LLM};
+    \foreach \l in {0,...,5}
+      \node[lvl=\l, minimum width=0.48cm, minimum height=0.6cm] (l\l) at ({2.95+0.54*\l},0.45) {\l};
+    \node[font=\sffamily\scriptsize] at (4.30,-0.18) {6 damage levels $\ell$ = labels};
+    \node[hot, font=\sffamily\scriptsize, text width=3.3cm] (mc) at (8.1,0.45)
+      {metric ranking on synthetic data\\vs.\ on human ratings\\[1pt]\textbf{= meta-correlation (MC)}};
+    \node[good, font=\sffamily\scriptsize, text width=3.0cm] (use) at (11.95,0.45)
+      {\textbf{High MC $\Rightarrow$ trusted}\\[1pt] reused where no human ratings exist, e.g.\ \textbf{Vietnamese}};
+    \draw[arr] (ref) -- (1.75,0.45); \draw[arr] (2.45,0.45) -- (l0);
+    \draw[arr] (l5) -- (mc); \draw[arr] (mc) -- (use);
+  \end{tikzpicture}
+
+  \vspace{0.7cm}
+  \begin{tikzpicture}
+    \node[draw=mLightBrown, line width=1.2pt, rounded corners=4pt, fill=mLightBrown!8, inner sep=7pt,
+      font=\sffamily\large, align=center]
+      {\faQuestionCircle~~Does a high MC mean the synthetic benchmark is \textbf{valid}?\\[1pt]
+       {\normalsize Or can a benchmark with \textbf{broken labels} still look good?}};
+  \end{tikzpicture}
 \end{frame}
 
 % ---------------------------------------------------------------- 3. Problem
 \begin{frame}{2. Problem description: scope, inputs, outputs, and example}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \small\textbf{Goal:} test whether MC can certify a synthetic benchmark, and what to check instead.\par
+      \vspace{0.6em}
       \scriptsize
-      \textbf{Goal:} test whether MC can certify a synthetic benchmark, and what to check instead.\\[0.4em]
-      \textbf{Scope:}
-      \begin{itemize}\setlength\itemsep{1pt}
-        \item \textbf{In:} auditing released synthetic sets (QA, summarization; English, Czech/Slovak/Ukrainian),
-              Vietnamese preprocessing, calibration with a few human labels.
-        \item \textbf{Out:} training new metrics; ranking LLMs as products.
-      \end{itemize}
-      \textbf{Input:} a reference $r$; six damaged versions $x_0,\dots,x_5$ (level $\ell$ = label);
-      $K$ metric configurations; human-rated outputs $h(y)$.\\[0.35em]
-      \textbf{Output:} an \textbf{audit report}: label-collision rates, MC under several estimators
-      with 95\% CIs, metric-suite sensitivity, and calibrated estimates.
+      \textcolor{cGood}{\textbf{\faCheck~In scope}}\\[1pt]
+      \hspace*{0.8em}audit released synthetic sets\\
+      \hspace*{0.8em}(QA, summarization; EN, CS/SK/UK)\\
+      \hspace*{0.8em}Vietnamese preprocessing\\
+      \hspace*{0.8em}calibration with a few human labels\\[0.5em]
+      \textcolor{cBad}{\textbf{\faTimes~Out of scope}}\\[1pt]
+      \hspace*{0.8em}training new metrics\\
+      \hspace*{0.8em}ranking LLMs as products
     \end{column}
+    \begin{column}{0.58\textwidth}
+      \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm]
+        \node[anchor=west, font=\sffamily\footnotesize\bfseries] at (0,4.05) {Real example: MOCHA, Qwen3-30B zero-shot};
+        \node[anchor=west, align=left] at (0,3.45) {\textit{Question:} ``What did they leave with?''\\\textit{Reference:} ``They left with prescriptions.''};
+        \foreach \l in {0,...,5}
+          \node[lvl=\l, minimum width=0.95cm, minimum height=0.42cm] (L\l) at (0.5,{2.6-0.5*\l}) {$\ell=\l$};
+        \node[card, text width=5.0cm, minimum height=1.42cm, anchor=west, inner sep=2pt] at (1.15,2.1)
+          {``They left with medicine.''\\[2pt]\textcolor{mLightBrown}{\textbf{same text $\times$3}}};
+        \node[card, text width=5.0cm, minimum height=0.92cm, anchor=west, inner sep=2pt] at (1.15,0.85)
+          {``They left with a diagnosis.''\\[1pt]\textcolor{mLightBrown}{\textbf{same text $\times$2}}};
+        \node[card, text width=5.0cm, minimum height=0.42cm, anchor=west, inner sep=2pt] at (1.15,0.1)
+          {``They left with a cure for the common cold.''};
+        \draw[decorate, decoration={brace, amplitude=5pt}, line width=0.8pt, mDarkTeal]
+          (6.45,2.81) -- (6.45,-0.11) node[midway, right=7pt, align=center, font=\sffamily\small]
+          {\textbf{6}\\labels\\[2pt]$\downarrow$\\[2pt]\textbf{3}\\texts};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.35cm}
+  \centering
+  \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm]
+    \node[card, text width=4.3cm, align=left] (in) at (0,0)
+      {\textbf{Input:} reference $r$; damaged versions $x_0,\dots,x_5$ (label $\ell$); $K$ metric configs; human-rated outputs $h(y)$};
+    \node[hot, right=0.45cm of in, font=\sffamily\footnotesize] (au) {\faSearch~\textbf{Audit}};
+    \node[good, right=0.45cm of au, text width=5.6cm, align=left] (out)
+      {\textbf{Output:} audit report --- label-collision rate; MC under several estimators with 95\% CIs;
+       metric-suite sensitivity; calibrated estimate};
+    \draw[arr] (in) -- (au); \draw[arr] (au) -- (out);
+  \end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- 4. Metrics (lexical, neural, judges)
+\begin{frame}{3a. Background: the metrics whose ranking we check}
+  \centering
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \draw[-{Stealth[length=7pt]}, line width=1.3pt, mDarkTeal!45] (0,3.6) -- (13.8,3.6);
+    \node[anchor=south west, font=\sffamily\scriptsize, text=mDarkTeal!70] at (0,3.65) {compares surface form};
+    \node[anchor=south east, font=\sffamily\scriptsize, text=mDarkTeal!70] at (13.8,3.65) {judges meaning};
+    \foreach \x/\c/\h in {0/cBlue/Lexical overlap, 3.5/cGood/Embedding match, 7.0/mLightBrown/Learned from ratings, 10.5/cJudge/LLM-as-a-judge}{
+      \node[colbox=\c] at (\x,3.3) {};
+      \node[hdr=\c] at (\x,3.3) {\h};
+    }
+    \node[body] at (0.1,2.7) {{\footnotesize\textbf{BLEU, chrF, ROUGE, METEOR}}\\[3pt]
+      \textcolor{cGood}{+} fast, standard\\ \textcolor{cBad}{--} misses synonyms\\
+      \textcolor{cBad}{--} ROUGE \textbf{strips Vietnamese accents}};
+    \node[body] at (3.6,2.7) {{\footnotesize\textbf{BERTScore}}\\[3pt]
+      \textcolor{cGood}{+} meaning, not exact words\\
+      \textcolor{cGood}{+} mBERT / XLM-R for Vietnamese};
+    \node[body] at (7.1,2.7) {{\footnotesize\textbf{BLEURT, COMET}}\\[3pt]
+      \textcolor{cGood}{+} trained on human ratings\\ \textcolor{cGood}{+} BLEURT: best on MOCHA\\
+      \textcolor{cGood}{+} COMET-QE: no reference};
+    \node[body] at (10.6,2.7) {{\footnotesize\textbf{5 open-weight judges}}\\[1pt]
+      {\tiny Qwen2.5-7B, Llama-3.1-8B, Gemma-2-27B, Mistral-Small-24B, gpt-oss-20b}\\[2pt]
+      \textcolor{cGood}{+} cheap stand-in for humans\\ \textcolor{cBad}{--} small judges \textbf{collapse}};
+  \end{tikzpicture}
+
+  \vspace{0.35cm}
+  {\footnotesize MOCHA: \textbf{28 configurations} = \textbf{7 families} $\times$ 4 near-identical variants
+   $\;\Rightarrow\;$ $\approx$7 metrics, not 28}\\[0.2cm]
+  \begin{tikzpicture}[x=1cm, y=1cm, font=\sffamily\scriptsize]
+    \foreach \c/\n [count=\f from 0] in {fBleu/BLEU, fChrf/chrF, fRouge/ROUGE, fMeteor/METEOR, fBert/BERTScore, fBleurt/BLEURT, fComet/COMET}{
+      \foreach \v in {0,...,3}
+        \fill[\c, rounded corners=1pt] ({\f*1.9+\v*0.33},0) rectangle ++(0.28,0.4);
+      \node[anchor=north] at ({\f*1.9+0.62},-0.05) {\n};
+    }
+  \end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- 5. How MC is computed
+\begin{frame}{3b. Background: how meta-correlation (MC) is computed}
+  \begin{columns}[c,onlytextwidth]
     \begin{column}{0.45\textwidth}
-      \scriptsize
-      \textbf{Real example (MOCHA, Qwen3-30B zero-shot):}\\[0.2em]
-      \textit{Question:} ``What did they leave with?''\\
-      \textit{Reference:} ``They left with prescriptions.''
-      \begin{itemize}\setlength\itemsep{1pt}
-        \item $\ell=0,1,2$: ``They left with medicine.'' \hl{(same text)}
-        \item $\ell=3,4$: ``They left with a diagnosis.'' \hl{(same text)}
-        \item $\ell=5$: ``They left with a cure for the common cold.''
-      \end{itemize}
-      Six requested levels, \textbf{three} distinct texts: any metric must give
-      identical scores to different labels.\\[0.4em]
-      \tikz[font=\scriptsize\sffamily]{
-        \node[draw=mDarkTeal!70,rounded corners=2pt,fill=mDarkTeal!5,inner sep=2.5pt] (a) {Ref + LLM};
-        \node[draw=mDarkTeal!70,rounded corners=2pt,fill=mDarkTeal!5,inner sep=2.5pt,right=0.25cm of a] (b) {Damaged $x_\ell$};
-        \node[draw=mLightBrown,rounded corners=2pt,fill=mLightBrown!10,inner sep=2.5pt,right=0.25cm of b] (c) {Rank metrics $\to \MC$};
-        \draw[-{Stealth[length=4pt]},mDarkTeal] (a)--(b);
-        \draw[-{Stealth[length=4pt]},mDarkTeal] (b)--(c);
-      }
+      \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm,
+          stp/.style={card, text width=5.2cm, align=left},
+          num/.style={circle, fill=mDarkTeal, text=white, font=\sffamily\scriptsize\bfseries, inner sep=1.5pt}]
+        \node[stp] (a) at (0,2.5) {\textbf{Synthetic:} $\rsyn^{(k)} = \rho\big(m_k(x_{i,\ell}),\,-\ell\big)$\\
+          does metric $k$ score worse damage lower?};
+        \node[stp] (b) at (0,1.2) {\textbf{Human:} $\rhum^{(k)} = \rho\big(m_k(y),\,h(y)\big)$\\
+          does metric $k$ agree with human scores?};
+        \node[stp, draw=mLightBrown, fill=mLightBrown!12] (c) at (0,-0.1)
+          {$\boldsymbol{\MC} = \rho\big(\{\rsyn^{(k)}\},\{\rhum^{(k)}\}\big)$ over $K$ configs\\
+          do synthetic labels rank metrics \textbf{like humans}?};
+        \foreach \n/\p in {1/a,2/b,3/c} \node[num] at ($(\p.west)+(-0.3,0)$) {\n};
+        \node[anchor=north west, text width=5.6cm, align=left] at (-3.05,-0.85)
+          {$\rho$ = Spearman rank correlation.\\[3pt]
+           \textbf{Variants we add:}\\
+           \textbf{Strat-MC}: $\rho$ within each reference, then averaged\\
+           \textbf{Row-drop}: remove rows whose text collides\\
+           \textbf{PPI++}: $n$ human labels + proxy correction};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, width=\linewidth, height=0.74\textheight,
+            title={Real data --- MOCHA, Qwen3-30B zs: $\MC = \NAllQZ$},
+            xlabel={$\rsyn$ (metric vs.\ damage level)}, ylabel={$\rhum$ (metric vs.\ humans)},
+            grid=major, legend columns=2,
+            legend style={font=\tiny, draw=gray!40, fill=white, at={(0.02,0.98)}, anchor=north west},
+            scatter/classes={
+              bleu={mark=*,draw=fBleu,fill=fBleu}, chrf={mark=*,draw=fChrf,fill=fChrf},
+              rouge={mark=*,draw=fRouge,fill=fRouge}, meteor={mark=*,draw=fMeteor!80!black,fill=fMeteor},
+              bertscore={mark=square*,draw=fBert,fill=fBert}, bleurt={mark=square*,draw=fBleurt,fill=fBleurt},
+              comet={mark=square*,draw=fComet,fill=fComet}}]
+          \addplot[scatter, only marks, scatter src=explicit symbolic, mark size=2.2pt]
+            table[x=rsyn, y=rhum, meta=family] {generated/mc_scatter_qz.dat};
+          \legend{BLEU, chrF, ROUGE, METEOR, BERTScore, BLEURT, COMET}
+        \end{axis}
+      \end{tikzpicture}\\[-1pt]
+      {\scriptsize Each dot = one of \NScatterK{} metric configs; MC = rank correlation of the dots.}
     \end{column}
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 4. Lexical metrics
-\begin{frame}{3a. Background: lexical \& surface metrics}
-  \scriptsize
-  \begin{tabular}{@{}L{0.19\textwidth}L{0.34\textwidth}L{0.39\textwidth}@{}}
-    \toprule
-    Metric & What it compares & Strength \& limit \\
-    \midrule
-    \textbf{BLEU} \newline (Bilingual Eval.\ Understudy) &
-    Exact 1--4 word overlap (precision) + length penalty &
-    Fast \& standard; \hl{misses synonyms} (\textit{car} vs.\ \textit{auto}) \\[0.35em]
-    \textbf{chrF} \newline (Character $n$-gram F-score) &
-    Character- and word-level overlap &
-    Handles typos \& morphology; \hl{no meaning check} \\[0.35em]
-    \textbf{ROUGE} \newline (Recall-Oriented Understudy) &
-    Word recall \& longest common subsequence (ROUGE-L) &
-    Standard for summaries; default tokenizer \hl{strips Vietnamese accents} \\[0.35em]
-    \textbf{METEOR} &
-    Word alignment with stems \& synonyms &
-    Better paraphrase recall than BLEU; English-centric \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.45em}
-  \begin{alertblock}{28 configurations, but only 7 families}
-    Each family has 4 near-identical variants (e.g.\ $n$-gram order 1--4),
-    so MOCHA's 28 configurations behave like $\sim$7 independent metrics.
-  \end{alertblock}
-\end{frame}
-
-% ---------------------------------------------------------------- 5. Neural metrics & judges
-\begin{frame}{3b. Background: neural metrics \& LLM judges}
-  \scriptsize
-  \begin{tabular}{@{}L{0.20\textwidth}L{0.37\textwidth}L{0.35\textwidth}@{}}
-    \toprule
-    Metric & How it works & Why we use it \\
-    \midrule
-    \textbf{BERTScore} &
-    Matches contextual word vectors (BERT) by cosine similarity &
-    Meaning, not just exact words; mBERT \& XLM-R for Vietnamese \\[0.35em]
-    \textbf{BLEURT} &
-    BERT fine-tuned to predict human quality ratings &
-    Strong learned metric; best human correlation on MOCHA \\[0.35em]
-    \textbf{COMET} &
-    Cross-lingual encoder trained on translation ratings; QE variant needs no reference &
-    Tests whether neural metrics catch entity swaps \\[0.35em]
-    \textbf{LLM-as-a-judge} &
-    An LLM scores each output 1--5 with a rubric. We use 5 open-weight judges:
-    Qwen2.5-7B, Llama-3.1-8B, Gemma-2-27B, Mistral-Small-24B, gpt-oss-20b &
-    Cheap stand-in for human labels; small judges often \hl{collapse onto one score} \\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
-% ---------------------------------------------------------------- 6. Math
-\begin{frame}{3c. Background: the quantities we compute}
-  \scriptsize
-  \begin{tabular}{@{}L{0.20\textwidth}L{0.33\textwidth}L{0.39\textwidth}@{}}
-    \toprule
-    Quantity & Definition & Plain meaning \\
-    \midrule
-    Spearman $\rho$ & Rank correlation ($-1$ to $+1$) & Do two rankings go in the same order? \\[0.25em]
-    $\rsyn^{(k)}$ & $\rho\big(m_k(x_{i,\ell}),\,-\ell\big)$ over all items & Does metric $k$ score worse damage lower? \\[0.25em]
-    $\rhum^{(k)}$ & $\rho\big(m_k(y),\,h(y)\big)$ & Does metric $k$ agree with human scores? \\[0.25em]
-    $\MC$ (pooled) & $\rho\big(\{\rsyn^{(k)}\},\{\rhum^{(k)}\}\big)$ over $K$ configs & Do synthetic labels rank metrics \hl{like humans do}? \\[0.25em]
-    Strat-MC & Same, but $\rsyn$ = mean of per-reference $\rho_i$ & Compares levels \emph{within} one reference only \\[0.25em]
-    Row-drop MC & Drop every row whose text collides & MC without the duplicated texts \\[0.25em]
-    PPI++-style & $\hat\theta_{\mathrm{hum}}(n) + \lambda\big(\theta_{\mathrm{proxy}} - \hat\theta_{\mathrm{proxy}}(n)\big)$ &
-    $n$ human labels corrected by a proxy (judge/metric); $\lambda$ tuned; \hl{intervals approximate} \\
-    \bottomrule
-  \end{tabular}
-\end{frame}
-
-% ---------------------------------------------------------------- 7. Baseline
-\begin{frame}{3d. Reference approach: Eigler et al.\ (ACL 2026 SRW)}
-  \begin{columns}[T]
-    \begin{column}{0.42\textwidth}
-      \small An LLM rewrites a reference at \textbf{damage level} $\ell$:
-      \begin{enumerate}\setcounter{enumi}{-1}\setlength\itemsep{1pt}
-        \item paraphrase
-        \item surface noise
-        \item omission
-        \item minor entity error
-        \item major swap / negation
-        \item fluent but wrong
-      \end{enumerate}
-      The level $\ell$ is the pseudo-label.
+% ---------------------------------------------------------------- 6. Baseline
+\begin{frame}{3c. Reference approach: Eigler et al.\ (ACL 2026 SRW)}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \small An LLM rewrites a reference at damage level $\ell$; \textbf{$\ell$ is the label}.\par\vspace{0.6em}
+      \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm]
+        \foreach \l/\t in {0/paraphrase, 1/surface noise, 2/omission, 3/minor entity error, 4/major swap / negation, 5/fluent but wrong}{
+          \node[lvl=\l, minimum width=0.62cm, minimum height=0.48cm] (s\l) at ({0.42*\l},{-0.6*\l}) {\l};
+          \node[anchor=west, font=\sffamily\footnotesize] at ($(s\l.east)+(0.12,0)$) {\t};
+        }
+        \draw[-{Stealth[length=6pt]}, line width=1.1pt, cBad!70] (-0.65,0.1) -- (-0.65,-3.1)
+          node[midway, rotate=90, above, font=\sffamily\scriptsize] {worse};
+      \end{tikzpicture}
     \end{column}
-    \begin{column}{0.55\textwidth}
-      \small \textbf{Pipeline:}
-      \begin{enumerate}\setlength\itemsep{2pt}
-        \item Score all synthetic texts and human-rated outputs with each metric.
-        \item Compute $\rsyn^{(k)}$ and $\rhum^{(k)}$, then correlate them: MC.
-        \item High MC $\Rightarrow$ synthetic data ``ranks metrics like humans''.
-      \end{enumerate}
-      \vspace{0.3em}
-      \textbf{Reported:} QA works well (MC up to 0.956 on Czech CUS-QA; 0.872 on MOCHA);
-      summarization 0.04--0.83; MT as low as 0.03.\\[0.3em]
-      \textbf{Gap:} MC never inspects the generated texts.
+    \begin{column}{0.54\textwidth}
+      \centering
+      \begin{tikzpicture}[font=\sffamily\scriptsize, x=1cm, y=1cm]
+        \node[card, text width=6.2cm] (p1) at (0,2.2) {Score synthetic texts \textbf{and} human-rated outputs with each metric};
+        \node[card, text width=6.2cm] (p2) at (0,1.2) {Per metric: $\rsyn^{(k)}$, $\rhum^{(k)}$ $\;\to\;$ correlate them: \textbf{MC}};
+        \node[good, text width=6.2cm] (p3) at (0,0.2) {High MC $\Rightarrow$ synthetic data ``ranks metrics like humans''};
+        \draw[arr] (p1) -- (p2); \draw[arr] (p2) -- (p3);
+        \node[anchor=north, align=center] at (0,-0.4)
+          {\textbf{Reported MC}\\ QA: up to \textbf{0.956} (Czech CUS-QA), 0.872 (MOCHA)\\
+           summarization 0.04--0.83 \,$\cdot$\, MT as low as 0.03};
+        \node[draw=cBad, fill=cBad!7, rounded corners=3pt, line width=0.9pt, text width=6.2cm, align=center,
+          font=\sffamily\footnotesize] at (0,-2.35) {\faEyeSlash~~\textbf{Gap:} MC never inspects the generated texts.};
+      \end{tikzpicture}
     \end{column}
   \end{columns}
-  \src{Eigler, Libovick\'y \& Hurych (2026). \emph{LLM as a Meta-Judge}. ACL 2026 SRW. Numbers as reported in that paper.}
+  \src{Eigler, Libovick\'y \& Hurych (2026). \emph{LLM as a Meta-Judge}. ACL 2026 SRW. Reported numbers as given in that paper.}
 \end{frame}
 
-% ---------------------------------------------------------------- 8. Related approaches
-\begin{frame}{3e. Related approaches: strengths and open problems}
-  \scriptsize
-  \begin{tabular}{@{}L{0.24\textwidth}L{0.27\textwidth}L{0.19\textwidth}L{0.22\textwidth}@{}}
+% ---------------------------------------------------------------- 7. Related approaches
+\begin{frame}{3d. Related approaches: who checks the labels?}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}L{0.25\textwidth}L{0.33\textwidth}>{\centering\arraybackslash}p{0.10\textwidth}L{0.22\textwidth}@{}}
     \toprule
-    Approach & Key idea & Strength & Open problem \\
+    Approach & Key idea & Labels checked? & Open problem \\
     \midrule
-    \textbf{Challenge sets} \newline DEMETR (EMNLP 2022), ACES (WMT 2022) &
-    Human-verified or rule-based minimal pairs & Labels valid by construction & Costly; fixed languages \\[0.3em]
-    \textbf{DHP Benchmark} \newline (Findings NAACL 2025) &
-    Hierarchical perturbations + discernment test & Statistical test per judge & Label validity assumed, not measured \\[0.3em]
-    \textbf{Dual-Perspective} \newline (ACL 2025) &
-    Global ratings + local adjacent-pair checks & No new human labels & Label validity assumed \\[0.3em]
-    \textbf{Meta-Judge} \newline (Eigler et al., 2026) &
-    Agreement of synthetic vs.\ human metric ranking (MC) & Grounded in human data & \hl{Agreement treated as validity} \\[0.3em]
-    \textbf{Correlation choices} \newline (Gao et al., NAACL 2025) &
-    How grouping changes meta-evaluation correlations & Shows aggregation matters & Not studied for synthetic severity \\
+    \textbf{Challenge sets}\newline{\scriptsize\color{gray}DEMETR, ACES (2022)} & Human-verified / rule-based minimal pairs & \cmark & Costly; fixed languages \\
+    \textbf{DHP}\newline{\scriptsize\color{gray}Findings NAACL 2025} & Hierarchical perturbations & \xmark & Validity assumed \\
+    \textbf{Dual-Perspective}\newline{\scriptsize\color{gray}ACL 2025} & Global + local adjacent-pair checks & \xmark & Validity assumed \\
+    \textbf{Meta-Judge}\newline{\scriptsize\color{gray}Eigler et al.\ 2026} & Synthetic vs.\ human metric ranking (MC) & \xmark & \hl{Agreement = validity} \\
+    \textbf{Correlation choices}\newline{\scriptsize\color{gray}Gao et al.\ 2025} & Grouping changes correlations & -- & Not for synthetic severity \\
+    \midrule
+    \textcolor{mLightBrown}{\textbf{Ours}} & \textbf{Audit} the labels; stress-test MC & \cmark & \\
     \bottomrule
   \end{tabular}
-  \vspace{0.4em}
-  \begin{block}{Our angle}
-    \small Do not assume the labels are right. \textbf{Audit} them, and check how much MC moves
-    under choices that have nothing to do with label quality.
-  \end{block}
 \end{frame}
 
-% ---------------------------------------------------------------- 9. Data
+% ---------------------------------------------------------------- 8. Data
 \begin{frame}{4. Data: benchmarks we audit}
-  \scriptsize
-  \begin{tabular}{@{}L{0.17\textwidth}L{0.26\textwidth}L{0.25\textwidth}L{0.24\textwidth}@{}}
-    \toprule
-    Dataset & What it is & Scale (our use) & Difficulties \\
-    \midrule
-    \textbf{MOCHA} (2020) & English reading-comprehension QA with human ratings &
-    1,436 refs $\times$ 6 levels $\times$ 6 generators; 4,009 rated outputs; 28 configs &
-    Answers are short (\NMochaWords{} words on average) \\[0.3em]
-    \textbf{CUS-QA} (2026) & Czech / Slovak / Ukrainian QA & 36 released synthetic files; Czech MC on 530 refs, 12 configs & Lexical metrics only \\[0.3em]
-    \textbf{RoSE} (2023) & English news summarization & 500 refs, 12 lexical configs & Long texts (\NRoseWords{} words) \\[0.3em]
-    \textbf{SummEval} / \textbf{SEAHORSE VI} & Human-rated summaries (English / Vietnamese) &
-    1,600 / 4,887 outputs; calibration \& tokenizer study & Human scores measure several aspects \\[0.3em]
-    \textbf{DHP}, \textbf{Dual-Persp.} & Other public perturbation benchmarks & \NDhpSplits{} + \NDualSplits{} splits & Collision check only \\
-    \bottomrule
-  \end{tabular}
-  \vspace{0.4em}
-  \par\footnotesize No training, so no train/dev/test split: we use the released evaluation sets.
-  Synthetic sets are the \textbf{released outputs} of Eigler et al.\ for 6 generators
-  (Qwen3-30B, Llama 3.3 70B, Llama 4 Scout; zero-shot / few-shot).
+  \centering
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    % row 1: synthetic benchmarks (x = 0, 4.75, 9.5; width 4.5)
+    \foreach \x/\c/\n/\t in {0/cBlue/MOCHA (2020)/English reading-comprehension QA, 4.75/cGood/CUS-QA (2026)/{Czech, Slovak, Ukrainian QA}, 9.5/mLightBrown/RoSE (2023)/English news summarization}{
+      \node[dcard=\c, minimum width=4.5cm, minimum height=2.95cm] at (\x,4.0) {};
+      \node[dname=\c] at (\x+0.15,3.83) {\n};
+      \node[anchor=north west, font=\sffamily\tiny, text=\c!80!black, inner sep=0pt] at (\x+0.15,3.42) {\t};
+    }
+    \node[dbody, text width=4.2cm] at (0.15,3.08) {{\LARGE\bfseries\color{cBlue}1,436} references\\[1pt]
+      $\times$ 6 levels $\times$ 6 generators\\ 4,009 rated outputs; 28 configs\\[2pt]
+      \textcolor{cBad}{\faExclamationTriangle~short answers: \NMochaWords{} words}};
+    \node[dbody, text width=4.2cm] at (4.9,3.08) {{\LARGE\bfseries\color{cGood}36} synthetic files\\[1pt]
+      Czech MC: 530 refs, 12 configs\\[2pt]
+      \textcolor{cBad}{\faExclamationTriangle~lexical metrics only}};
+    \node[dbody, text width=4.2cm] at (9.65,3.08) {{\LARGE\bfseries\color{mLightBrown}500} references\\[1pt]
+      12 lexical configs\\[2pt]
+      \textcolor{cBad}{\faExclamationTriangle~long texts: \NRoseWords{} words}};
+    % row 2: human-rated sets and other perturbation benchmarks (width 6.875)
+    \node[dcard=cJudge, minimum width=6.875cm, minimum height=2.2cm] at (0,0.8) {};
+    \node[dname=cJudge] at (0.15,0.63) {SummEval / SEAHORSE VI};
+    \node[anchor=north west, font=\sffamily\tiny, text=cJudge!80!black, inner sep=0pt] at (0.15,0.22) {English / Vietnamese summaries};
+    \node[dbody, text width=6.6cm] at (0.15,-0.08) {{\Large\bfseries\color{cJudge}1,600 / 4,887} human-rated outputs\\[1pt]
+      calibration \& Vietnamese tokenizer study \quad \textcolor{cBad}{\faExclamationTriangle~scores mix aspects}};
+    \node[dcard=cGrey, minimum width=6.875cm, minimum height=2.2cm] at (7.125,0.8) {};
+    \node[dname=cGrey] at (7.275,0.63) {DHP, Dual-Perspective};
+    \node[anchor=north west, font=\sffamily\tiny, text=cGrey!80!black, inner sep=0pt] at (7.275,0.22) {public perturbation benchmarks};
+    \node[dbody, text width=6.6cm] at (7.275,-0.08) {{\Large\bfseries\color{cGrey}\NDhpSplits{} + \NDualSplits{}} splits\\[1pt]
+      collision check only};
+  \end{tikzpicture}
+
+  \vspace{0.25cm}
+  \raggedright\footnotesize\faInfoCircle~No training $\Rightarrow$ no train/dev/test split. Synthetic sets are the \textbf{released outputs}
+  of Eigler et al.: Qwen3-30B, Llama 3.3 70B, Llama 4 Scout $\times$ zero-/few-shot.
+\end{frame}
+
+% ---------------------------------------------------------------- 9. Vietnamese
+\begin{frame}{4b. Vietnamese data: preprocessing is part of the metric}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, ybar, width=\linewidth, height=0.66\textheight, ymin=0, ymax=0.62,
+            bar width=19pt, enlarge x limits=0.45,
+            symbolic x coords={mean,rho}, xtick={mean,rho},
+            xticklabels={Mean ROUGE-1 score, Correlation with humans},
+            xticklabel style={text width=2.8cm, align=center}, area legend,
+            title={SEAHORSE VI: 4,887 Vietnamese summaries},
+            nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3},
+            legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.2)}, anchor=north, legend columns=1}, legend cell align=left,
+            ytick={0,0.2,0.4,0.6}, ymajorgrids]
+          \addplot[fill=cGrey!70, draw=none] coordinates {(mean,\NViAscii) (rho,\NViRhoAscii)};
+          \addplot[fill=mLightBrown, draw=none] coordinates {(mean,\NViAccent) (rho,\NViRhoAccent)};
+          \legend{default tokenizer (tone marks stripped), accent-aware tokenizer}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm, y=1cm]
+        \foreach \w/\g [count=\i from 0] in {ma/ghost, má/mother, mà/but, mả/tomb, mã/horse, mạ/rice seedling}{
+          \node[font=\sffamily\LARGE\bfseries, text=mDarkTeal] at ({\i*1.15},1.6) {\w};
+          \node[font=\sffamily\tiny, text width=1.0cm, align=center] at ({\i*1.15},1.0) {\g};
+          \node[font=\sffamily\Large, text=cGrey] at ({\i*1.15},-0.55) {ma};
+          \draw[-{Stealth[length=4pt]}, cGrey, line width=0.7pt] ({\i*1.15},0.75) -- ({\i*1.15},-0.2);
+        }
+        \node[fill=white, draw=cBad, rounded corners=2pt, font=\sffamily\scriptsize\bfseries, text=cBad, inner sep=3pt]
+          at (2.875,0.28) {default ROUGE tokenizer (ASCII only)};
+        \node[font=\sffamily\footnotesize, text width=6.6cm, align=center] at (2.875,-1.55)
+          {Six different words become one token.\\ Overlap is inflated by \textbf{\NViInfl},
+           yet agreement with humans is \textbf{lower}.};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------- 10. Collision audit
-\begin{frame}{4b. Data quality: ``different'' damage levels are often identical}
-  \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
-      \footnotesize
-      \textbf{Share of references with $\ge$1 identical pair:}\\[0.3em]
-      \begin{tabular}{@{}lr@{}}
-        \toprule
-        MOCHA generator & Collisions \\
-        \midrule
-        Qwen3-30B zs & \hl{\NCollQZ\%} \\
-        Qwen3-30B fs & \hl{\NCollQF\%} \\
-        Llama 4 Scout zs & \NCollSZ\% \\
-        Llama 4 Scout fs & \NCollSF\% \\
-        Llama 3.3 70B zs & \NCollLZ\% \\
-        Llama 3.3 70B fs & \NCollLF\% \\
-        \midrule
-        CUS-QA (36 files) & \NCusCollMin--\NCusCollMax\% \\
-        RoSE (summaries) & $\le$\NRoseCollMax\% \\
-        DHP / Dual-Persp. & $\le$\NDhpCollMax\% / \NDualCollMax\% \\
-        \bottomrule
-      \end{tabular}
+\begin{frame}{4c. Data quality: ``different'' damage levels are often identical}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, xbar, width=\linewidth, height=0.84\textheight, xmin=0, xmax=90,
+            bar width=7pt, bar shift=0pt,
+            symbolic y coords={RO,CU,LF,LZ,SF,SZ,QZ,QF}, ytick={RO,CU,LF,LZ,SF,SZ,QZ,QF},
+            yticklabels={RoSE (summ.), CUS-QA (36 files), Llama 3.3 fs, Llama 3.3 zs, Scout fs, Scout zs, Qwen3-30B zs, Qwen3-30B fs},
+            enlarge y limits=0.07,
+            xlabel={References with $\ge$1 identical level pair (\%)},
+            title={Identical texts under different labels}, xmajorgrids]
+          \addplot[fill=mDarkTeal!75, draw=none, nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/.cd, fixed, fixed zerofill, precision=1}]
+            coordinates {(\NCollQF,QF) (\NCollQZ,QZ) (\NCollSZ,SZ) (\NCollSF,SF) (\NCollLZ,LZ) (\NCollLF,LF)};
+          \addplot[fill=cGrey!60, draw=none] coordinates {(\NRoseCollMax,RO)};
+          \node[font=\tiny, anchor=west] at (axis cs:\NRoseCollMax,RO) {$\le$\NRoseCollMax};
+          \draw[line width=7pt, cGrey!60] (axis cs:\NCusCollMin,CU) -- (axis cs:\NCusCollMax,CU);
+          \node[font=\tiny] at (axis cs:45,CU) {range \NCusCollMin--\NCusCollMax};
+        \end{axis}
+      \end{tikzpicture}
     \end{column}
-    \begin{column}{0.51\textwidth}
-      \footnotesize
-      \textbf{Example} (Qwen3-30B zs)\\
-      \scriptsize\textit{Ref:} ``Because the neighbor damaged their property.''\\
-      \textit{L0 = L1:} ``\ldots caused damage to their \hl{car}.''\\
-      \textit{L2 = L3:} ``\ldots damaged their \hl{car}.''\\[0.4em]
-      Same text, different labels = \textbf{certain} label error.\\[0.3em]
-      \textbf{What drives it?}
-      \begin{itemize}\setlength\itemsep{1pt}
-        \item Mainly the \hl{generator}: same prompts and answers, yet on 1--3 word answers
-              \NShortLF\% (Llama 3.3 fs) vs.\ \NShortQZ\% (Qwen3-30B zs).
-        \item Generator explains \NRtwoGen\% of collision-rate variance across 42 QA files;
-              answer length only \NRtwoLen\%.
-        \item Short answers add some risk (MOCHA: \NBinShort\% on 1--3 words vs.\ \NBinLong\% on 11+).
-      \end{itemize}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, xbar, width=0.92\linewidth, height=0.33\textheight, xmin=0, xmax=115,
+            bar width=9pt, symbolic y coords={len,gen}, ytick={len,gen},
+            yticklabels={Answer length, Generator}, enlarge y limits=0.5,
+            title={Variance explained (42 QA files)},
+            nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%}, nodes near coords style={font=\scriptsize},
+            xtick=\empty, axis x line=none, axis y line*=left]
+          \addplot[fill=mLightBrown, draw=none] coordinates {(\NRtwoGen,gen) (\NRtwoLen,len)};
+        \end{axis}
+      \end{tikzpicture}\\[0.1cm]
+      \begin{tikzpicture}
+        \begin{axis}[slide, xbar, width=0.92\linewidth, height=0.33\textheight, xmin=0, xmax=62,
+            bar width=9pt, symbolic y coords={long,short}, ytick={long,short},
+            yticklabels={11+ words, 1--3 words}, enlarge y limits=0.5,
+            title={MOCHA collisions by answer length},
+            nodes near coords={\pgfmathprintnumber[fixed,precision=1]{\pgfplotspointmeta}\%}, nodes near coords style={font=\scriptsize},
+            xtick=\empty, axis x line=none, axis y line*=left]
+          \addplot[fill=mDarkTeal!60, draw=none] coordinates {(\NBinShort,short) (\NBinLong,long)};
+        \end{axis}
+      \end{tikzpicture}\\[0.15cm]
+      {\footnotesize Driven mainly by the \textbf{generator}.\\
+       Same text + different labels\\= a \textcolor{cBad}{\textbf{certain}} label error.}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------- 11. Paradox
-\begin{frame}{4c. The paradox: MC does not notice broken labels}
-  \begin{columns}[c]
-    \begin{column}{0.58\textwidth}
+\begin{frame}{4d. The paradox: MC does not notice broken labels}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.63\textwidth}
       \begin{tikzpicture}
-        \begin{axis}[
-            width=\linewidth, height=0.70\textheight,
-            xlabel={References with collisions (\%)},
-            ylabel={MOCHA meta-correlation (MC)},
-            xmin=10, xmax=72, ymin=0, ymax=1,
-            label style={font=\footnotesize}, tick label style={font=\footnotesize},
-            grid=major, grid style={gray!20},
-          ]
-          \addplot[only marks, mark=*, mark size=2.5pt, color=mLightBrown] coordinates {
+        \begin{axis}[slide, width=\linewidth, height=0.82\textheight,
+            xlabel={References with collisions (\%)}, ylabel={Meta-correlation (MC)},
+            xmin=10, xmax=75, ymin=0, ymax=1.05, grid=major,
+            legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, draw=none, legend columns=2, column sep=8pt}]
+          \fill[cGood!30, draw=cGood] (axis cs:\NCzCollMin,\NCzMCMin) rectangle (axis cs:\NCzCollMax,\NCzMCMax);
+          \addlegendimage{area legend, fill=cGood!30, draw=cGood}
+          \addlegendentry{CUS-QA Czech (6 gens, range)}
+          \addplot[only marks, mark=*, mark size=3pt, color=mLightBrown] coordinates {
             (\NCollQZ,\NAllQZ) (\NCollQF,\NAllQF) (\NCollSZ,\NAllSZ)
             (\NCollSF,\NAllSF) (\NCollLZ,\NAllLZ) (\NCollLF,\NAllLF)};
-          \node[font=\scriptsize,anchor=east] at (axis cs:\NCollQZ,\NAllQZ) {Qwen zs};
+          \addlegendentry{MOCHA generators}
+          \node[font=\scriptsize,anchor=north] at (axis cs:\NCollQZ,\NAllQZ) {Qwen zs};
           \node[font=\scriptsize,anchor=west] at (axis cs:\NCollQF,\NAllQF) {Qwen fs};
           \node[font=\scriptsize,anchor=east] at (axis cs:\NCollSZ,\NAllSZ) {Scout zs};
           \node[font=\scriptsize,anchor=west] at (axis cs:\NCollSF,\NAllSF) {Scout fs};
           \node[font=\scriptsize,anchor=west] at (axis cs:\NCollLZ,\NAllLZ) {Llama zs};
           \node[font=\scriptsize,anchor=west] at (axis cs:\NCollLF,\NAllLF) {Llama fs};
+          \draw[-{Stealth[length=5pt]}, cBad, line width=0.9pt] (axis cs:45,0.62) -- (axis cs:57.2,0.84);
+          \node[font=\scriptsize\bfseries, text=cBad, align=center, anchor=north] at (axis cs:45,0.62)
+            {2nd-noisiest generator\\gets the highest MC};
         \end{axis}
       \end{tikzpicture}
     \end{column}
-    \begin{column}{0.40\textwidth}
-      \small
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item The \hl{second-noisiest} generator (Qwen3-30B zs, \NCollQZ\%) gets the \hl{highest} MC (\NAllQZ).
-        \item CUS-QA Czech: \NCzCollMin--\NCzCollMax\% collisions, yet MC is
-              \NCzMCMin--\NCzMCMax{} for \textbf{all six} generators.
-      \end{itemize}
-      \vspace{0.4em}
-      \begin{alertblock}{Thesis}
-        A benchmark can have broken labels and still get a high agreement score.
-        \textbf{Agreement is not validity.}
-      \end{alertblock}
+    \begin{column}{0.35\textwidth}
+      \begin{tikzpicture}
+        \node[draw=mLightBrown, line width=1.2pt, fill=mLightBrown!8, rounded corners=4pt, text width=4.3cm,
+          align=center, inner sep=8pt, font=\sffamily]
+          {{\footnotesize\bfseries\color{mLightBrown}THESIS}\\[4pt]
+           Broken labels can still get a high agreement score.\\[6pt]
+           {\large\bfseries Agreement is\\not validity.}};
+      \end{tikzpicture}
     \end{column}
   \end{columns}
-  \src{MC\textsubscript{all} recomputed on the released data (unified paired bootstrap, B = 1,000).}
+  \src{MC recomputed on the released data (unified paired bootstrap, B = 1,000).}
 \end{frame}
 
 % ---------------------------------------------------------------- 12. Method
@@ -349,223 +514,275 @@
     \node[inb, below=0.75cm of d, fill=mLightBrown!16, draw=mLightBrown] (out) {\textbf{Output}\\[2pt] audit report:\\MC with honest\\uncertainty};
     \draw[arr] (in)--(a); \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
     \draw[arr] (d)--(out); \draw[arr] (e)--(out);
-    \node[lbl, above=0.12cm of b.north east] {STAGE I: no new human labels};
+    \node[lbl, above=0.12cm of b.north east] {STAGE I: no new human labels --- falsification tests, not validity certificates};
     \node[lbl, left=0.2cm of e] {STAGE II};
   \end{tikzpicture}}
   \end{center}
-  \footnotesize
-  \textbf{Baseline:} pooled MC of Eigler et al., reproduced exactly on the released data.
-  \textbf{Tools:} our \texttt{mcaudit} package, \texttt{sacrebleu}, \texttt{rouge-score}, BERTScore, BLEURT, COMET.
-  \textbf{Our compute:} no new text generated (released outputs); metrics on a local RTX 5060;
-  LLM judges on Colab: \NAgpuRuns{} runs of \NAgpuModels{} open-weight judges on one A100-40GB
-  (4-bit / MXFP4, $\approx$1 GPU hour), the rest on a T4; \$0 API spend so far.
-  Stage I checks are \hl{falsification tests}, not validity certificates.
+  \vspace{-0.3em}
+  \scriptsize
+  \begin{tabular}{@{}c@{\hspace{0.6em}}L{0.93\textwidth}@{}}
+    \faBalanceScale & \textbf{Baseline:} pooled MC of Eigler et al., reproduced exactly on the released data.\\[1pt]
+    \faTools & \textbf{Tools:} our \texttt{mcaudit} package, \texttt{sacrebleu}, \texttt{rouge-score}, BERTScore, BLEURT, COMET.\\[1pt]
+    \faMicrochip & \textbf{Compute:} no new text generated; metrics on a local RTX 5060; \NAgpuRuns{} runs of \NAgpuModels{} open-weight
+      LLM judges on one A100-40GB (4-bit / MXFP4, $\approx$1 GPU hour), the rest on a T4; \$0 API spend so far.\\
+  \end{tabular}
 \end{frame}
 
 % ---------------------------------------------------------------- 13. Prelim results I
 \begin{frame}{5b. Preliminary results I: removing collisions moves MC either way}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \scriptsize
-      \textbf{MOCHA: all rows vs.\ colliding rows dropped}\\[0.2em]
-      \tiny\setlength{\tabcolsep}{3pt}
-      \begin{tabular}{@{}lccl@{}}
-        \toprule
-        Generator & MC & Row-drop & $\Delta$ [95\% CI] \\
-        \midrule
-        Qwen3-30B zs & \NAllQZ & \NRowQZ & \NDRowQZ\NDRowStarQZ{} \NDRowCIQZ \\
-        Qwen3-30B fs & \NAllQF & \NRowQF & \NDRowQF{} \NDRowCIQF \\
-        Llama 3.3 fs & \NAllLF & \NRowLF & \NDRowLF{} \NDRowCILF \\
-        Llama 3.3 zs & \NAllLZ & \NRowLZ & \NDRowLZ{} \NDRowCILZ \\
-        Scout fs & \NAllSF & \NRowSF & \NDRowSF{} \NDRowCISF \\
-        Scout zs & \NAllSZ & \NRowSZ & \NDRowSZ{} \NDRowCISZ \\
-        \bottomrule
-      \end{tabular}\\[0.2em]
-      $^{*}$ 95\% paired CI excludes 0.
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, gens, width=\linewidth, height=0.56\textheight, xmin=-0.36, xmax=0.14,
+            xlabel={$\Delta$MC = colliding rows dropped $-$ all rows},
+            title={MOCHA: change in MC, with 95\% paired CI}, xmajorgrids,
+            xtick={-0.3,-0.2,-0.1,0,0.1},
+            xticklabel style={/pgf/number format/.cd, fixed, precision=1}]
+          \draw[gray, dashed, line width=0.8pt] ({axis cs:0,SZ}|-{rel axis cs:0,0}) -- ({axis cs:0,SZ}|-{rel axis cs:0,1});
+          \draw[line width=1.3pt, cGrey] (axis cs:\NPDRowLoSZ,SZ) -- (axis cs:\NPDRowHiSZ,SZ);
+          \draw[line width=1.3pt, cGrey] (axis cs:\NPDRowLoSF,SF) -- (axis cs:\NPDRowHiSF,SF);
+          \draw[line width=1.3pt, cGrey] (axis cs:\NPDRowLoLZ,LZ) -- (axis cs:\NPDRowHiLZ,LZ);
+          \draw[line width=1.3pt, cGrey] (axis cs:\NPDRowLoLF,LF) -- (axis cs:\NPDRowHiLF,LF);
+          \draw[line width=1.3pt, cGrey] (axis cs:\NPDRowLoQF,QF) -- (axis cs:\NPDRowHiQF,QF);
+          \draw[line width=1.3pt, cBad] (axis cs:\NPDRowLoQZ,QZ) -- (axis cs:\NPDRowHiQZ,QZ);
+          \addplot[only marks, mark=*, mark size=2.6pt, mDarkTeal] coordinates {
+            (\NPDRowSZ,SZ) (\NPDRowSF,SF) (\NPDRowLZ,LZ) (\NPDRowLF,LF) (\NPDRowQF,QF)};
+          \addplot[only marks, mark=*, mark size=3pt, cBad] coordinates {(\NPDRowQZ,QZ)};
+          \node[font=\scriptsize\bfseries, text=cBad, anchor=north, yshift=-2pt] at (axis cs:\NPDRowQZ,QZ) {\NDRowQZ\NDRowStarQZ};
+          \node[font=\tiny, text=gray, anchor=south east] at (rel axis cs:0.99,0.0) {$^{*}$ CI excludes 0};
+        \end{axis}
+      \end{tikzpicture}\\
+      {\footnotesize Only \textbf{\NNRowExcl{} of 6} generators changes beyond noise.}
     \end{column}
-    \begin{column}{0.48\textwidth}
-      \scriptsize
-      \begin{itemize}\setlength\itemsep{2pt}
-        \item Only \NNRowExcl{} of 6 generators changes beyond noise.
-        \item Even that depends on \hl{which label the shared text gets}:
-              keep the lowest level $\to$ \NKeepLowQZ{} ($\Delta$ \NDKeepLowQZ);
-              keep the highest $\to$ \NKeepHighQZ{} ($\Delta$ \NDKeepHighQZ).
-        \item \textbf{Designed injections} (exploratory): forward collapse raises MC on
-              \NNFwdUp{}/6 (up to \NFwdMax); reverse lowers all \NNRevDown{}
-              (\NRevMin{} to \NRevMax). With the real collision patterns and no assumed
-              direction: \NMixMin{} to \NMixMax.
-      \end{itemize}
-      \begin{alertblock}{Takeaway}
-        MC is \textbf{not monotone} in label quality: worse labels can raise it, lower it,
-        or leave it unchanged.
-      \end{alertblock}
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, ybar, width=\linewidth, height=0.50\textheight, ymin=0, ymax=1.0,
+            bar width=16pt, enlarge x limits=0.17, bar shift=0pt,
+            symbolic x coords={all,high,row,low}, xtick={all,high,row,low},
+            xticklabels={All rows, Keep highest, Row-drop, Keep lowest},
+            x tick label style={font=\tiny}, ytick={0,0.5,1},
+            title={Qwen3-30B zs: which label is kept?},
+            nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3}, ymajorgrids]
+          \addplot[fill=mDarkTeal!70, draw=none] coordinates {(all,\NAllQZ) (high,\NKeepHighQZ)};
+          \addplot[fill=mLightBrown, draw=none] coordinates {(row,\NRowQZ) (low,\NKeepLowQZ)};
+        \end{axis}
+      \end{tikzpicture}\\[1pt]
+      \scriptsize\raggedright
+      \textbf{Designed injections} (exploratory): forward collapse \textbf{raises} MC on \NNFwdUp/6;
+      reverse \textbf{lowers} all \NNRevDown. Real collision patterns: \NMixMin{} to \NMixMax.
     \end{column}
   \end{columns}
+  \vspace{0.25em}
+  \begin{alertblock}{Takeaway}
+    \small MC is \textbf{not monotone} in label quality: worse labels can raise it, lower it, or leave it unchanged.
+  \end{alertblock}
 \end{frame}
 
 % ---------------------------------------------------------------- 14. Prelim results II
 \begin{frame}{5c. Preliminary results II: pooling and metric choice move MC more}
-  \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
-      \scriptsize
-      \textbf{RoSE ($\le$\NRoseCollMax\% collisions): same texts, two estimators}\\[0.2em]
-      \begin{tabular}{@{}lccc@{}}
-        \toprule
-        Generator & Pooled MC & Strat-MC & $\Delta$ \\
-        \midrule
-        Qwen3-30B zs & \NRosePQZ & \NRoseSQZ & \NRoseDQZ \\
-        Qwen3-30B fs & \NRosePQF & \NRoseSQF & \NRoseDQF \\
-        Llama 3.3 fs & \NRosePLF & \NRoseSLF & \NRoseDLF \\
-        Llama 3.3 zs & \NRosePLZ & \NRoseSLZ & \NRoseDLZ \\
-        Scout fs & \NRosePSF & \NRoseSSF & \NRoseDSF \\
-        Scout zs & \NRosePSZ & \NRoseSSZ & \NRoseDSZ \\
-        \bottomrule
-      \end{tabular}\\[0.2em]
-      $^{*}$ 95\% paired CI excludes 0 (metric suite fixed).
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, gens, width=0.94\linewidth, height=0.56\textheight, xmin=0, xmax=1,
+            xlabel={MC on RoSE (same texts, $\le$\NRoseCollMax\% collisions)},
+            xmajorgrids, clip=false,
+            legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, draw=none, legend columns=2}]
+          \draw[gray!55, line width=2pt] (axis cs:\NRosePSZ,SZ) -- (axis cs:\NRoseSSZ,SZ);
+          \draw[gray!55, line width=2pt] (axis cs:\NRosePSF,SF) -- (axis cs:\NRoseSSF,SF);
+          \draw[gray!55, line width=2pt] (axis cs:\NRosePLZ,LZ) -- (axis cs:\NRoseSLZ,LZ);
+          \draw[gray!55, line width=2pt] (axis cs:\NRosePLF,LF) -- (axis cs:\NRoseSLF,LF);
+          \draw[gray!55, line width=2pt] (axis cs:\NRosePQF,QF) -- (axis cs:\NRoseSQF,QF);
+          \draw[gray!55, line width=2pt] (axis cs:\NRosePQZ,QZ) -- (axis cs:\NRoseSQZ,QZ);
+          \addplot[only marks, mark=o, mark size=2.8pt, mDarkTeal, line width=1pt] coordinates {
+            (\NRosePSZ,SZ) (\NRosePSF,SF) (\NRosePLZ,LZ) (\NRosePLF,LF) (\NRosePQF,QF) (\NRosePQZ,QZ)};
+          \addplot[only marks, mark=*, mark size=2.8pt, mLightBrown] coordinates {
+            (\NRoseSSZ,SZ) (\NRoseSSF,SF) (\NRoseSLZ,LZ) (\NRoseSLF,LF) (\NRoseSQF,QF) (\NRoseSQZ,QZ)};
+          \legend{Pooled MC, Strat-MC}
+          \node[font=\tiny, anchor=west] at (axis cs:1.02,SZ) {\NRoseDSZ};
+          \node[font=\tiny, anchor=west] at (axis cs:1.02,SF) {\NRoseDSF};
+          \node[font=\tiny, anchor=west] at (axis cs:1.02,LZ) {\NRoseDLZ};
+          \node[font=\tiny, anchor=west] at (axis cs:1.02,LF) {\NRoseDLF};
+          \node[font=\tiny, anchor=west] at (axis cs:1.02,QF) {\NRoseDQF};
+          \node[font=\tiny, anchor=west] at (axis cs:1.02,QZ) {\NRoseDQZ};
+          \node[font=\scriptsize\bfseries, anchor=south west, text=gray] at (rel axis cs:1.02,1.0) {$\Delta$};
+        \end{axis}
+      \end{tikzpicture}\\
+      {\tiny $^{*}$ 95\% paired CI excludes 0 (metric suite fixed).}
     \end{column}
-    \begin{column}{0.52\textwidth}
-      \footnotesize
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item Changing only \textbf{how scores are pooled} moves MC from \NRosePQZ{} to \NRoseSQZ,
-              and lowers it for \NRoseNDown{} of 6 generators.
-        \item \textbf{Metric suite:} dropping one metric family swings MOCHA MC by up to \NLofoMax.
-        \item Resampling metric families as well as references widens CIs from
-              \NFixWMin--\NFixWMax{} to \NTwoWMin--\NTwoWMax. Then only \NNSuiteSurvive{} of
-              \NNSuiteTot{} headline differences stay significant.
-      \end{itemize}
-      \begin{alertblock}{Takeaway}
-        Choices unrelated to label quality move MC more than the labels do.
-        A single MC number cannot certify a benchmark.
-      \end{alertblock}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, width=\linewidth, height=0.36\textheight, xmin=0, xmax=1.3,
+            symbolic y coords={two,fix}, ytick=\empty, enlarge y limits=0.6,
+            xlabel={Width of 95\% CI on MOCHA MC}, xtick={0,0.5,1},
+            title={Resample metric families too}, xmajorgrids]
+          \addplot[draw=none] coordinates {(\NFixWMin,fix) (\NTwoWMax,two)};
+          \draw[line width=7pt, mDarkTeal!55] (axis cs:\NFixWMin,fix) -- (axis cs:\NFixWMax,fix);
+          \draw[line width=7pt, mLightBrown] (axis cs:\NTwoWMin,two) -- (axis cs:\NTwoWMax,two);
+          \node[font=\tiny, anchor=west] at (axis cs:\NFixWMax,fix) {references only: \NFixWMin--\NFixWMax};
+          \node[font=\tiny, anchor=south west, yshift=4pt] at (axis cs:\NTwoWMin,two) {references + families: \NTwoWMin--\NTwoWMax};
+        \end{axis}
+      \end{tikzpicture}\\[0.2cm]
+      \begin{tikzpicture}[x=1cm, y=1cm]
+        \node[anchor=east, font=\Large\bfseries, text=mLightBrown] at (1.5,0) {\NLofoMax};
+        \node[anchor=west, font=\scriptsize, text width=4.0cm, align=left] at (1.6,0) {max swing in MOCHA MC when one metric family is dropped};
+        \node[anchor=east, font=\Large\bfseries, text=cBad] at (1.5,-1.1) {\NNSuiteSurvive{}\,/\,\NNSuiteTot};
+        \node[anchor=west, font=\scriptsize, text width=4.0cm, align=left] at (1.6,-1.1) {headline differences still significant with two-level CIs};
+      \end{tikzpicture}
     \end{column}
   \end{columns}
+  \vspace{0.2em}
+  \begin{alertblock}{Takeaway}
+    \small Non-label choices move MC more than the labels do: one MC number cannot certify a benchmark.
+  \end{alertblock}
 \end{frame}
 
 % ---------------------------------------------------------------- 15. Experiment plan
 \begin{frame}{6. Experimental \& evaluation plan}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \footnotesize\textbf{What we measure, and why}\\[0.3em]
       \scriptsize
-      \textbf{Measures and why}\\[0.2em]
-      \begin{tabular}{@{}L{0.42\linewidth}L{0.50\linewidth}@{}}
+      \renewcommand{\arraystretch}{1.3}
+      \begin{tabular}{@{}c@{\hspace{0.5em}}L{0.42\linewidth}L{0.44\linewidth}@{}}
         \toprule
-        Measure & What it tells us \\
+        & Measure & Question it answers \\
         \midrule
-        Exact / near-duplicate rate & Are the labels realized in the text? \\
-        MC, row-drop, Strat-MC + paired 95\% CIs & Agreement under different assumptions \\
-        Leave-one-family-out, two-level CIs & Dependence on the metric suite \\
-        RMSE \& CI coverage (PPI) & Value of a few human labels \\
-        Human agreement ($\kappa$) & Do people see the same label errors? \\
+        \faClone & Exact / near-duplicate rate & Are labels realized in the text? \\
+        \faBalanceScale & MC, row-drop, Strat-MC, paired 95\% CIs & Agreement under other assumptions \\
+        \faLayerGroup & Leave-one-family-out, two-level CIs & Does the metric suite decide? \\
+        \faUserFriends & RMSE \& CI coverage (PPI) & What are a few human labels worth? \\
+        \faHandshake & Human agreement ($\kappa$) & Do people see the same errors? \\
         \bottomrule
       \end{tabular}\\[0.4em]
-      \textbf{Compared:} the baseline's pooled MC vs.\ our estimators;
-      6 released generators vs.\ new frontier generators.
+      \textbf{Compared:} baseline pooled MC vs.\ our estimators; released vs.\ frontier generators.
     \end{column}
-    \begin{column}{0.49\textwidth}
-      \scriptsize
-      \textbf{Remaining experiments (before the final report)}
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{Frontier generators:} Claude + Gemini regenerate 300 MOCHA references,
-              with the baseline prompt and with an \hl{anti-collision prompt}.
-              Pre-registered: (1) collisions persist ($\ge$10\% of references, lower CI bound);
-              (2) the new prompt lowers them (paired test). Budget capped at \$50.
-        \item \textbf{Human check:} two annotators independently label 50 near-duplicate pairs
-              (same severity or not); agreement $\kappa$.
-        \item \textbf{Known-truth simulation:} plant a known metric ranking plus reference offsets;
-              see which estimator recovers it.
-      \end{itemize}
+    \begin{column}{0.51\textwidth}
+      \footnotesize\textbf{Remaining experiments}\\[0.3em]
+      \begin{tikzpicture}[x=1cm, y=1cm]
+        \node[exp=mLightBrown] at (0.75,0) {\textbf{Frontier generators.} Claude + Gemini regenerate 300 MOCHA refs,
+          baseline vs.\ \textbf{anti-collision} prompt. Pre-registered: collisions persist ($\ge$10\%, lower CI bound);
+          the new prompt lowers them. $\le$ \$50.};
+        \node[exp=cBlue] at (0.75,-2.15) {\textbf{Human check.} Two annotators label 50 near-duplicate pairs
+          (same severity or not) $\to$ agreement $\kappa$.};
+        \node[exp=cGood] at (0.75,-3.4) {\textbf{Known-truth simulation.} Plant a metric ranking + reference
+          offsets; which estimator recovers it?};
+        \node[ic=mLightBrown] at (0.3,-0.05) {\faRocket};
+        \node[ic=cBlue] at (0.3,-2.2) {\faUserCheck};
+        \node[ic=cGood] at (0.3,-3.45) {\faFlask};
+      \end{tikzpicture}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------- 16. Calibration
 \begin{frame}{6b. How far can a few human labels help?}
-  \begin{columns}[T]
-    \begin{column}{0.50\textwidth}
-      \footnotesize
-      \textbf{Setup:} estimate each metric's human correlation from
-      $n \in \{20, 50, 100, 200\}$ human labels plus a proxy
-      (neural metric or LLM judge), with a power-tuned PPI++-style estimator.\\[0.5em]
-      \textbf{Compared:} proxy only, human labels only, standard PPI ($\lambda = 1$), power-tuned.
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \footnotesize
-      \begin{itemize}\setlength\itemsep{3pt}
-        \item \textbf{QA (MOCHA):} error drops \NPpiMochaMin--\NPpiMochaMax\% with BLEURT / COMET as proxy,
-              and \NPpiJudgeMin--\NPpiJudgeMax\% across 5 judge families ($n$ = 100).
-        \item \textbf{Summarization} (SummEval, SEAHORSE VI; 7--8B judges or char-F1): at most \NPpiSumMax\%.
-        \item \textbf{Intervals under-cover:} coverage \NPpiCovMin--\NPpiCovMax\%, below 95\% in
-              \NPpiCovBelow{} of \NPpiCells{} cells.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.5em}
-  \begin{alertblock}{Lesson}
-    A few human labels help \textbf{only when the proxy already agrees with humans}.
-    They cannot rescue a weak judge, and the intervals should be read as approximate.
-  \end{alertblock}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[slide, name=L, width=0.47\textwidth, height=0.40\textheight,
+        xmode=log, xtick={20,50,100,200}, xticklabels={20,50,100,200}, ymin=0, ymax=0.21,
+        ytick={0,0.1,0.2}, yticklabel style={/pgf/number format/.cd, fixed, precision=1},
+        xlabel={$n$ human labels}, ylabel={RMSE}, grid=major,
+        title={Strong proxy ($\rho$ = \NPpiRhoMocha)\\MOCHA, BLEURT}, title style={align=center},
+        legend to name=ppileg, legend columns=3, legend style={font=\scriptsize, draw=none, column sep=8pt}]
+      \addplot[cGrey, dashed, line width=1.1pt, mark=square*, mark size=1.6pt] table[x=n,y=human_only] {generated/ppi_mocha.dat};
+      \addplot[mLightBrown, line width=1.3pt, mark=*, mark size=1.8pt] table[x=n,y=ppipp] {generated/ppi_mocha.dat};
+      \addplot[cBlue, densely dotted, line width=1.1pt] table[x=n,y=proxy_only] {generated/ppi_mocha.dat};
+      \legend{human labels only, PPI++ (human + proxy), proxy only}
+    \end{axis}
+    \begin{axis}[slide, at={($(L.east)+(0.9cm,0)$)}, anchor=west, width=0.47\textwidth, height=0.40\textheight,
+        xmode=log, xtick={20,50,100,200}, xticklabels={20,50,100,200}, ymin=0, ymax=0.21,
+        ytick={0,0.1,0.2}, yticklabel style={/pgf/number format/.cd, fixed, precision=1},
+        xlabel={$n$ human labels}, grid=major,
+        title={Weak proxy ($\rho$ = \NPpiRhoSea)\\SEAHORSE VI, Llama-3.1-8B judge}, title style={align=center}]
+      \addplot[cGrey, dashed, line width=1.1pt, mark=square*, mark size=1.6pt] table[x=n,y=human_only] {generated/ppi_sea.dat};
+      \addplot[mLightBrown, line width=1.3pt, mark=*, mark size=1.8pt] table[x=n,y=ppipp] {generated/ppi_sea.dat};
+      \addplot[cBlue, densely dotted, line width=1.1pt] table[x=n,y=proxy_only] {generated/ppi_sea.dat};
+    \end{axis}
+  \end{tikzpicture}\\[-2pt]
+  \pgfplotslegendfromname{ppileg}\\[0.15em]
+  {\tiny $\rho$ = proxy--human Spearman correlation. RMSE of the estimated per-metric human correlation.}\\[0.25em]
+  \stat{cGood}{\NPpiMochaMin--\NPpiMochaMax\%}{less error on MOCHA, BLEURT / COMET proxy}\hfill
+  \stat{cGood}{\NPpiJudgeMin--\NPpiJudgeMax\%}{less error on MOCHA, 5 judge families ($n$ = 100)}\hfill
+  \stat{cGrey}{$\le$\NPpiSumMax\%}{less error on summarization (SummEval, SEAHORSE VI)}\hfill
+  \stat{cBad}{\NPpiCovBelow{} / \NPpiCells}{settings with CI coverage below 95\% (\NPpiCovMin--\NPpiCovMax\%)}\\[0.3em]
+  \footnotesize\textbf{Lesson:} a few human labels help \textbf{only when the proxy already agrees with humans}.
 \end{frame}
 
 % ---------------------------------------------------------------- 17. Analysis plan
 \begin{frame}{7. Result analysis plan: quantitative \& qualitative}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Quantitative}
-      \begin{itemize}\setlength\itemsep{2pt}
-        \item Every estimator for every generator and dataset, with paired 95\% CIs.
-        \item Ablations: row-drop vs.\ keep-lowest vs.\ keep-highest; pooled vs.\ stratified;
-              leave one metric family out.
-        \item Frontier vs.\ released generators on the same 300 references.
-        \item Calibration curves: error and coverage vs.\ number of human labels.
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \footnotesize
+      \textcolor{cBlue}{\faChartBar}~\textbf{Quantitative}
+      \begin{itemize}\setlength\itemsep{0pt}\scriptsize
+        \item Every estimator $\times$ generator $\times$ dataset, paired 95\% CIs
+        \item Ablations: row-drop vs.\ keep-one; pooled vs.\ stratified; drop one metric family
+        \item Frontier vs.\ released generators (same 300 refs)
+        \item Calibration: error \& coverage vs.\ $n$
       \end{itemize}
+      \vspace{0.3em}
+      \textcolor{mLightBrown}{\faMicroscope}~\textbf{Qualitative}
+      \begin{itemize}\setlength\itemsep{0pt}\scriptsize
+        \item Which levels collide, and why (heat map $\to$)
+        \item Level 0 copying the reference; L0 = L5
+        \item Hard cases: one-word answers where two levels may truly coincide
+        \item Where pooled and stratified MC pick different metrics
+      \end{itemize}
+      \vspace{0.4em}
+      \textcolor{cGood}{\faCheckCircle}~\textbf{Rule:} report every generator and every null result.
     \end{column}
     \begin{column}{0.48\textwidth}
-      \footnotesize\textbf{Qualitative}
-      \begin{itemize}\setlength\itemsep{2pt}
-        \item Error analysis of collisions: level 0 copying the reference, L1 = L2
-              (the most common pair), L0 = L5 (``paraphrase'' = ``totally wrong'').
-        \item Near-duplicates the annotators judge \emph{equivalent} vs.\ \emph{different severity}.
-        \item Hard cases: one-word answers where two levels may legitimately coincide.
-        \item Cases where pooled and stratified MC pick different metrics.
-      \end{itemize}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[slide, x=0.66cm, y=0.66cm, xmin=0.5, xmax=5.5, ymin=-0.5, ymax=4.5, y dir=reverse,
+            xtick={1,...,5}, ytick={0,...,4}, xlabel={level $j$}, ylabel={level $i$},
+            title={Which levels share identical text?},
+            axis line style={draw=none}, tick style={draw=none},
+            colormap={heat}{color=(white) color=(cOrL) color=(cBad)},
+            point meta min=0, point meta max=\NHeatMax,
+            colorbar, colorbar style={width=0.15cm, ytick={0,1000,2000}, yticklabel style={font=\tiny}}]
+          \addplot[scatter, only marks, mark=square*, mark size=9.1pt, point meta=explicit,
+              scatter/use mapped color={draw=white, fill=mapped color}]
+            table[x=j, y=i, meta=refs] {generated/coll_pairs.dat};
+          \addplot[only marks, mark=none, point meta=explicit, nodes near coords,
+              nodes near coords style={font=\tiny, anchor=center}]
+            table[x=j, y=i, meta=refs] {generated/coll_pairs.dat};
+        \end{axis}
+      \end{tikzpicture}\\[1pt]
+      {\scriptsize References with level $i$ = level $j$, summed over the 6 MOCHA generators.\\
+       \textbf{\NTopPair} is the top pair for all \NNTopPairGens{} generators;
+       \textbf{\NAdjPairShare\%} of identical pairs are adjacent levels.}
     \end{column}
   \end{columns}
-  \vspace{0.6em}
-  \begin{block}{Rule we follow}
-    \small Report every generator and every null result, not only the striking ones.
-  \end{block}
 \end{frame}
 
-% ---------------------------------------------------------------- 18. Future work + Vietnamese + advice
-\begin{frame}{8. Future work: frontier models, Vietnamese, and your advice}
-  \begin{columns}[T]
-    \begin{column}{0.53\textwidth}
-      \scriptsize
-      \textbf{Next: a frontier-model run through paid APIs}
-      \begin{itemize}\setlength\itemsep{1pt}
-        \item Claude Opus 5.5 and Gemini 4 Carbon regenerate the damage levels for
-              300 MOCHA references: original prompt vs.\ an \hl{anti-collision} prompt.
-        \item Question: do collisions survive in today's strongest models, and can a prompt fix them?
-        \item Pre-registered before running; hard budget cap of \$50.
-      \end{itemize}
-      \textbf{Further directions}
-      \begin{itemize}\setlength\itemsep{1pt}
-        \item Vietnamese synthetic benchmark (tone-mark and kinship damage), checked by native speakers.
-        \item A generator-quality gate: audit collisions \emph{before} trusting a synthetic set.
-        \item Extend the audit to MT and code generation.
-      \end{itemize}
+% ---------------------------------------------------------------- 18. Future work + advice
+\begin{frame}{8. Future work, and your advice}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \begin{tikzpicture}[x=1cm, y=1cm]
+        \node[ic=mLightBrown] at (0,0) {\faRocket};
+        \node[fw] at (0.55,0) {{\footnotesize\textbf{Frontier-model run (paid API)}}\\
+          Claude Opus 5.5 / Gemini 4 Carbon regenerate 300 MOCHA refs, original vs.\ \textbf{anti-collision} prompt:
+          do collisions survive in today's strongest models? Pre-registered; $\le$ \$50.};
+        \node[ic=cGood] at (0,-2.25) {\faLanguage};
+        \node[fw] at (0.55,-2.25) {{\footnotesize\textbf{Vietnamese synthetic benchmark}}\\
+          Tone-mark and kinship damage, checked by native speakers.};
+        \node[ic=cBlue] at (0,-3.5) {\faShield*};
+        \node[fw] at (0.55,-3.5) {{\footnotesize\textbf{Generator-quality gate}}\\
+          Audit collisions \emph{before} trusting a synthetic set.};
+        \node[ic=cJudge] at (0,-4.75) {\faCode};
+        \node[fw] at (0.55,-4.75) {{\footnotesize\textbf{More tasks}}\\ Extend the audit to MT and code generation.};
+      \end{tikzpicture}
     \end{column}
-    \begin{column}{0.44\textwidth}
-      \scriptsize
-      \textbf{Vietnamese: preprocessing is part of the metric}\\[0.2em]
-      On 4,887 SEAHORSE VI summaries, default ASCII ROUGE-1 strips tone marks:
-      mean score \NViAscii{} vs.\ \NViAccent{} accent-aware (\NViInfl);
-      human correlation \NViRhoAscii{} vs.\ \NViRhoAccent{}.\\[0.3em]
-      One tone mark changes meaning: \textit{ma / má / mà / mả / mã / mạ}
-      (ghost / mother / but / tomb / horse / rice seedling).\\[0.4em]
-      \begin{alertblock}{We would like your advice}
-        \scriptsize
-        \begin{enumerate}\setlength\itemsep{1pt}
+    \begin{column}{0.43\textwidth}
+      \begin{alertblock}{\faComments~~We would like your advice}
+        \footnotesize
+        \begin{enumerate}\setlength\itemsep{4pt}
           \item \textbf{Models:} Opus 5.5, the pricier Fable 5.2, or Gemini 4 Carbon?
                 Or an older model that still allows greedy decoding?
           \item \textbf{Decoding:} flagships cannot turn thinking off or set temperature 0.
@@ -579,6 +796,7 @@
 
 % ---------------------------------------------------------------- 19. References I
 \begin{frame}{9. References: core papers \& benchmarks}
+  \litsearch
   \scriptsize
   \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
     \toprule
@@ -598,6 +816,7 @@
 
 % ---------------------------------------------------------------- 20. References II
 \begin{frame}{9b. References: methods \& related work}
+  \litsearch
   \scriptsize
   \begin{tabular}{@{}L{0.47\textwidth}L{0.20\textwidth}L{0.26\textwidth}@{}}
     \toprule
@@ -613,7 +832,7 @@
     Dorner, Nastl \& Hardt. \emph{LLM as Judge Won't Beat Twice the Data} & ICLR 2025 & Limits of judge-based savings \\
     \bottomrule
   \end{tabular}
-  \src{Full list and links: our literature-review sheet and \texttt{paper/custom.bib}.}
+  \src{Full list and links: our literature-review sheet ``Papers: LLM-as-a-judge'' and \texttt{paper/custom.bib}.}
 \end{frame}
 
 \end{document}
