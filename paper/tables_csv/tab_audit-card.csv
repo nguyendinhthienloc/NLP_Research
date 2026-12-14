@@ -1,6 +1,0 @@
-Check,Recommended diagnostic (section)
-Label validity,"Collision audit, error samples (sec:noise)"
-Discrimination,Within-reference sensitivity (sec:aggregation)
-Ranking validity,Human-grounded agreement (sec:calibration)
-Stability,"Bootstrap, family-level analysis (sec:noise)"
-Annotation cost,Human-only vs. PPI++ estimation (sec:calibration)

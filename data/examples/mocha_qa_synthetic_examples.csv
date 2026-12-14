@@ -1,0 +1,19 @@
+﻿generator_set,source_index,level,reference,question,prediction,identical_to_levels,text_identical_to_another_level
+qwen3_30b_zero_shot,3,0,I was sending my thoughts to someone .,What may have been your reason for making the card ?,I was sending my condolences to someone.,"0,4",yes
+qwen3_30b_zero_shot,3,1,I was sending my thoughts to someone .,What may have been your reason for making the card ?,I was thinking of someone.,,no
+qwen3_30b_zero_shot,3,2,I was sending my thoughts to someone .,What may have been your reason for making the card ?,I wanted to send a thoughtful message to someone.,,no
+qwen3_30b_zero_shot,3,3,I was sending my thoughts to someone .,What may have been your reason for making the card ?,I was sending my thoughts to someone in Texas.,,no
+qwen3_30b_zero_shot,3,4,I was sending my thoughts to someone .,What may have been your reason for making the card ?,I was sending my condolences to someone.,"0,4",yes
+qwen3_30b_zero_shot,3,5,I was sending my thoughts to someone .,What may have been your reason for making the card ?,I was sending a birthday wish to a distant cousin.,,no
+qwen3_30b_zero_shot,7,0,Prices are dropping .,What may be true about the houses in Lake Forest Keys ?,Prices are going down.,"0,1",yes
+qwen3_30b_zero_shot,7,1,Prices are dropping .,What may be true about the houses in Lake Forest Keys ?,Prices are going down.,"0,1",yes
+qwen3_30b_zero_shot,7,2,Prices are dropping .,What may be true about the houses in Lake Forest Keys ?,Prices in Lake Forest Keys are going down.,,no
+qwen3_30b_zero_shot,7,3,Prices are dropping .,What may be true about the houses in Lake Forest Keys ?,Prices are rising.,,no
+qwen3_30b_zero_shot,7,4,Prices are dropping .,What may be true about the houses in Lake Forest Keys ?,Prices are rising significantly.,,no
+qwen3_30b_zero_shot,7,5,Prices are dropping .,What may be true about the houses in Lake Forest Keys ?,The houses in Lake Forest Keys are now more expensive than they were last year.,,no
+qwen3_30b_zero_shot,10,0,Because the writer realized they were prejudging some people .,Why did the writer slap themselves on the wrist ?,Because the writer realized they had pre-judged some people.,,no
+qwen3_30b_zero_shot,10,1,Because the writer realized they were prejudging some people .,Why did the writer slap themselves on the wrist ?,Because the writer realized they had made assumptions about some people.,"1,2",yes
+qwen3_30b_zero_shot,10,2,Because the writer realized they were prejudging some people .,Why did the writer slap themselves on the wrist ?,Because the writer realized they had made assumptions about some people.,"1,2",yes
+qwen3_30b_zero_shot,10,3,Because the writer realized they were prejudging some people .,Why did the writer slap themselves on the wrist ?,Because the writer realized they were prejudging the church leaders.,,no
+qwen3_30b_zero_shot,10,4,Because the writer realized they were prejudging some people .,Why did the writer slap themselves on the wrist ?,Because the writer realized they were completely misunderstanding the entire situation.,,no
+qwen3_30b_zero_shot,10,5,Because the writer realized they were prejudging some people .,Why did the writer slap themselves on the wrist ?,Because the writer realized they were completely wrong about the entire situation and had judged people based on false assumptions.,,no

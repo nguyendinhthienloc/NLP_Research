@@ -1,7 +1,0 @@
-Generator,Row-drop Delta,Keep lowest Delta,Keep highest Delta
-GenQwen zs,-0.240*,-0.261*,-0.005
-GenQwen fs,+0.051,+0.039,+0.003
-GenLlama fs,+0.026,-0.014,+0.054*
-GenLlama zs,+0.027,-0.005,+0.033
-GenScout fs,-0.062,-0.030*,+0.045
-GenScout zs,-0.017,-0.025,+0.007

@@ -1,8 +1,0 @@
-,n = 100,,,,
-Setting,Proxy only,Human only,PPI,Power- tuned,Cov. (%)
-MOCHA,,,,,
-BLEURT-large,0.122,0.077,0.072,0.066,93.6
-COMET-22,0.169,0.076,0.071,0.068,94.3
-SummEval,,,,,
-Qwen2.5-7B,0.152,0.078,0.092,0.076,95.4
-Llama-3.1-8B,0.033,0.081,0.103,0.080,97.0

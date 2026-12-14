@@ -1,7 +1,0 @@
-Matched 500-item subsets (5 distinct open-weight judge families),,,
-Judge,rho MOCHA,rho SummEval,Modal share (M / S)
-Qwen2.5-7B (4-bit),0.772,0.373,36% / 53%
-Llama-3.1-8B (4-bit),0.628,0.258,40% / 80%
-gpt-oss-20b (MXFP4),0.724,0.378,60% / 36%
-Gemma-2-27B (4-bit),0.759,0.477,39% / 50%
-Mistral-Small-24B (4-bit),0.757,0.391,32% / 45%
