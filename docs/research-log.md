@@ -472,3 +472,18 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **AI Usage Disclosure:** AI (Claude Code) wrote both scripts, drafted all text edits, and rebuilt the PDFs; the human user chose the scope (fixes 1, 3, 4, 6, 7) and asked for the compute disclosure and slide 18.
 - **Verification:** paper builds with 0 undefined references; main text still ends on page 8 (Limitations starts at the top of page 9); slides 20 pages. Section owners (A, B, D, all) have not reviewed the edits. The T4 origin of the four summarization judge cells rests on the `run_x7_open_judges_gpu.py` docstring ("SummEval & SEAHORSE VI already done") — confirm. **Pending human review.**
 - **Build note:** BibTeX could not find `acl_natbib.bst`/`custom.bib` from `build/`; the paper builds with `BIBINPUTS`/`BSTINPUTS` set to `paper/` (`latexmkrc` unchanged).
+
+---
+
+### 2026-12-14 — Finding / Audit: §7 calibration under the ranking-recovery target (Review v2, M6)
+
+- **What happened / Artifacts:** read-only check of `results/phase2/ppi_unified_all.csv`. Its `mc_mean` column is already the ranking-recovery target the review asked for: Spearman between the estimated per-config $r_{\mathrm{hum}}$ vector and the full-pool vector (`src/mcaudit/ppi_meta.py`, `simulate_ppi_budgets`). No new run.
+- **Finding:** under this target, a few human labels do not recover the metric ranking on summarization, and PPI++ adds little over human-only anywhere:
+  - SummEval, n = 100: proxy-only 0.846 (Llama-3.1-8B) / 0.916 (Qwen2.5-7B) vs. human-only 0.610 / 0.634 vs. PPI++ 0.615 / 0.615.
+  - SEAHORSE VI, n = 100: proxy-only 0.588–0.758 vs. human-only 0.501–0.514 vs. PPI++ 0.504–0.514.
+  - MOCHA, n = 100: human-only 0.788–0.829 vs. PPI++ 0.794–0.841 (gain ≤ 0.012); BLEURT proxy-only 0.730.
+  - At n = 20, human-only and PPI++ are 0.15–0.29 on summarization.
+  - This contradicts the current §7 message ("a few human labels help when the proxy is good") under the paper's own ranking focus. The RMSE target hides it.
+- **Not covered:** the 5-judge table (`x8_table17_api_ppi.csv`) does not store this score; `scripts/run_x8_x9_api_ppi.py` would need a CPU rerun to add it.
+- **AI Usage Disclosure:** AI (Claude Code) located the column in code and tabulated it; interpretation pending the team.
+- **Verification:** values printed directly from the CSV with pandas. **Pending human review.**
