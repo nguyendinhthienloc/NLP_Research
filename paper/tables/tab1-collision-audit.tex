@@ -9,24 +9,13 @@
 Generator & \shortstack{Coll.\\(\%)} & $\MCall$ & \shortstack{Row-drop\\(coll.\ rows)} & $\Delta_{\mathrm{row}}$ & \shortstack{$\MCfilt$\\(clean refs)} & $\Delta_{\mathrm{filt}}$ & \shortstack{$\MCinter$\\(134 refs)} \\
 \midrule
 Qwen3-30B zs & 58.8 & \textbf{0.872} & 0.632 & $-$0.240$^*$ & 0.541 & $-$0.331$^*$ & 0.508$^*$ \\
- & & {\scriptsize [0.739, 0.916]} & {\scriptsize [0.491, 0.766]} & {\scriptsize [$-$0.321, $-$0.119]} & {\scriptsize [0.436, 0.639]} & {\scriptsize [$-$0.407, $-$0.212]} & {\scriptsize [0.402, 0.643]} \\
-\addlinespace[0.5pt]
 Qwen3-30B fs & \textbf{59.7} & 0.731 & \textbf{0.782} & $+$0.051 & \textbf{0.807} & $+$0.076 & \textbf{0.740} \\
- & & {\scriptsize [0.640, 0.817]} & {\scriptsize [0.683, 0.845]} & {\scriptsize [$-$0.022, $+$0.108]} & {\scriptsize [0.689, 0.878]} & {\scriptsize [$-$0.072, $+$0.176]} & {\scriptsize [0.483, 0.840]} \\
-\addlinespace[0.5pt]
 Llama 3.3 70B fs & 17.8 & 0.678 & 0.704 & $+$0.026 & 0.730 & $+$0.051 & 0.534 \\
- & & {\scriptsize [0.531, 0.795]} & {\scriptsize [0.583, 0.820]} & {\scriptsize [$-$0.007, $+$0.085]} & {\scriptsize [0.589, 0.829]} & {\scriptsize [$-$0.002, $+$0.101]} & {\scriptsize [0.429, 0.732]} \\
-\addlinespace[0.5pt]
 Llama 3.3 70B zs & 20.1 & 0.486 & 0.513 & $+$0.027 & 0.499 & $+$0.013 & 0.461 \\
- & & {\scriptsize [0.394, 0.584]} & {\scriptsize [0.407, 0.606]} & {\scriptsize [$-$0.016, $+$0.055]} & {\scriptsize [0.367, 0.582]} & {\scriptsize [$-$0.077, $+$0.038]} & {\scriptsize [0.307, 0.561]} \\
-\addlinespace[0.5pt]
 Llama 4 Scout fs & 41.2 & 0.302 & 0.240 & $-$0.062 & 0.257 & $-$0.044 & 0.403 \\
- & & {\scriptsize [0.195, 0.464]} & {\scriptsize [0.137, 0.408]} & {\scriptsize [$-$0.155, $+$0.021]} & {\scriptsize [0.144, 0.447]} & {\scriptsize [$-$0.157, $+$0.083]} & {\scriptsize [0.161, 0.568]} \\
-\addlinespace[0.5pt]
 Llama 4 Scout zs & 42.1 & 0.211 & 0.194 & $-$0.017 & 0.270 & $+$0.060 & 0.403 \\
- & & {\scriptsize [0.066, 0.311]} & {\scriptsize [0.026, 0.308]} & {\scriptsize [$-$0.099, $+$0.054]} & {\scriptsize [0.074, 0.410]} & {\scriptsize [$-$0.077, $+$0.164]} & {\scriptsize [0.143, 0.599]} \\
 \bottomrule
 \end{tabular}
-\caption{Collision audit on MOCHA (1{,}436 references, 28 metric configurations) under a unified paired 95\% bootstrap ($B=1{,}000$, resampling synthetic references and human source units jointly). \textbf{Row-drop} removes every perturbation row in a collision group, keeping each reference's other rows (Appendix~\ref{app:collisions}); $\MCfilt$ drops colliding references per generator; $\MCinter$ uses the 134 shared collision-free references. $\Delta$: variant minus $\MCall$ ($^*$: 95\% paired CI excludes 0). Only Qwen3-30B zs changes reliably across all three variants; the other five generators sit within resampling noise.}
+\caption{Collision audit on MOCHA (1{,}436 references, 28 metric configurations; point estimates). \textbf{Row-drop} removes every perturbation row in a collision group, keeping each reference's other rows (Appendix~\ref{app:collisions}); $\MCfilt$ drops colliding references per generator; $\MCinter$ uses the 134 shared collision-free references. $\Delta$: variant minus $\MCall$ ($^*$: unified paired 95\% bootstrap CI excludes 0, $B=1{,}000$, resampling synthetic references and human source units jointly; intervals not shown). Only Qwen3-30B zs changes reliably across all three variants; the other five generators sit within resampling noise.}
 \label{tab:collision-audit}
 \end{table*}

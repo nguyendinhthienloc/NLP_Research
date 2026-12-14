@@ -3,20 +3,20 @@
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lcccccc@{}}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
- & \multicolumn{4}{c}{MOCHA (28 configs, 7 metric families)} & \multicolumn{2}{c}{RoSE (12 configs, 3 families)} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-7}
-Generator & $\MCall$ & LOFO range (driver) & No QE & \shortstack{Two-level 95\% CI\\(refs + families)} & \shortstack{Pooled\\LOFO range} & \shortstack{Stratified\\LOFO range} \\
+ & \multicolumn{3}{c}{MOCHA (28 configs, 7 metric families)} & \multicolumn{2}{c}{RoSE (12 configs, 3 families)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Generator & $\MCall$ & LOFO range (driver) & No QE & \shortstack{Pooled\\LOFO range} & \shortstack{Stratified\\LOFO range} \\
 \midrule
-Qwen3-30B zs & 0.872 & [0.811, 0.910] (COMET) & 0.857 & [0.562, 0.954] & [$-$0.095, 0.476] & [0.571, 0.881] \\
-Qwen3-30B fs & 0.731 & [0.577, 0.825] (BLEU) & 0.700 & [0.297, 0.939] & [0.333, 0.548] & [0.833, 0.976] \\
-Llama 3.3 70B fs & 0.678 & [0.515, 0.753] (COMET) & 0.641 & [0.157, 0.911] & [0.571, 0.619] & [0.333, 0.500] \\
-Llama 3.3 70B zs & 0.486 & [0.197, 0.719] (COMET) & 0.427 & [$-$0.314, 0.878] & [0.429, 0.643] & [0.167, 0.500] \\
-Llama 4 Scout fs & 0.302 & [0.157, 0.708] (BLEU) & 0.221 & [$-$0.284, 0.850] & [0.786, 1.000] & [0.524, 0.762] \\
-Llama 4 Scout zs & 0.211 & [0.070, 0.637] (BLEU) & 0.120 & [$-$0.419, 0.782] & [0.738, 0.833] & [0.762, 1.000] \\
+Qwen3-30B zs & 0.872 & [0.811, 0.910] (COMET) & 0.857 & [$-$0.095, 0.476] & [0.571, 0.881] \\
+Qwen3-30B fs & 0.731 & [0.577, 0.825] (BLEU) & 0.700 & [0.333, 0.548] & [0.833, 0.976] \\
+Llama 3.3 70B fs & 0.678 & [0.515, 0.753] (COMET) & 0.641 & [0.571, 0.619] & [0.333, 0.500] \\
+Llama 3.3 70B zs & 0.486 & [0.197, 0.719] (COMET) & 0.427 & [0.429, 0.643] & [0.167, 0.500] \\
+Llama 4 Scout fs & 0.302 & [0.157, 0.708] (BLEU) & 0.221 & [0.786, 1.000] & [0.524, 0.762] \\
+Llama 4 Scout zs & 0.211 & [0.070, 0.637] (BLEU) & 0.120 & [0.738, 0.833] & [0.762, 1.000] \\
 \bottomrule
 \end{tabular}
-\caption{Metric-suite sensitivity via leave-one-family-out (LOFO) and two-level bootstrap ($B=1{,}000$, resampling references, human units, and metric families jointly). On MOCHA, dropping a single family swings pooled MC by up to 0.567 (Llama 4 Scout zs) and drops Qwen3-30B fs from rank 2 to rank 6 without BLEU; dropping reference-free \texttt{wmt20-comet-qe-da} ($\rhum=0.015$) shifts MCs slightly downward without altering rankings. On RoSE ($\rhum\in[0.466, 0.705]$), stratified LOFO is narrower than pooled LOFO for Qwen3-30B zs (0.310 vs.\ 0.571).}
+\caption{Metric-suite sensitivity via leave-one-family-out (LOFO). On MOCHA, dropping a single family swings pooled MC by up to 0.567 (Llama 4 Scout zs) and drops Qwen3-30B fs from rank 2 to rank 6 without BLEU; dropping reference-free \texttt{wmt20-comet-qe-da} ($\rhum=0.015$) shifts MCs slightly downward without altering rankings. On RoSE ($\rhum\in[0.466, 0.705]$), stratified LOFO is narrower than pooled LOFO for Qwen3-30B zs (0.310 vs.\ 0.571).}
 \label{tab:app-lofo}
 \end{table*}

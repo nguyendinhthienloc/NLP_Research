@@ -4,10 +4,10 @@ Synthetic meta-evaluation validates natural language generation (NLG) metrics wi
 Yet MC tests neither whether requested severity is realized in the text nor whether pooling reflects within-reference sensitivity.
 Auditing released sets from one protocol alongside four comparison benchmarks, we find that MC is not monotone in label quality.
 First, byte-identical perturbations with conflicting severity labels (collisions) affect 14.3--76.1\% of short-text QA references (MOCHA, CUS-QA), driven more by the generator than by answer length.
-Dropping every colliding row reliably lowers MC for only 1 of 6 MOCHA generators (Qwen3-30B zs: 0.872 to 0.632, $\Delta$ 95\% CI [$-0.321$, $-0.119$]), and keeping the highest-level copy of each shared text removes even that drop.
+Dropping every colliding row reliably lowers MC for only 1 of 6 MOCHA generators (Qwen3-30B zs: 0.872 to 0.632), and keeping the highest-level copy of each shared text removes even that drop.
 In exploratory score-level injections, forward adjacent collapses ($\ell{\to}\ell{+}1$) raise median MC on 5 of 6 generators while reverse collapses lower all 6; injecting the real collision patterns without an assumed direction moves it by only \pxMixMin{} to \pxMixMax{}.
 Second, at 0--1\% collisions on RoSE summarization, switching from pooled to reference-stratified correlation moves Qwen3-30B zs from 0.091 to 0.825 while reliably lowering two generators, flipping the top generator; all decreases persist with a matched human side.
-These fixed-suite intervals understate uncertainty: leaving out one metric family swings MC by up to 0.567, and when metric families are resampled only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts excludes zero.
+These fixed-suite tests understate uncertainty: leaving out one metric family swings MC by up to 0.567, and when metric families are resampled only \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts excludes zero.
 Finally, a power-tuned PPI++-style calibration estimator (100 human labels) cuts RMSE 16.7--28.2\% on MOCHA across five open-weight judges but gives no reliable gain on summarization with 7B--8B judges and under-covers.
 Agreement with human rankings is not sufficient evidence of benchmark validity.
 \end{abstract}

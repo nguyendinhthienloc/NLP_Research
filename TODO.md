@@ -7,10 +7,22 @@ The old completed checklist (X1–X12) is in git history (commit `2276bd5` and e
 
 ---
 
+## 0. Loc's comments (Dec 14) — decide these first
+
+They change the scope of §1, §3 and §5 below. Items marked *on hold* wait for these decisions.
+
+- [ ] 👥 **Rewrite the motivation** with anh Lộc's help. The Dec 14 version is a draft again.
+- [ ] 👥 **Is the API run (Exp B) needed?** Decide before the Dec 16 freeze: if it is dropped, do not freeze its pre-registration (§1) and skip §3.
+- [ ] 👥 **Generalize another way:** cover more AI tasks, not only QA and summarization. Check first which released synthetic benchmarks with human ratings cover other tasks (e.g. DHP, already audited).
+- [ ] 🤖 **Find more related work for the Introduction** (synthetic meta-evaluation, perturbation benchmarks, validity of LLM-as-a-judge). Add only verified entries to `paper/custom.bib`.
+- [ ] 🤖 **Survey fixes for LLM-as-a-judge** (what methods suit it, and which ones our audit could recommend).
+- [ ] 👥 **Possibly drop the Vietnamese dataset** (SEAHORSE VI, §8 and its appendix; the intro also names Vietnamese).
+- [x] 👥 **Confidence intervals: drop** (anh Cao Hoang Loc, Dec 14). *Done in the paper, Dec 14:* printed 95% CIs removed from text, tables and Figure 1; the `*` marks (CI excludes 0) stay. Not changed: injection bands (Fig. 2/3, Table D), PPI coverage, the report and the slides.
+
 ## 1. Before Wednesday, Dec 16 (seminar + protocol freeze)
 
-- [ ] 👥 **Team meeting:** approve the Exp B pre-registration; choose Claude Opus 5.5 or Fable 5.2.
-- [ ] 👤 **Freeze Exp B:** copy `docs/expb_prereg_draft.md` (from the "Marker" line) into `docs/protocol.md` and commit. The run script refuses paid calls until this is done.
+- [ ] 👥 **Team meeting:** decide the §0 items; if Exp B stays, approve its pre-registration and choose Claude Opus 5.5 or Fable 5.2.
+- [ ] 👤 *(on hold: §0 API decision)* **Freeze Exp B:** copy `docs/expb_prereg_draft.md` (from the "Marker" line) into `docs/protocol.md` and commit. The run script refuses paid calls until this is done.
 - [ ] 👤 **Rehearse the slides** with `slides/script.md` (about 14 min).
 - [ ] 👤 **Ask the teacher** the three questions on slide 18 (models, decoding, priorities).
 - [ ] 👤 **Prepare a Q&A answer:** "Is this only one protocol's problem?" (DHP and Dual-Perspective have ≤ 1% collisions; the problem appears where generators produce short outputs, and MC would not catch it anywhere; Exp B tests other generators).
@@ -24,7 +36,7 @@ The old completed checklist (X1–X12) is in git history (commit `2276bd5` and e
 - [ ] 🤖 Compute agreement (κ) and the tally; fill the `\tbd` in the paper's appendix.
 - [ ] 👤 Keep the answer keys local (the repo is public; they are git-ignored).
 
-## 3. Exp B: frontier-model API run
+## 3. Exp B: frontier-model API run *(on hold: §0 API decision)*
 
 - [ ] 👤 Add `ANTHROPIC_API_KEY` and `GEMINI_API_KEY` to `.env`.
 - [ ] 👤 Run the dry run, then the 42-call cost pilot (about $0.18, at most $1.84).
@@ -34,7 +46,7 @@ The old completed checklist (X1–X12) is in git history (commit `2276bd5` and e
 ## 4. Course report (`report/`)
 
 - [ ] 👤 Add full names and student IDs.
-- [x] 👤 Rewrite the motivation paragraph in your own words. *(done Dec 14; in the report and the paper)*
+- [ ] 👥 Rewrite the motivation paragraph with anh Lộc (see §0). *(Dec 14 draft is in the report and the paper)*
 - [ ] 👤 Read it end to end; check every claim against the results.
 - [ ] 👤 Check the course deadline and upload code and data to Drive (links are in §9).
 
@@ -46,12 +58,12 @@ The old completed checklist (X1–X12) is in git history (commit `2276bd5` and e
 - [ ] 👥 **Decide §7:** rewrite it around the ranking-recovery finding, or cut it to one paragraph.
 - [ ] 🤖 If §7 stays: rerun `run_x8_x9_api_ppi.py` to add the ranking score for the 5 judges.
 - [ ] 🤖 Optional: CUS-QA ceiling check (do the 12 lexical metrics rank alike?).
-- [ ] 🤖 Optional: cluster-aware test for the ICC p-values (or just drop them).
+- [ ] 🤖 ~~Optional: cluster-aware test for the ICC p-values~~ Drop the ICC p-values (CI decision, §0).
 
 ### Writing
 
 - [ ] 👥 **Reframe** title, abstract and intro around "MC misses broken labels" (owner D signs off).
-- [x] 👤 **Write a better motivation.** *(done Dec 14; owner D to sign off)*
+- [ ] 👥 **Write a better motivation** with anh Lộc (see §0). *(Dec 14 draft in the intro)*
 - [ ] 🤖 Cut the abstract to ≤ 200 words and ≤ 8 numbers (now 280 words).
 - [ ] 🤖 Remove the top-3-overlap argument for Strat-MC (after the simulation).
 - [ ] 🤖 Fix the remaining overclaims: "flipping the top generator", "confirmed", "confirms", "vanish completely", "severe".

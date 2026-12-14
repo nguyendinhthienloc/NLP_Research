@@ -218,14 +218,14 @@ Figure~\ref{fig:offsets} shows the empirical reference-offset stress test ($R = 
 \end{figure}
 
 \subsection{Unified Bootstrap Convention}
-All main-text intervals (Tables~\ref{tab:collision-audit}--\ref{tab:aggregation} and Figure~\ref{fig:teaser}) use one unified paired 95\% percentile bootstrap ($B=1{,}000$, seed 20261205) resampling synthetic references and human source units jointly across all six generators.
-Two-level bootstrap intervals (Table~\ref{tab:app-lofo}, seed 202612142) additionally resample the 7 MOCHA metric families with replacement (requiring $\ge 2$ distinct families per draw).
+All main-text significance marks (Tables~\ref{tab:collision-audit}--\ref{tab:aggregation}) use one unified paired 95\% percentile bootstrap ($B=1{,}000$, seed 20261205) resampling synthetic references and human source units jointly across all six generators; intervals are not printed.
+Two-level bootstrap tests (Table~\ref{tab:app-twolevel-deltas}) additionally resample the 7 MOCHA metric families with replacement (requiring $\ge 2$ distinct families per draw).
 
 \section{Extended Results and Metric-Suite Sensitivity}
 \label{app:extended}
 
 \paragraph{Metric-suite sensitivity (LOFO and two-level CIs).}
-Table~\ref{tab:app-lofo} reports leave-one-family-out (LOFO) ranges on MOCHA (28 configs, 7 families) and RoSE (12 configs, 3 families), sensitivity to removing \texttt{wmt20-comet-qe-da} ($\rhum=0.015$), and two-level (reference $+$ family) 95\% CIs.
+Table~\ref{tab:app-lofo} reports leave-one-family-out (LOFO) ranges on MOCHA (28 configs, 7 families) and RoSE (12 configs, 3 families), sensitivity to removing \texttt{wmt20-comet-qe-da} ($\rhum=0.015$).
 Table~\ref{tab:app-twolevel-deltas} applies the same two-level resampling to the headline contrasts themselves: only \pxNTwoSurvive{} of \pxNTwoTot{} keeps a CI excluding 0, although LOFO keeps the sign for \pxNLofoSameSign{} of \pxNTwoTot{}.
 
 \input{tables/tabK-twolevel-deltas}
@@ -234,8 +234,8 @@ Complete per-configuration MOCHA correlations (28 configurations $\times$ 6 gene
 \input{tables/tabF-lofo}
 
 \paragraph{Factorial ablation, Family-MC, and adapted baselines.}
-Table~\ref{tab:app-2x2} crosses collision weighting and stratification on MOCHA (point estimates; for \GenQwen{} zs, unified 95\% CIs are [0.739, 0.916], [0.435, 0.637], [0.588, 0.831], and [0.530, 0.759]).
-Table~\ref{tab:app-family} reports coarse 7-family $\FamMC$ (interval widths 0.04--0.54) and adapted within-reference baselines $\DHPRW$ (mean paired effect size over 15 level pairs) and $\DualRW$ (adjacent-level ordering accuracy).
+Table~\ref{tab:app-2x2} crosses collision weighting and stratification on MOCHA (point estimates).
+Table~\ref{tab:app-family} reports coarse 7-family $\FamMC$ and adapted within-reference baselines $\DHPRW$ (mean paired effect size over 15 level pairs) and $\DualRW$ (adjacent-level ordering accuracy).
 On RoSE, $\SRWMC$ spans 0.483--0.937, $\DHPRW$ 0.790--0.902, and $\DualRW$ 0.795--0.958; on Czech CUS-QA, ranges are 0.895--0.944, 0.902--0.930, and 0.895--0.972.
 
 \begin{table}[t]
@@ -264,14 +264,14 @@ Generator & Pooled & RW-MC & Strat-MC & Strat-RW-MC \\
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Generator & Family-MC & Family-MC$_{\mathrm{RW}}$ [95\% CI] & Family-MC$_{\mathrm{Strat}}$ [95\% CI] & \DHPRW{} / \DualRW{} \\
+Generator & Family-MC & Family-MC$_{\mathrm{RW}}$ & Family-MC$_{\mathrm{Strat}}$ & \DHPRW{} / \DualRW{} \\
 \midrule
-\GenQwen{} zs & 0.821 & 0.321 [0.321, 0.464] & 0.571 [0.429, 0.643] & 0.769 / 0.590 \\
-\GenQwen{} fs & 1.000 & 0.893 [0.750, 0.893] & 0.750 [0.643, 0.857] & 0.800 / 0.679 \\
-\GenLlama{} fs & 0.643 & 0.786 [0.464, 0.857] & 0.821 [0.643, 0.857] & 0.774 / 0.685 \\
-\GenLlama{} zs & 0.357 & 0.357 [0.321, 0.357] & 0.643 [0.250, 0.786] & 0.778 / 0.552 \\
-\GenScout{} fs & 0.393 & 0.429 [0.321, 0.750] & 0.571 [0.571, 0.786] & 0.767 / 0.463 \\
-\GenScout{} zs & 0.179 & 0.179 [0.036, 0.536] & 0.679 [0.536, 0.714] & 0.736 / 0.167 \\
+\GenQwen{} zs & 0.821 & 0.321 & 0.571 & 0.769 / 0.590 \\
+\GenQwen{} fs & 1.000 & 0.893 & 0.750 & 0.800 / 0.679 \\
+\GenLlama{} fs & 0.643 & 0.786 & 0.821 & 0.774 / 0.685 \\
+\GenLlama{} zs & 0.357 & 0.357 & 0.643 & 0.778 / 0.552 \\
+\GenScout{} fs & 0.393 & 0.429 & 0.571 & 0.767 / 0.463 \\
+\GenScout{} zs & 0.179 & 0.179 & 0.679 & 0.736 / 0.167 \\
 \bottomrule
 \end{tabular}
 \caption{Family-level meta-correlation (7 families) and adapted DHP and Dual-Perspective baselines on MOCHA.}

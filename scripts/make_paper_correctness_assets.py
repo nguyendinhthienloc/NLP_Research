@@ -128,21 +128,21 @@ def main() -> int:
         r"\centering",
         r"\footnotesize",
         r"\setlength{\tabcolsep}{2.5pt}",
-        r"\begin{tabular}{@{}llccc@{}}",
+        r"\begin{tabular}{@{}llcc@{}}",
         r"\toprule",
-        r"Data & Contrast & $\Delta$ & \shortstack{Two-level\\95\% CI} & \shortstack{LOFO\\range} \\",
+        r"Data & Contrast & $\Delta$ & \shortstack{LOFO\\range} \\",
         r"\midrule",
     ]
     for _, r in sd.iterrows():
         con = r"row-drop $-$ all" if r.contrast == "rowdrop_minus_all" else r"strat. $-$ pooled"
         star = "$^*$" if bool(r.twolevel_excl0) else ""
         lines.append(
-            f"{r.dataset} {LABEL[r.set]} & {con} & {sg(r.delta)}{star} & {ci(r.twolevel_lo, r.twolevel_hi)} & {ci(r.lofo_min, r.lofo_max)} \\\\"
+            f"{r.dataset} {LABEL[r.set]} & {con} & {sg(r.delta)}{star} & {ci(r.lofo_min, r.lofo_max)} \\\\"
         )
     lines += [
         r"\bottomrule",
         r"\end{tabular}",
-        r"\caption{Headline contrasts when the metric suite is also uncertain. The two-level bootstrap ($B=1{,}000$, seed 202612143) resamples references and metric families (MOCHA also human source units; RoSE keeps the released per-configuration $\rhum$ fixed). LOFO range: contrast after leaving out each metric family. $^*$: two-level CI excludes 0. Fixed-suite CIs are in Tables~\ref{tab:collision-audit} and~\ref{tab:aggregation}.}",
+        r"\caption{Headline contrasts when the metric suite is also uncertain. The two-level bootstrap ($B=1{,}000$, seed 202612143) resamples references and metric families (MOCHA also human source units; RoSE keeps the released per-configuration $\rhum$ fixed). LOFO range: contrast after leaving out each metric family. $^*$: two-level 95\% CI excludes 0 (intervals not shown).}",
         r"\label{tab:app-twolevel-deltas}",
         r"\end{table}",
     ]
@@ -157,7 +157,7 @@ def main() -> int:
         r"\setlength{\tabcolsep}{2pt}",
         r"\begin{tabular}{@{}lccc@{}}",
         r"\toprule",
-        r"Generator & \shortstack{Row-drop\\$\Delta$ [95\% CI]} & \shortstack{Keep lowest\\$\Delta$ [95\% CI]} & \shortstack{Keep highest\\$\Delta$ [95\% CI]} \\",
+        r"Generator & \shortstack{Row-drop\\$\Delta$} & \shortstack{Keep lowest\\$\Delta$} & \shortstack{Keep highest\\$\Delta$} \\",
         r"\midrule",
     ]
     rv = rv.set_index(["set", "variant"])
@@ -166,12 +166,12 @@ def main() -> int:
         for v in ("rowdrop", "keep_low", "keep_high"):
             r = rv.loc[(st, v)]
             star = "$^*$" if bool(r.delta_excl0) else ""
-            cells.append(f"{sg(r.delta)}{star} {{\\scriptsize {ci(r.delta_lo, r.delta_hi)}}}")
+            cells.append(f"{sg(r.delta)}{star}")
         lines.append(f"{lab} & " + " & ".join(cells) + r" \\")
     lines += [
         r"\bottomrule",
         r"\end{tabular}",
-        r"\caption{Which label the shared text keeps changes the row-drop result (MOCHA, unified paired bootstrap as in Table~\ref{tab:collision-audit}, $B=1{,}000$, seed 20261205). Row-drop removes every member of each collision group; keep lowest (highest) keeps one row per group, labelled with the group's lowest (highest) requested level. $\Delta$ = variant $-$ $\MCall$; $^*$: 95\% CI excludes 0.}",
+        r"\caption{Which label the shared text keeps changes the row-drop result (MOCHA, unified paired bootstrap as in Table~\ref{tab:collision-audit}, $B=1{,}000$, seed 20261205). Row-drop removes every member of each collision group; keep lowest (highest) keeps one row per group, labelled with the group's lowest (highest) requested level. $\Delta$ = variant $-$ $\MCall$; $^*$: 95\% CI excludes 0 (intervals not shown).}",
         r"\label{tab:app-keepone}",
         r"\end{table}",
     ]

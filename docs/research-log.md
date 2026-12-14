@@ -506,3 +506,33 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **What happened / Artifacts:** the user wrote a motivation draft (writing exercise); AI critiqued it and, at the user's request, finished it in the user's voice. Inserted into `report/main.tex` and `paper/sections/01-introduction.tex` (replacing the old opening). Collision range comes from new macros `\pxCollMin`/`\pxCollMax` (`scripts/make_paper_correctness_assets.py`); the report uses `\NCollMin`/`\NCollMax`. To keep the paper within 8 pages, cut the $\MCinter$ Scout tie parenthetical (§4.2), the 1--3 word clause in the intro (kept in §4.1), and shortened the intro injection sentence.
 - **AI Usage Disclosure:** language polishing and completion of an author-written draft; content and voice approved by the author in chat.
 - **Verification:** both PDFs build with 0 undefined references; report sections 1–9 end on page 4; paper main text ends on page 8. Owner D has not signed off on the paper intro. **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / Pivot (pending): Loc's comments on scope
+
+- **What happened / Artifacts:** Loc gave eight comments on the project. Recorded as §0 of `TODO.md`; the motivation items there are unticked again. No paper, data or code changed.
+  1. Rewrite the motivation again; anh Lộc will help.
+  2. Reconsider whether the API run (Exp B) is needed.
+  3. Generalize the study another way.
+  4. For example, cover more AI tasks, not only QA and summarization.
+  5. Find more related work for the Introduction.
+  6. Look at which solutions suit LLM-as-a-judge.
+  7. Possibly drop the Vietnamese dataset.
+  8. Reconsider whether CIs are needed, since the samples are large. **Decided:** anh Cao Hoang Loc said to drop them.
+- **Rationale & Alternatives:** items 1–7 are open and go to the team before the Dec 16 freeze. Item 8 is decided, but its scope is not: some claims rest on CIs whose width does not shrink with the number of references (metric-family resampling over a few families; "reliably lowers 1 of 6 generators"; Exp B HB1 is a Wilson lower bound at n = 150). The team should list which CIs go before any text changes.
+- **AI Usage Disclosure:** AI (Claude Code) recorded the comments in `TODO.md`, this log and `docs/plan.md`, and noted which claims depend on CIs. The comments and the CI decision are human.
+- **Verification:** bookkeeping only. **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: printed 95% CIs removed from the paper
+
+- **What happened / Artifacts:** at the user's request (following anh Cao Hoang Loc's decision to drop CIs), the paper no longer prints confidence intervals. No result was recomputed; all point estimates are unchanged.
+  - Generators changed: `scripts/generate_revision_paper_assets.py` (Table 1 CI rows removed; Table 2 caption brackets removed; Table F two-level CI column removed) and `scripts/make_paper_correctness_assets.py` (Table K two-level CI column and Table L CI brackets removed). Tables 1, 2, F, K, L regenerated (`tabC-length-law.tex` was also rewritten with only line-ending changes and was restored).
+  - Hand edits: abstract, §3, §4, §5, Appendix (bootstrap convention, family table, 2×2 note), `paper/figures/fig1-teaser.tex` (whiskers removed) and `fig1-caption.tex`.
+  - Kept: the `*` marks and the words "reliably"/"excludes 0", now explained as "95% CI excludes 0 (intervals not shown)"; §3 states this convention. Also kept: injection simulation bands (Fig. 2, Fig. 3, Table D, Appendix list), PPI interval coverage (§7, Table 4, Fig. 4), LOFO ranges, the §6 recommendation to report CIs, and the pre-specified H2 equivalence wording (Table A).
+  - Not changed: `report/` and `slides/`.
+- **Rationale & Alternatives:** removing only the printed intervals keeps the evidence behind the "reliable change" claims. Rejected for now: removing the significance marks and "reliably" claims too, which would leave the 1-of-6 and RoSE claims without support. Revisit if the team wants all CI-based statements gone.
+- **AI Usage Disclosure:** AI (Claude Code) made the script and text edits and rebuilt the PDF; the decision is human.
+- **Verification:** `latexmk` build OK, 0 undefined references; 22 pages; main text and the start of Limitations on page 8 (was 9; Table 1 is shorter). Figure 1 checked visually. **Pending human review** (section owners).
