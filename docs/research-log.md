@@ -730,3 +730,21 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** Raising the axis limit keeps the bars at the same scale and only adds headroom for labels. Rejected: removing the value labels (they carry the reported numbers).
 - **AI Usage Disclosure:** AI (Claude Code) edited the slide source and rebuilt with latexmk. The human directed the change.
 - **Verification:** latexmk rebuild: 20 pages; slides 12 and 13 rendered at 200 dpi and checked visually. **Pending human review.**
+
+---
+
+### 2026-12-14 — AI-Assisted: potluck and apples-vs-oranges analogies in Loc's script
+
+- **What happened / Artifacts:** `slides/script.md`, Loc's part only (slides 13): added a "potluck" analogy after the ecological-fallacy explanation of pooled MC vs Strat-MC, and an "apples and oranges" analogy after the metric-suite discussion (comparing MC across metric suites; the 0.567 swing). Slide 13 timing raised from ~75 s to ~105 s; Loc's total ~7 min 30 s; speaking total 16 min 00 s. Slides, paper and numbers unchanged.
+- **Rationale & Alternatives:** The analogies explain the two points the audience most often misreads (pooling vs within-reference comparison; metric-suite dependence), in plain words as the script style requires. Rejected: putting them on the slides (the user asked for the script only).
+- **AI Usage Disclosure:** AI (Claude Code) wrote the analogy text and the timing changes from the existing script. The human directed the content.
+- **Verification:** Read against the slide 13 claims in the script (0.091 → 0.825 pooled vs Strat-MC; the 0.567 max swing). **Pending human review** (Loc).
+
+---
+
+### 2026-12-14 — AI-Assisted: "diacritic" wording on the future-work slide; script terms
+
+- **What happened / Artifacts:** `slides/slides.tex` (future-work slide 17/19): "Tone-mark and kinship damage" → "Diacritic (tone-mark) and kinship-term damage". `slides/script.md`: added *Diacritic* and *Kinship term* to the cheat sheet (first explained at slide 17) and explained both terms in Tuan's future-work sentence.
+- **Rationale & Alternatives:** Tone marks are diacritics; the term makes the planned error type precise. Rejected: changing the wording of the SEAHORSE slides (not asked).
+- **AI Usage Disclosure:** AI (Claude Code) edited the slide and script text and rebuilt the deck. The human directed the change.
+- **Verification:** latexmk rebuild: 20 pages; slide 17/19 rendered and checked (text fits). **Pending human review.**
