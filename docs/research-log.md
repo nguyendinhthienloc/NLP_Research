@@ -652,3 +652,12 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** The experiments audit LLM-generated evaluation data and validate classic metrics; LLM judges appear only in §7. Framing the paper as LLM-as-a-judge would promise judge results the paper does not have. Alternative kept open: add LLM judges to the MC metric suite, which would allow a "metrics and LLM judges" claim.
 - **AI Usage Disclosure:** AI (Claude Code) made the text edits, fetched BibTeX, and edited the sheet through the user's Chrome. The decision and the name came from the user.
 - **Verification:** paper 21 pages, 0 undefined references, Conclusion ends on page 8; slides 20 pages, no new overfull boxes (22 before and after); report 5 pages; the changed slides and report title page were checked visually. Earlier log entries that mention "LLM-as-a-judge" are left as they were (append-only). **Pending human review.**
+
+---
+
+### 2026-12-14 — Decision / AI-Assisted: paper retitled
+
+- **What happened / Artifacts:** `paper/main.tex` title changed from *"Agreement Is Not Validity: Label Collisions and Aggregation Distort Synthetic Meta-Evaluation"* to *"Agreement Is Not Validity: Label Collisions and Aggregation Mislead Synthetic Data Evaluation"*. `docs/plan.md` Decision Log row for the problem rename updated.
+- **Rationale & Alternatives:** Follows the rename of the main problem to synthetic data evaluation (previous entry); the user asked to change the title. "Mislead" instead of "Distort": collisions and pooling make the evaluation of the synthetic data (MC) give a misleading verdict. Rejected: a title without the two findings (e.g. "...: Synthetic Data Evaluation for NLG Meta-Evaluation").
+- **AI Usage Disclosure:** AI (Claude Code) proposed the wording and edited the file; the decision to retitle came from the user.
+- **Verification:** paper builds, 21 pages, 0 undefined references; title shown on page 1. Older notes and log entries keep the old title (history). **Pending human review** of the wording.
