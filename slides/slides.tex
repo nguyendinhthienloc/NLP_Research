@@ -368,14 +368,14 @@
     \begin{column}{0.46\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[slide, ybar, width=\linewidth, height=0.66\textheight, ymin=0, ymax=0.62,
+        \begin{axis}[slide, ybar, width=\linewidth, height=0.58\textheight, ymin=0, ymax=0.62,
             bar width=19pt, enlarge x limits=0.45,
             symbolic x coords={mean,rho}, xtick={mean,rho},
             xticklabels={Mean ROUGE-1 score, Correlation with humans},
             xticklabel style={text width=2.8cm, align=center}, area legend,
             title={SEAHORSE VI: 4,887 Vietnamese summaries},
             nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3},
-            legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.2)}, anchor=north, legend columns=1}, legend cell align=left,
+            legend style={font=\scriptsize, draw=none, fill=none, at={(0.5,-0.32)}, anchor=north, legend columns=1}, legend cell align=left,
             ytick={0,0.2,0.4,0.6}, ymajorgrids]
           \addplot[fill=cGrey!70, draw=none] coordinates {(mean,\NViAscii) (rho,\NViRhoAscii)};
           \addplot[fill=mLightBrown, draw=none] coordinates {(mean,\NViAccent) (rho,\NViRhoAccent)};
@@ -528,19 +528,19 @@
   \begin{tabular}{@{}c@{\hspace{0.6em}}L{0.93\textwidth}@{}}
     \faBalanceScale & \textbf{Baseline:} pooled MC of Eigler et al., reproduced exactly on the released data.\\[1pt]
     \faTools & \textbf{Tools:} our \texttt{mcaudit} package, \texttt{sacrebleu}, \texttt{rouge-score}, BERTScore, BLEURT, COMET.\\[1pt]
-    \faMicrochip & \textbf{Compute:} no new text generated; metrics on a local RTX 5060; \NAgpuRuns{} runs of \NAgpuModels{} open-weight
-      LLM judges on one A100-40GB (4-bit / MXFP4, $\approx$1 GPU hour), the rest on a T4; \$0 API spend so far.\\
+    \faMicrochip & \textbf{Compute:} no new text generated; metrics on local RTX 5060 ($\approx$1.5\,h); \NAgpuRuns{} runs of \NAgpuModels{} open-weight
+      LLM judges on Colab cloud A100-40GB ($\approx$1.0\,h, 4-bit/MXFP4), 4 summary runs on T4 ($\approx$1.5\,h); \$0 API.\\
   \end{tabular}
 \end{frame}
 
 % ---------------------------------------------------------------- 13. Prelim results I
 \begin{frame}{5b. Preliminary results I: removing collisions moves MC either way}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.53\textwidth}
+    \begin{column}{0.51\textwidth}
       \centering
       \begin{tikzpicture}
-        \begin{axis}[slide, gens, width=\linewidth, height=0.56\textheight, xmin=-0.36, xmax=0.14,
-            xlabel={$\Delta$MC = colliding rows dropped $-$ all rows},
+        \begin{axis}[slide, gens, width=\linewidth, height=0.55\textheight, xmin=-0.36, xmax=0.14,
+            xlabel={$\Delta$MC (row-drop $-$ all rows)},
             title={MOCHA: change in MC, with 95\% paired CI}, xmajorgrids,
             xtick={-0.3,-0.2,-0.1,0,0.1},
             xticklabel style={/pgf/number format/.cd, fixed, precision=1}]
@@ -560,7 +560,7 @@
       {\footnotesize Only \textbf{\NNRowExcl{} of 6} generators changes beyond noise.}\\[1pt]
       {\tiny $^{*}$ 95\% paired CI excludes 0.}
     \end{column}
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.44\textwidth}
       \centering
       \begin{tikzpicture}
         \begin{axis}[slide, ybar, width=\linewidth, height=0.50\textheight, ymin=0,
@@ -581,7 +581,7 @@
   \end{columns}
   \vspace{0.5em}
   \begin{alertblock}{Takeaway}
-    \vspace{0.35em}\small MC is \textbf{not monotone} in label quality: worse labels can raise it, lower it, or leave it unchanged.
+    \vspace{0.35em}\small MC is \textbf{not monotone} in label quality: worse labels can raise, lower, or barely move it.
   \end{alertblock}
 \end{frame}
 
@@ -647,37 +647,29 @@
 
 % ---------------------------------------------------------------- 15. Experiment plan
 \begin{frame}{6. Experimental \& evaluation plan}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \footnotesize\textbf{What we measure, and why}\\[0.3em]
-      \scriptsize
-      \renewcommand{\arraystretch}{1.3}
-      \begin{tabular}{@{}c@{\hspace{0.5em}}L{0.42\linewidth}L{0.44\linewidth}@{}}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \footnotesize\textbf{What we measure}\\[0.4em]
+      \footnotesize
+      \renewcommand{\arraystretch}{1.45}
+      \begin{tabular}{@{}c@{\hspace{0.7em}}L{0.85\linewidth}@{}}
         \toprule
-        & Measure & Question it answers \\
+        & Evaluation measure \\
         \midrule
-        \faClone & Exact / near-duplicate rate & Are labels realized in the text? \\
-        \faBalanceScale & MC, row-drop, Strat-MC, paired 95\% CIs & Agreement under other assumptions \\
-        \faLayerGroup & Leave-one-family-out, two-level CIs & Does the metric suite decide? \\
-        \faUserFriends & RMSE \& CI coverage (PPI) & What are a few human labels worth? \\
-        \faHandshake & Human agreement ($\kappa$) & Do people see the same errors? \\
+        \faClone & Exact \& near-duplicate rate \\
+        \faBalanceScale & MC, row-drop, Strat-MC, 95\% CIs \\
+        \faLayerGroup & Leave-one-family-out, two-level CIs \\
+        \faUserFriends & RMSE \& CI coverage (PPI++) \\
+        \faHandshake & Human agreement ($\kappa$) \\
         \bottomrule
-      \end{tabular}\\[0.4em]
-      \textbf{Compared:} baseline pooled MC vs.\ our estimators; released vs.\ frontier generators.
+      \end{tabular}
     \end{column}
-    \begin{column}{0.51\textwidth}
-      \footnotesize\textbf{Remaining experiments}\\[0.3em]
+    \begin{column}{0.47\textwidth}
       \begin{tikzpicture}[x=1cm, y=1cm]
-        \node[exp=mLightBrown] (e1) at (0.75,0) {\textbf{Frontier generators.} Claude + Gemini regenerate 300 MOCHA refs,
-          baseline vs.\ \textbf{anti-collision} prompt. Pre-registered: collisions persist ($\ge$10\%, lower CI bound);
-          the new prompt \mbox{lowers} them. $\le$ \$50.};
-        \node[exp=cBlue] (e2) at ($(e1.south west)+(0,-0.5)$) {\textbf{Human check.} Two annotators label 50 near-duplicate pairs
-          (same severity or not) $\to$ agreement $\kappa$.};
-        \node[exp=cGood] (e3) at ($(e2.south west)+(0,-0.5)$) {\textbf{Known-truth simulation.} Plant a metric ranking + reference
-          offsets; which estimator \mbox{recovers} it?};
-        \node[ic=mLightBrown] at ($(e1.north west)+(-0.45,-0.05)$) {\faRocket};
-        \node[ic=cBlue] at ($(e2.north west)+(-0.45,-0.05)$) {\faUserCheck};
-        \node[ic=cGood] at ($(e3.north west)+(-0.45,-0.05)$) {\faFlask};
+        \node[exp=mDarkTeal, text width=5.6cm] (c1) at (0,0) {\faBalanceScale~\textbf{Compared}\\[3pt]
+          Baseline pooled MC vs.\ row-drop, keep-one, Strat-MC, and PPI++.};
+        \node[exp=cBlue, text width=5.6cm] (c2) at ($(c1.south west)+(0,-0.55)$) {\faUserCheck~\textbf{Remaining check}\\[3pt]
+          \textbf{Human check:} two annotators label 50 near-duplicate pairs (same severity or not) $\to$ agreement $\kappa$.};
       \end{tikzpicture}
     \end{column}
   \end{columns}
@@ -691,7 +683,7 @@
         xmode=log, xtick={20,50,100,200}, xticklabels={20,50,100,200}, ymin=0, ymax=0.21,
         ytick={0,0.1,0.2}, yticklabel style={/pgf/number format/.cd, fixed, precision=1},
         xlabel={$n$ human labels}, ylabel={RMSE}, grid=major,
-        title={Strong proxy ($\rho$ = \NPpiRhoMocha)\\MOCHA, BLEURT}, title style={align=center},
+        title={Strong proxy ($\rho$ = \NPpiRhoMocha)\\Data: MOCHA $\cdot$ Proxy: BLEURT}, title style={align=center},
         legend to name=ppileg, legend columns=3, legend style={font=\scriptsize, draw=none, column sep=8pt}]
       \addplot[cGrey, dashed, line width=1.1pt, mark=square*, mark size=1.6pt] table[x=n,y=human_only] {generated/ppi_mocha.dat};
       \addplot[mLightBrown, line width=1.3pt, mark=*, mark size=1.8pt] table[x=n,y=ppipp] {generated/ppi_mocha.dat};
@@ -702,14 +694,14 @@
         xmode=log, xtick={20,50,100,200}, xticklabels={20,50,100,200}, ymin=0, ymax=0.21,
         ytick={0,0.1,0.2}, yticklabel style={/pgf/number format/.cd, fixed, precision=1},
         xlabel={$n$ human labels}, grid=major,
-        title={Weak proxy ($\rho$ = \NPpiRhoSea)\\SEAHORSE VI, Llama-3.1-8B judge}, title style={align=center}]
+        title={Weak proxy ($\rho$ = \NPpiRhoSea)\\Data: SEAHORSE VI $\cdot$ Proxy: Llama-3.1-8B}, title style={align=center}]
       \addplot[cGrey, dashed, line width=1.1pt, mark=square*, mark size=1.6pt] table[x=n,y=human_only] {generated/ppi_sea.dat};
       \addplot[mLightBrown, line width=1.3pt, mark=*, mark size=1.8pt] table[x=n,y=ppipp] {generated/ppi_sea.dat};
       \addplot[cBlue, densely dotted, line width=1.1pt] table[x=n,y=proxy_only] {generated/ppi_sea.dat};
     \end{axis}
   \end{tikzpicture}\\[-2pt]
   \pgfplotslegendfromname{ppileg}\\[0.15em]
-  {\tiny $\rho$ = proxy--human Spearman correlation. RMSE of the estimated per-metric human correlation.}\\[0.25em]
+  {\tiny $\rho$ = proxy--human Spearman correlation. 5 open-weight judges run on Colab cloud GPUs: A100 ($\approx$1.0\,h, \NAgpuRuns{} runs) + T4 ($\approx$1.5\,h); \$0 API spend.}\\[0.25em]
   \stat{cGood}{\NPpiMochaMin--\NPpiMochaMax\%}{less error on MOCHA, BLEURT / COMET proxy}\hfill
   \stat{cGood}{\NPpiJudgeMin--\NPpiJudgeMax\%}{less error on MOCHA, 5 judge families ($n$ = 100)}\hfill
   \stat{cGrey}{$\le$\NPpiSumMax\%}{less error on summarization (SummEval, SEAHORSE VI)}\hfill
@@ -722,25 +714,22 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.56\textwidth}
       \footnotesize
-      \textcolor{cBlue}{\faChartBar}~\textbf{Quantitative}: one test per assumption {\tiny\color{gray}(paper section)}
-      \begin{itemize}\setlength\itemsep{0pt}\scriptsize
-        \item \textbf{Labels:} collision rate, by generator \& length {\tiny\color{gray}§4.1}
-        \item \textbf{MC:} row-drop, filtering, keep-lowest / keep-highest {\tiny\color{gray}§4.2}
-        \item \textbf{Pooling:} pooled vs.\ Strat-MC, and what drives the gap {\tiny\color{gray}§5}
-        \item \textbf{Suite:} drop one metric family; resample families {\tiny\color{gray}§4.2}
-        \item \textbf{Injections} (exploratory): collapse, swap, copy {\tiny\color{gray}§4.3}
-        \item \textbf{Calibration:} error \& coverage vs.\ $n$ human labels {\tiny\color{gray}§7}
+      \textcolor{cBlue}{\faChartBar}~\textbf{Quantitative}: one test per assumption {\tiny\color{gray}(paper §)}
+      \begin{itemize}\setlength\itemsep{1.5pt}\scriptsize
+        \item \textbf{Labels \& MC:} collisions {\tiny\color{gray}§4.1}; row-drop, keep-one, injections {\tiny\color{gray}§4.2--4.3}
+        \item \textbf{Pooling:} pooled vs.\ Strat-MC \& ref variance {\tiny\color{gray}§5}
+        \item \textbf{Suite:} leave-one-family-out \& resampling {\tiny\color{gray}§4.2}
+        \item \textbf{Calibration:} PPI++ error \& CI coverage {\tiny\color{gray}§7}
       \end{itemize}
-      \vspace{0.2em}
-      \textcolor{mLightBrown}{\faMicroscope}~\textbf{Qualitative}: read the cases behind the numbers
-      \begin{itemize}\setlength\itemsep{0pt}\scriptsize
-        \item Which levels collide (heat map $\to$)
-        \item Level 0 copies the reference (\rpVerbatimQZ{} refs, Qwen3-30B zs)
-        \item Pooled and Strat-MC pick different best metrics
-        \item One-word answers: two levels may truly coincide
+      \vspace{0.4em}
+      \textcolor{mLightBrown}{\faMicroscope}~\textbf{Qualitative}: cases behind the numbers
+      \begin{itemize}\setlength\itemsep{1.5pt}\scriptsize
+        \item Colliding levels (heat map $\to$) \& one-word cases
+        \item Level 0 copies (\rpVerbatimQZ{} refs, Qwen3-30B zs)
+        \item Best-metric flips (pooled vs.\ Strat-MC)
       \end{itemize}
-      \vspace{0.2em}
-      \textcolor{cGood}{\faCheckCircle}~\textbf{Rule:} report every generator, every null result, every pre-specified hypothesis.
+      \vspace{0.4em}
+      \textcolor{cGood}{\faCheckCircle}~\textbf{Rule:} report all generators, null results, \& hypotheses.
     \end{column}
     \begin{column}{0.42\textwidth}
       \centering
@@ -775,7 +764,7 @@
         \node[ic=mLightBrown] at (0,0) {\faRocket};
         \node[fw] at (0.55,0) {{\footnotesize\textbf{Frontier-model run (paid API)}}\\
           Claude Opus 5.5 / Gemini 4 Carbon regenerate 300 MOCHA refs, original vs.\ \textbf{anti-collision} prompt:
-          do collisions survive in today's strongest models? Pre-registered; $\le$ \$50.};
+          do collisions survive in today's strongest models? Pre-registered.};
         \node[ic=cGood] at (0,-2.25) {\faLanguage};
         \node[fw] at (0.55,-2.25) {{\footnotesize\textbf{Vietnamese synthetic benchmark}}\\
           Diacritic (tone-mark) and kinship-term damage, checked by native speakers.};

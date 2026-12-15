@@ -757,3 +757,208 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** Adds space without moving content above; `\mbox` keeps the words whole. Rejected: shrinking the font (hurts readability).
 - **AI Usage Disclosure:** AI (Claude Code) edited the slide source and rebuilt with latexmk. The human directed the change.
 - **Verification:** latexmk rebuild: 20 pages; slides 12, 13 and 14 rendered at 150 dpi and checked: text fits, no hyphen breaks on those words. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: added Colab LLM-judge run details to Loc's slide 15 script
+
+- **What happened / Artifacts:** `slides/script.md` (Slide 15 / 6b, Loc's part): added a short paragraph explaining that all five open-weight LLM judges were run on Google Colab at zero API cost—the 7B and 8B summary judges (including the Llama-3.1-8B SEAHORSE VI run shown on the right) on a Colab T4, and the remaining 11 runs (all five judges on MOCHA plus the 20B–27B models on summaries) in 4-bit on a Colab A100 in 36 minutes of inference (~1 GPU hour total). Updated Slide 15 timing from ~70 s to ~80 s (Loc ~7 min 40 s; total speaking time 16 min 10 s). Slides, paper, and numbers unchanged.
+- **Rationale & Alternatives:** Slide 11 briefly summarizes total compute, while Slide 15 presents the LLM-judge PPI++ results; mentioning the Colab T4 and A100 runs directly on Slide 15 connects the results to how the team ran them. Rejected: editing `slides/slides.tex` (user requested the presentation script only).
+- **AI Usage Disclosure:** AI agent drafted the script addition and updated timings from verified repo artifacts (`results/revised_x/x7_judges/gpu_run_metadata.csv`, `slides/generated/rev_numbers.tex`, `docs/research-log.md`); the human directed the change.
+- **Verification:** Cross-checked run counts (11 A100 runs, 5 judge families, 36 min logged inference, T4 origin of the 4 7B/8B summary runs) against `results/revised_x/x7_judges/gpu_run_metadata.csv`, `slides/generated/rev_numbers.tex`, and `docs/research-log.md`. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-15 — AI-Assisted: fixed slide 8 legend spacing and added cloud GPU hours to slides 11 and 15
+
+- **What happened / Artifacts:** `slides/slides.tex` rebuilt to `slides/build/slides.pdf` (20 pages):
+  - Slide 8 (4b, Vietnamese data): lowered bar-chart height (`0.66\textheight` → `0.58\textheight`) and shifted legend anchor (`at={(0.5,-0.2)}` → `at={(0.5,-0.32)}`) so the two-line x-tick label "Correlation with humans" no longer touches the legend.
+  - Slide 11 (5, Method): updated the Compute row to include local RTX 5060 ($\approx$1.5 h) and Colab cloud GPU hours (11 runs on Colab cloud A100-40GB $\approx$1.0 h, 4 summary runs on T4 $\approx$1.5 h; \$0 API), fitting cleanly on two lines.
+  - Slide 15 (6b, Calibration): added the Colab cloud GPU summary (`A100 (~1.0 h, 11 runs) + T4 (~1.5 h); $0 API spend`) to the single-line caption above the four stat boxes.
+- **Rationale & Alternatives:** Resolves the visual crowding on slide 8 reported by the user and brings the slide deck in line with the verified compute disclosure in `paper/sections/12-appendix.tex` and Loc's updated slide 15 script. Rejected: adding a new box or extra lines on slide 15 (would risk crowding the four stat tiles).
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex`, rebuilt with `latexmk`, and visually inspected rendered PNGs at 180 dpi; the human directed the changes.
+- **Verification:** `latexmk` exit 0 (20 pages); rendered pages 9 (slide 8/19), 12 (slide 11/19), and 16 (slide 15/19) inspected visually: clean spacing, zero overlap, no orphan lines. Compute numbers cross-checked against `paper/sections/12-appendix.tex` and `results/revised_x/x7_judges/gpu_run_metadata.csv`. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: rewrote Loc's slide 15 script in plain language without repeating slide text
+
+- **What happened / Artifacts:** `slides/script.md` (Slide 15 / 6b, Loc's part): rewrote the speaker script to clearly explain the purpose of Stage II, which datasets are used (MOCHA, SummEval, SEAHORSE Vietnamese) and that they already contain full human ratings, how the subsampling experiment works (hiding most labels, keeping *n* = 20–200, repeating 200 times), what a proxy is (learned metrics + 5 open-weight LLM judges run on Google Colab), and how PPI++ combines human labels with a proxy while avoiding reading back numbers already printed on the slide. Slides and numbers unchanged.
+- **Rationale & Alternatives:** Keeps the spoken delivery simple, intuitive, and complementary to the visual slide rather than reciting stat tiles verbatim.
+- **AI Usage Disclosure:** AI agent drafted the rewritten script text; the structure and requirements were specified by the user.
+- **Verification:** Checked against `slides/slides.tex` (slide 15 / 6b) to confirm no contradiction and no verbatim repetition of slide stat tiles. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-15 — AI-Assisted: tightened Loc's slide 14 script and added plain-English PPI explanation
+
+- **What happened / Artifacts:** `slides/script.md` (Slide 14 / 6, Loc's part): replaced the row-by-row recitation of the slide's table and experiment cards with a concise, plain-English script (~60 s) that explains what **PPI** stands for (**Prediction-Powered Inference**) and how it works, and frames the three remaining experiments around the open questions they answer without repeating slide numbers. Slides and numbers unchanged.
+- **Rationale & Alternatives:** Matches the non-repetitive, plain-language style requested for slide 15 and introduces PPI cleanly before slide 15's results.
+- **AI Usage Disclosure:** AI agent drafted the revised script text per user request.
+- **Verification:** Cross-checked against `slides/slides.tex` (slide 14 / 6) and `slides/script.md` (slide 15 / 6b) for continuity. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-15 — AI-Assisted: expanded metric-suite CI explanation in Loc's slide 13 script
+
+- **What happened / Artifacts:** `slides/script.md` (Slide 13 / 5c, Loc's part): expanded the right-panel explanation so the audience understands what the CI widths (`0.18–0.27` vs `0.39–1.20`), `0.567` drop-one swing, and `1/7` surviving contrasts mean—specifically noting that the positive correlation scale is only 1.0 wide, so a CI width of 1.20 spans from "no link" to "strong agreement", showing that with only 7 metric families voting, a single MC score is too noisy to trust. Updated Slide 13 timing (`~105 s` → `~115 s`; Loc `~7 min 50 s`; total `16 min 20 s`). Slides and numbers unchanged.
+- **Rationale & Alternatives:** Makes the statistical takeaway of wide two-level CIs immediately intuitive to a non-specialist audience.
+- **AI Usage Disclosure:** AI agent drafted the expanded explanation per user request; all numbers match `slides/generated/rev_numbers.tex`.
+- **Verification:** Cross-checked numbers (`0.18–0.27`, `0.39–1.20`, `0.567`, `1/7`) against `slides/slides.tex` (slide 13 / 5c) and `slides/generated/rev_numbers.tex`. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-15 — AI-Assisted: added XAI comprehensiveness analogy and tightened Loc's slide 11 script
+
+- **What happened / Artifacts:** `slides/script.md` (Slide 11 / 5, Loc's part): added a comparison between the leave-one-family-out suite check and a **comprehensiveness check** in explainable AI faithfulness (removing one piece at a time to see how much the output moves), and tightened the rest of Slide 11 to avoid repeating details already printed in the boxes and Compute row. Updated Slide 11 timing (`~75 s` → `~70 s`; Loc `~7 min 45 s`; total `16 min 15 s`). Slides and numbers unchanged.
+- **Rationale & Alternatives:** Connects the suite check to a familiar ML/XAI intuition without conflating directionality (in XAI comprehensiveness a large drop validates the rationale; here a large swing warns that MC depends on the metric list).
+- **AI Usage Disclosure:** AI agent drafted the edits per user request.
+- **Verification:** Checked against `slides/slides.tex` (slide 11 / 5) for consistency. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-15 — AI-Assisted: made slide 13 metric-suite script more concise and added BLEU/COMET ablation examples
+
+- **What happened / Artifacts:** `slides/script.md` (Slide 13 / 5c, Loc's part): reframed the right-panel metric-suite check explicitly as an **ablation study** on the 7-family panel, added concrete verified examples from `results/revision/rev2_lofo_suite.csv` (BLEU and COMET are the only two most-influential families across all 12 MOCHA rows: dropping BLEU lifts Scout zs pooled MC `0.21` → `0.64`; dropping COMET lowers Llama 3.3 zs `0.49` → `0.20`), and tightened the CI and apples-vs-oranges sentences. Slides and numbers unchanged.
+- **Rationale & Alternatives:** Makes the metric-suite fragility concrete and beginner-friendly without lengthening the slide's speaking time.
+- **AI Usage Disclosure:** AI agent checked `results/revision/rev2_lofo_suite.csv` and drafted the concise rewrite per user request.
+- **Verification:** Verified `mc_full`, `mc_no_bleu`, `mc_no_comet`, and `most_influential_family` directly against `results/revision/rev2_lofo_suite.csv`. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-15 — AI-Assisted: shrunk slide 13 (removed potluck analogy) and added broken-exam analogy on slide 12
+
+- **What happened / Artifacts:** `slides/script.md` (Loc's part, Slides 12–13):
+  - Slide 12 (5b): trimmed printed-number repetition and added a "broken exam" analogy explaining how mislabeled duplicates can *raise* MC (BLEU drops ~4× faster than COMET, sinking to the bottom where humans already rank it, so rankings agree more by accident).
+  - Slide 13 (5c): removed the potluck analogy and shrunk both panels so the script explains the ecological fallacy, BLEU/COMET ablation, and >1.0 CI width concisely without reading the slide's numbers out loud.
+  - Timing updated: Slide 12 `~80 s` → `~75 s`, Slide 13 `~115 s` → `~80 s` (Loc `~7 min 05 s`; total speaking time `15 min 35 s`). Slides and numbers unchanged.
+- **Rationale & Alternatives:** Matches user's preference to put the everyday analogy on *why duplicates can inflate MC* (Slide 12) and keep Slide 13 short, simple, and non-repetitive.
+- **AI Usage Disclosure:** AI agent drafted the revised script text per user request.
+- **Verification:** Checked against `slides/slides.tex` (slides 12–13) and `results/revision/rev2_lofo_suite.csv`. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-15 — AI-Assisted: removed frontier-generator repetition from slide 14 and removed API budget cap from slides 14 & 17
+
+- **What happened / Artifacts:** `slides/slides.tex` rebuilt to `slides/build/slides.pdf` (20 pages) and `slides/script.md` synced:
+  - Slide 14 (6, Experimental & evaluation plan): removed the duplicated "Frontier generators" card and `released vs. frontier generators` line (since frontier model choice is still open and covered on Slide 17), replacing the top-right card with `Bootstrap & repeats` (`1,000` paired bootstrap draws with fixed seed, metric-family resampling, `200` PPI++ subsampling repeats) under `Protocol & remaining checks`.
+  - Slide 17 (8, Future work) & `slides/script.md` (Slides 14 and 17): removed the `≤ $50` / `50 dollars` API budget mention.
+- **Rationale & Alternatives:** Eliminates the verbatim duplication of the frontier-model run between Slides 14 and 17 and drops the budget figure per user request. Kept the `Known-truth simulation` card on Slide 14 pending user confirmation after flagging that it was never logged in `docs/plan.md` or `docs/protocol.md` (originated as a Dec 14 deferred review-v2 note in `docs/research-log.md`).
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex` and `slides/script.md`, rebuilt with `latexmk`, and visually inspected slides 14 and 17 at 180 dpi; the human directed the changes.
+- **Verification:** `latexmk` exit 0 (20 pages); rendered pages 15 (slide 14/19) and 18 (slide 17/19) inspected visually: clean spacing, zero overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: removed known-truth simulation from slide 14 (human check only)
+
+- **What happened / Artifacts:** `slides/slides.tex` rebuilt to `slides/build/slides.pdf` (20 pages) and `slides/script.md` updated:
+  - Slide 14 (6, Experimental & evaluation plan): removed the `Known-truth simulation` card so the right column concisely shows only `Bootstrap & repeats` (protocol) and `Human check` (the one remaining check).
+  - `slides/script.md`: updated Slide 14 and the Q&A answer to frame frontier generators and a controlled simulation as potential future work rather than committed remaining experiments.
+- **Rationale & Alternatives:** Aligns Slide 14 with logged project decisions (only the 50-pair human check is a pending committed check; frontier generators and simulation are potential future work).
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex` and `slides/script.md`, rebuilt with `latexmk`, and visually checked Slide 14 at 180 dpi; the human directed the change.
+- **Verification:** `latexmk` exit 0 (20 pages); rendered page 15 (slide 14/19) inspected visually: clean, balanced, no overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: removed bootstrap card from slide 14 (human check only)
+
+- **What happened / Artifacts:** `slides/slides.tex` rebuilt to `slides/build/slides.pdf` (20 pages) and `slides/script.md` synced: removed the `Bootstrap & repeats` card from Slide 14 (6, Experimental & evaluation plan) so the right column shows only `Remaining check: Human check`.
+- **Rationale & Alternatives:** Keeps Slide 14 minimal and focused per user request.
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex` and `slides/script.md`, rebuilt with `latexmk`, and checked Slide 14 visually at 180 dpi.
+- **Verification:** `latexmk` exit 0 (20 pages); rendered page 15 (slide 14/19) verified clean with no overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: compacted and balanced slide 14 layout
+
+- **What happened / Artifacts:** `slides/slides.tex` (Slide 14 / 6) rebuilt to `slides/build/slides.pdf` (20 pages): widened the left table column (`0.47` → `0.58\textwidth`) so rows wrap cleanly, vertically centered both columns (`[c]`), and placed `Compared` and `Remaining check: Human check` as two stacked cards in the right column (`0.39\textwidth`).
+- **Rationale & Alternatives:** Eliminates the large empty space on the right after removing the other two cards and fixes the previous `Overfull \vbox` on page 15.
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex`, rebuilt with `latexmk`, and verified page 15 visually at 180 dpi.
+- **Verification:** `latexmk` exit 0 (20 pages, zero `Overfull \vbox` on page 15); rendered page 15 inspected visually: balanced, clean, no overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: made slide 16 (7, result analysis plan) and its script more concise
+
+- **What happened / Artifacts:** `slides/slides.tex` rebuilt to `slides/build/slides.pdf` (20 pages) and `slides/script.md` synced:
+  - Slide 16 (7): tightened Quantitative from 6 to 4 grouped bullets and Qualitative from 4 to 3 bullets, removing the previous `Overfull \vbox` on page 17.
+  - `slides/script.md` (Slide 16 / 7): shortened from ~60 s bullet-by-bullet reading to ~45 s focused on the heatmap, key qualitative examples, and reporting rule.
+- **Rationale & Alternatives:** Improves readability and slide breathing room while keeping every paper section and key finding intact.
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex` and `slides/script.md`, rebuilt with `latexmk`, and verified page 17 visually at 180 dpi.
+- **Verification:** `latexmk` exit 0 (20 pages, zero `Overfull \vbox` on page 17); rendered page 17 inspected visually: clean, balanced, no overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: clarified dataset vs proxy labels on slide 15 (6b) plot titles
+
+- **What happened / Artifacts:** `slides/slides.tex` (Slide 15 / 6b) rebuilt to `slides/build/slides.pdf` (20 pages): updated the two plot titles from `MOCHA, BLEURT` and `SEAHORSE VI, Llama-3.1-8B judge` to `Data: MOCHA · Proxy: BLEURT` and `Data: SEAHORSE VI · Proxy: Llama-3.1-8B`.
+- **Rationale & Alternatives:** Prevents readers from mistaking the proxy metric/model for a second dataset.
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex`, rebuilt with `latexmk`, and verified page 16 visually at 180 dpi.
+- **Verification:** `latexmk` exit 0 (20 pages); rendered page 16 inspected visually: crisp alignment, no overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: further shortened slide 16 bullet wording (script kept unchanged)
+
+- **What happened / Artifacts:** `slides/slides.tex` (Slide 16 / 7) rebuilt to `slides/build/slides.pdf` (20 pages): tightened bullet wording in the left column so almost every bullet fits on a single line; `slides/script.md` for Slide 16 left untouched per user request.
+- **Rationale & Alternatives:** Makes Slide 16 faster to scan while keeping the fuller spoken explanation in `slides/script.md`.
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex`, rebuilt with `latexmk`, and checked page 17 visually at 180 dpi.
+- **Verification:** `latexmk` exit 0 (20 pages, zero `Overfull \vbox` on page 17); rendered page 17 verified clean. **Pending human review.**
+
+
+---
+
+### 2026-12-15 — AI-Assisted: shortened slide 13 (5c) script to Stats-1 beginner level
+
+- **What happened / Artifacts:** `slides/script.md` (5c / Slide 13, Loc's part): shortened from `~105 s` to `~65 s` (Loc total `~6 min 35 s`, deck total `15 min 05 s`), removing the potluck analogy, jargon (*ecological fallacy*, *two-level resampling*), and printed-decimal recitation, and explaining pooling, 7-family metric ablation (BLEU/COMET), and the >1.0 confidence interval width using only Stats 1 concepts (correlation, average, error bars / 95% CI). Slides and numbers unchanged.
+- **Rationale & Alternatives:** Makes Slide 13 accessible to an audience with introductory statistics only while keeping it concise.
+- **AI Usage Disclosure:** AI agent drafted the simplified script per user request.
+- **Verification:** Checked against `slides/slides.tex` (slide 13 / 5c) and `results/revision/rev2_lofo_suite.csv`. **Pending human review** (Loc).
+
+
+---
+
+### 2026-12-16 — AI-Assisted: fixed slide 12 center spacing and single-line Takeaway
+
+- **What happened / Artifacts:** `slides/slides.tex` (Slide 12 / 5b) rebuilt to `slides/build/slides.pdf` (20 pages): widened the center gutter (`0.53` + `0.45` → `0.51` + `0.44\textwidth`), shortened the left x-axis label to `ΔMC (row-drop − all rows)`, and tightened the Takeaway wording (`...raise, lower, or barely move it.`) so it fits cleanly on one line.
+- **Rationale & Alternatives:** Resolves the tight middle gap and 1-word orphan wrap on the Takeaway line reported by the user.
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex`, rebuilt with `latexmk`, and verified page 13 visually at 180 dpi.
+- **Verification:** `latexmk` exit 0 (20 pages); rendered page 13 inspected visually: clean middle gutter, single-line Takeaway, no overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-16 — AI-Assisted: removed "Question it answers" column on slide 14
+
+- **What happened / Artifacts:** `slides/slides.tex` (Slide 14 / 6) rebuilt to `slides/build/slides.pdf` (20 pages): removed the `Question it answers` column from the left table (`What we measure`, 5 single-line rows at `\footnotesize`) and widened the right-column cards (`text width=5.6cm`) for balanced spacing and zero hyphenation.
+- **Rationale & Alternatives:** Avoids a "reading off the slide" effect by keeping only the concise measure names on screen while the speaker explains why each is measured.
+- **AI Usage Disclosure:** AI agent edited `slides/slides.tex`, rebuilt with `latexmk`, and verified page 15 visually at 180 dpi.
+- **Verification:** `latexmk` exit 0 (20 pages, zero warnings on page 15); rendered page 15 inspected visually: clean, balanced, no overlap. **Pending human review.**
+
+
+---
+
+### 2026-12-16 — AI-Assisted: added low-budget simulation framing to slide 15 (6b) script and reordered slide headings
+
+- **What happened / Artifacts:** `slides/script.md`:
+  - Reordered all 18 slide headings so the section label precedes the slide number (e.g., `## 5c (Slide 13)`).
+  - Updated Slide 15 (6b) to explicitly explain that we **simulate** a realistic low-budget future situation by hiding almost all human labels in MOCHA, SummEval, and SEAHORSE VI, keeping only *n* = 20–200, and checking against the full-dataset truth (with the five Colab LLM judges noted).
+  - Updated Slide 16 heading to `## 7 (Slide 16) — Result analysis: summary` (note: renaming the matching frame title in `slides/slides.tex` was blocked by a Windows user-mapped file lock and left unchanged for this commit).
+- **Rationale & Alternatives:** Clarifies where the human labels come from and why subsampling is used in Stage II.
+- **AI Usage Disclosure:** AI agent drafted the script updates per user request.
+- **Verification:** Checked against `slides/slides.tex` (slides 13–16) and `results/revised_x/todo_h_ppi_28cells.csv`. **Pending human review** (Loc).
