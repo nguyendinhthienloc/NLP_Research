@@ -1,5 +1,19 @@
 # TODO
 
+## Team proposal · 2026-12-17 · Verify and repair synthetic benchmarks
+
+**Can we restore a meaningful quality difference when two requested severity levels produce the same answer?** Keep the paper focused on three contributions. Show where labels fail, explain why ranking agreement can miss those failures, then test a repair pipeline. The third contribution would replace PPI++ in the main text if the evidence supports it. Team review is pending.
+
+- [ ] **Start with cached outputs.** Reuse MOCHA answers and scores for unchanged items. Keep the Colab judge outputs, PPI++ results and Vietnamese experiments. Existing judge scores on real outputs cannot verify new synthetic pairs.
+- [ ] **Build the pipeline.** Generate answers, flag duplicates, then ask an independent verifier to compare randomized answers against the source without seeing their requested levels. Retry failed comparisons with a targeted factual edit. Recheck the result and allow fewer levels when a meaningful distinction is impossible. Log every attempt, rejection and cost.
+- [ ] **Agree on the test before new runs.** Set aside unseen sources. Fix the human rubric, decision criteria, budgets and stopping rule. Compare original generation, a distinct-wording prompt, random retry, verification alone and targeted repair at matched cost. Keep the tested metrics out of the verifier.
+- [ ] **Validate with blinded readers.** Count confirmed quality differences per 100 original attempts, including failures. Report ties, coverage, cost and whether selected metrics agree better with held-out human ratings. Report all settings, including negative results.
+- [ ] **Choose the paper after evaluation.** Promote repair only if readers confirm a meaningful gain over simple retries at comparable cost and the downstream metric-selection results support the claim. Otherwise lead with the reliability audit and report the repair outcome. Preserve H1–H3, deviations and PPI++ undercoverage in the appendix. Keep aggregation and suite sensitivity as diagnostics.
+
+This proposal leaves the current protocol and the hold on paid generation unchanged. See the [decision log](docs/plan.md#decision-log) and [research log](docs/research-log.md).
+
+---
+
 Last updated: 2026-12-14 · Branch: `paper-correctness-pass-2026-12-14`
 The old completed checklist (X1–X12) is in git history (commit `2276bd5` and earlier).
 
