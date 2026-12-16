@@ -5,6 +5,42 @@
 % Based on Hoang Loc's suggested Introduction (2026-12-14). Claims narrowed to match Sections 4--7
 % (see notes/lit/llm-judge-lit-review-2026-12-14.md, Sec. 4). Adapted with AI assistance; pending human review.
 % 2026-12-14: reframed around synthetic data evaluation (main problem); LLM-as-a-judge is context.
+
+% 2026-12-16: outline placeholder requested by Hoang Loc (motivation: problems of prior methods ->
+% what our contributions solve, fully/partly/little). Draft hints come from the current text of
+% Sections 1 and 4--7; every [TBD] slot is a human decision. Delete the block once the prose is rewritten.
+\begin{outlineph}{Motivation: problems of prior methods $\rightarrow$ what our contributions solve}
+\textbf{One-sentence gap (write it first):} \tbd{e.g., ``Synthetic meta-evaluation is trusted on one agreement score (MC), but MC never checks the two assumptions it rests on.''}
+
+\smallskip
+\textbf{For each prior approach fill:} (a) what it does; (b) its problem, with evidence (our section or a citation); (c) which of our contributions (C1/C2/C3) addresses it; (d) how much: \emph{fully / partly / little}, and why.
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+  \item \textbf{P1. Human-annotated meta-evaluation} (e.g., \citealp{fabbri-etal-2021-summeval,liu-etal-2023-revisiting,chen-etal-2020-mocha}).
+    (b) Costly; scarce for many tasks and languages.
+    (c) Not our target; C3 tests how far a small human budget goes.
+    (d) \tbd{fully/partly/little + reason}.
+  \item \textbf{P2. Synthetic degradation benchmarks validated by MC} \citep{sai-etal-2021-perturbation,eigler-etal-2026-meta-judge,wang-etal-2025-dhp,hu-etal-2025-dual}.
+    (b) MC does not check A1 (label validity): identical texts can carry conflicting severity labels (Section~\ref{sec:noise}).
+    (c) C1 (shows collisions and that MC barely tracks them) + C2 (collision / near-duplicate / row-drop audits).
+    (d) \tbd{fully/partly/little + reason; note we detect, not repair, bad labels}.
+  \item \textbf{P3. Pooled correlation as the estimand} (grouping matters: \citealp{deutsch-etal-2022-examining,gao-etal-2025-analyzing}).
+    (b) Never studied for synthetic degradation; pooling rewards cross-reference offsets, not within-reference sensitivity (A2; Section~\ref{sec:aggregation}).
+    (c) C1 (pooled vs.\ stratified reverses conclusions) + C2 ($\SMC$).
+    (d) \tbd{fully/partly/little + reason}.
+  \item \textbf{P4. A fixed metric suite behind one MC number.}
+    (b) MC moves when one metric family is left out (Section~\ref{sec:aggregation}).
+    (c) C1 (fragility) + C2 (LOFO, family resampling).
+    (d) \tbd{fully/partly/little + reason}.
+  \item \textbf{P5. Human-grounded correction} (PPI / PPI++; \citealp{angelopoulos-etal-2023-ppi,angelopoulos-etal-2024-ppipp}).
+    (b) Not tested for synthetic meta-evaluation with a small human budget and open-weight judges.
+    (c) C3 (Section~\ref{sec:calibration}).
+    (d) \tbd{fully/partly/little + reason; helps on MOCHA, not on summarization with 7B--8B judges, intervals under-cover}.
+\end{itemize}
+\textbf{What we do NOT solve (state it honestly):} \tbd{e.g., no new generator or repair method; Stage I checks falsify, they do not certify validity; one synthetic protocol audited (see Limitations)}.
+
+\textbf{Check:} every P$_i$ maps to at least one C$_j$; every C$_j$ answers at least one P$_i$; claims match Sections~\ref{sec:noise}--\ref{sec:calibration}.
+\end{outlineph}
+
 Large language models (LLMs) increasingly generate the data that NLP is trained and evaluated on, replacing costly human annotation \citep{long-etal-2024-llms}, but what such data loses in validity is only beginning to be studied \citep{gill-etal-2025-lost}.
 The question is sharpest when synthetic data is used to validate evaluators: automatic metrics and LLM judges now carry natural language generation (NLG) evaluation, with LLM-based evaluation appearing in more NLG papers than human evaluation in 2025 \citep{yang-etal-2026-measuring}, and agreement with human judgments is evidence of validity, not proof \citep{xiao-etal-2023-evaluating-evaluation}.
 

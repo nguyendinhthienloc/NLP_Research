@@ -2,6 +2,43 @@
 \section{An Assumption-Aware Audit Protocol}
 \label{sec:reliable}
 
+% 2026-12-16: outline placeholder requested by Hoang Loc (proposed method: each main module, what it
+% does, why it is designed this way). Hints come from Sections 3--7 and the appendix; [TBD] slots are
+% the owner's to fill. Delete the block once the prose is rewritten.
+\begin{outlineph}{Proposed method: modules and design reasons}
+\textbf{Pipeline in one line:} \tbd{Input: synthetic benchmark (references $\times$ severity levels $\times$ generated texts), metric suite, human-derived ranking; optional small human sample. Output: audit report that says which assumption (A1/A2) fails and how much MC moves.}
+
+\textbf{Figure:} \tbd{pipeline diagram? Stage I (no new labels): M1$\rightarrow$M2$\rightarrow$M3$\rightarrow$M4; Stage II: M5.}
+
+\smallskip
+\textbf{For each module fill:} Goal (which assumption); Input $\rightarrow$ Output; Design choice; \emph{Why this design}; Alternatives rejected and why; Evidence (section/table).
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+  \item \textbf{M1. Label integrity audit (A1).} Exact collisions, near-duplicates ($\ge 0.90$), length strata, sampled manual inspection.
+    Why: \tbd{collisions are a cheap, exact falsification of A1; near-duplicates catch what exact matching misses; length strata separate short-text effects}.
+    Rejected: \tbd{e.g., LLM verification of every severity label (cost, circularity)?}
+    Evidence: Section~\ref{subsec:labels}, Appendix~\ref{app:collisions}.
+  \item \textbf{M2. Row-drop and keep-one sensitivity.} Report $\MCrow$ and keep-lowest/keep-highest beside $\MCall$.
+    Why: \tbd{bounds how much collisions can move MC; hard filtering ($\MCfilt$) selects longer references}.
+    Rejected: $\MCfilt$ alone; $\RWMC$ (\tbd{tracks $\MCfilt$, blind to near-duplicates}).
+    Evidence: Section~\ref{subsec:conceal}, Appendix~\ref{app:stats}.
+  \item \textbf{M3. Within-reference estimation, $\SMC$ (A2).} Correlate inside each reference, then aggregate.
+    Why: \tbd{matches the perturbation design (severity levels of the same reference); removes cross-reference offsets; link to Property~1 / monotone invariance}.
+    Rejected: \tbd{pooled $\MCall$; Family-MC? say why}.
+    Evidence: Sections~\ref{subsec:invariance}--\ref{subsec:matched}.
+  \item \textbf{M4. Metric-suite stability.} Leave-one-family-out (LOFO) ranges and family resampling.
+    Why: \tbd{MC is a correlation over $K$ metrics, so the suite is part of the estimand}.
+    Rejected: \tbd{one fixed suite; per-metric reporting only?}
+    Evidence: Section~\ref{subsec:conceal}, Appendix~\ref{app:extended}.
+  \item \textbf{M5. Human-grounded anchoring (Stage II).} \PPIstyle estimator with a small human sample and open-weight judges.
+    Why: \tbd{uses the judge where it agrees with humans, falls back to humans where it does not; power tuning picks the weight}.
+    Rejected: \tbd{human-only estimate (high variance); judge-only (biased)}.
+    Evidence: Section~\ref{sec:calibration}.
+\end{itemize}
+\textbf{Analysis tools, not protocol modules:} \tbd{exploratory score-level and empirical-pattern injections (Section~\ref{subsec:intervention}); say why they stay out of the recommended protocol (need an assumed direction)}.
+
+\textbf{Check:} each module answers one problem from the Introduction outline; no module is described without its ``why''.
+\end{outlineph}
+
 Findings I and II show that a single pooled $\MCall$ conceals invalid labels, aggregation distortion, and metric-suite fragility.
 Before trusting a synthetic benchmark---especially in languages without human ratings---we recommend four checks (Stage I needs no new human labels; Stage II adds a small human sample):
 \begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}

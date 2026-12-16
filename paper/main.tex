@@ -77,6 +77,12 @@
 \newcommand{\tbd}[1]{\textcolor{blue}{[TBD: #1]}}
 % Pending-result placeholder; every use must cite a backlog ID in a nearby comment.
 \newcommand{\tbdv}{\textcolor{blue}{\textsf{?.???}}}
+% Outline placeholder (red, breaks across columns). Added 2026-12-16 for Hoang Loc's request:
+% motivation -> contributions, method modules + design reasons, findings -> field contribution.
+% Fill each slot, turn it into prose, then delete the block. Remove all before submission (grep for outlineph).
+\newenvironment{outlineph}[1]%
+  {\par\medskip\noindent\begingroup\color{red}\small\textbf{[OUTLINE: #1]}\par\nopagebreak}%
+  {\par\noindent\textbf{[END OUTLINE]}\endgroup\par\medskip}
 
 \title{Agreement Is Not Validity:\\
   Label Collisions and Aggregation Mislead Synthetic Data Evaluation}

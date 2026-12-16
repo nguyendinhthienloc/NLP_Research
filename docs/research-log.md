@@ -962,3 +962,25 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives:** Clarifies where the human labels come from and why subsampling is used in Stage II.
 - **AI Usage Disclosure:** AI agent drafted the script updates per user request.
 - **Verification:** Checked against `slides/slides.tex` (slides 13–16) and `results/revised_x/todo_h_ppi_28cells.csv`. **Pending human review** (Loc).
+
+---
+
+### 2026-12-16 — AI-Assisted: checked Introduction citations against the Drive literature-review sheet
+
+- **What happened / Artifacts:** Compared all 18 citation keys in `paper/sections/01-introduction.tex` (incl. the uncommitted P1–P5 outline block) with the 74 papers in the Drive sheet "Papers: Synthetic data evaluation (literature review)", tab `Synthetic data evaluation`. 16 are already in the sheet. Two are not, both added today in outline item P1 (human-annotated meta-evaluation): `fabbri-etal-2021-summeval` (SummEval, TACL 2021) and `liu-etal-2023-revisiting` (RoSE, ACL 2023). Drafted rows #75–#76 in `notes/lit/new_rows_2026-12-16.tsv` (same 10 columns as the sheet). The sheet itself was not edited: no Google Sheets editor connector is available in this session.
+- **Rationale & Alternatives:** Keeps the sheet a complete record of what the paper cites. Group `C. Judges vs human labels` chosen to match row #11 (another human-label summarization meta-evaluation paper).
+- **AI Usage Disclosure:** AI agent did the comparison, metadata lookup and one-line summaries (from abstracts only, not full papers).
+- **Verification:** Titles, authors, venues checked with Semantic Scholar (SummEval DOI 10.1162/tacl_a_00373, TACL vol. 9; RoSE ACL Anthology ID 2023.acl-long.228, DBLP conf/acl). **Pending human review**; rows still to be pasted into the Drive sheet.
+
+---
+
+### 2026-12-16 — AI-Assisted: outline placeholders for motivation, method modules, and findings (reviewer request)
+
+- **What happened / Artifacts:** Per Hoàng Lộc's request (write: motivation = problems of prior methods → what our contributions solve, fully/partly/little; proposed method = each main module and why it is designed that way; findings/insights → contribution to the field), added red outline placeholders directly in LaTeX:
+  - `paper/main.tex`: new `outlineph` environment (red, small, breaks across columns); remove all before submission (`grep outlineph`).
+  - `paper/sections/01-introduction.tex`: motivation outline, prior approaches P1–P5 each mapped to C1/C2/C3 with a `\tbd{fully/partly/little}` slot, plus "what we do NOT solve".
+  - `paper/sections/06-reliable-protocol.tex`: method outline, modules M1–M5 (label integrity, row-drop/keep-one, Strat-MC, LOFO/suite stability, PPI++-style anchoring), each with goal / why / alternatives rejected / evidence slots; injections listed as analysis tools, not protocol modules.
+  - `paper/sections/09-conclusion.tex`: findings outline F1–F4 with insight / field gain / scope slots, overall contribution, open problems.
+- **Rationale & Alternatives:** Placeholders (not finished prose) so section owners (Intro: D; Sec. 6: B; Conclusion: all) make the claim-strength calls. Draft hints are taken from the current text of Sections 1, 4–7 and the appendix; no new numbers were typed (outlines point to sections instead).
+- **AI Usage Disclosure:** AI agent drafted the outline structure and hint text and edited the LaTeX; content decisions (degree of each contribution, design reasons, field claims) are left as `\tbd{}` for humans.
+- **Verification:** Clean build with `lualatex` + `bibtex` (22 pages, 0 undefined references/citations); page 2 checked visually. Note: plain `latexmk` exits 12 here because BibTeX run on `build/main` cannot find `custom.bib`/`acl_natbib.bst` (also happens without these edits); running `bibtex main` inside `build/` with `BIBINPUTS=..` works. **Pending human review.**

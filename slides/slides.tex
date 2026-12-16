@@ -756,38 +756,22 @@
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 18. Future work + advice
-\begin{frame}{8. Future work, and your advice}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.54\textwidth}
-      \begin{tikzpicture}[x=1cm, y=1cm]
-        \node[ic=mLightBrown] at (0,0) {\faRocket};
-        \node[fw] at (0.55,0) {{\footnotesize\textbf{Frontier-model run (paid API)}}\\
-          Claude Opus 5.5 / Gemini 4 Carbon regenerate 300 MOCHA refs, original vs.\ \textbf{anti-collision} prompt:
-          do collisions survive in today's strongest models? Pre-registered.};
-        \node[ic=cGood] at (0,-2.25) {\faLanguage};
-        \node[fw] at (0.55,-2.25) {{\footnotesize\textbf{Vietnamese synthetic benchmark}}\\
-          Diacritic (tone-mark) and kinship-term damage, checked by native speakers.};
-        \node[ic=cBlue] at (0,-3.5) {\faShield*};
-        \node[fw] at (0.55,-3.5) {{\footnotesize\textbf{Generator-quality gate}}\\
-          Audit collisions \emph{before} trusting a synthetic set.};
-        \node[ic=cJudge] at (0,-4.75) {\faCode};
-        \node[fw] at (0.55,-4.75) {{\footnotesize\textbf{More tasks}}\\ Extend the audit to MT and code generation.};
-      \end{tikzpicture}
-    \end{column}
-    \begin{column}{0.43\textwidth}
-      \begin{alertblock}{\faComments~~We would like your advice}
-        \footnotesize
-        \begin{enumerate}\setlength\itemsep{4pt}
-          \item \textbf{Models:} Opus 5.5, the pricier Fable 5.2, or Gemini 4 Carbon?
-                Or an older model that still allows greedy decoding?
-          \item \textbf{Decoding:} flagships cannot turn thinking off or set temperature 0.
-                Is that acceptable?
-          \item \textbf{Priorities:} what should we refine first?
-        \end{enumerate}
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+% ---------------------------------------------------------------- 18. Future work
+\begin{frame}{8. Future work}
+  \begin{tikzpicture}[x=1cm, y=1cm, fw/.append style={text width=11.5cm}]
+    \node[ic=mLightBrown] at (0,0) {\faRocket};
+    \node[fw] at (0.6,0) {{\footnotesize\textbf{Frontier-model run (paid API)}}\\
+      Claude Opus 5.5 / Gemini 4 Carbon regenerate 300 MOCHA refs, original vs.\ \textbf{anti-collision} prompt:
+      do collisions survive in today's strongest models? Pre-registered.};
+    \node[ic=cGood] at (0,-1.55) {\faLanguage};
+    \node[fw] at (0.6,-1.55) {{\footnotesize\textbf{Vietnamese synthetic benchmark}}\\
+      Diacritic (tone-mark) and kinship-term damage, checked by native speakers.};
+    \node[ic=cBlue] at (0,-2.75) {\faShield*};
+    \node[fw] at (0.6,-2.75) {{\footnotesize\textbf{Generator-quality gate}}\\
+      Audit collisions \emph{before} trusting a synthetic set.};
+    \node[ic=cJudge] at (0,-3.95) {\faCode};
+    \node[fw] at (0.6,-3.95) {{\footnotesize\textbf{More tasks}}\\ Extend the audit to MT and code generation.};
+  \end{tikzpicture}
 \end{frame}
 
 % ---------------------------------------------------------------- 19. References I

@@ -2,6 +2,34 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
+% 2026-12-16: outline placeholder requested by Hoang Loc (findings/results/insights -> what they
+% contribute to the field). Numbers stay in Sections 4--7 (generated macros); do not hand-type them here.
+% Delete the block once the prose is rewritten.
+\begin{outlineph}{Findings $\rightarrow$ insights $\rightarrow$ contribution to the field}
+\textbf{For each finding fill:} Result (point to the section; no new numbers); Insight (what it means, one sentence); Field gain (what readers should do differently, and who: benchmark builders, metric developers, practitioners in low-resource languages); Scope (where it holds).
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{2pt}
+  \item \textbf{F1. Collisions are common and generator-driven; MC barely tracks them} (Section~\ref{sec:noise}).
+    Insight: \tbd{MC is not monotone in label quality; high MC is not evidence of valid labels}.
+    Field gain: \tbd{e.g., synthetic benchmark releases should report collision / near-duplicate rates per generator}.
+    Scope: \tbd{short-text QA; one synthetic protocol}.
+  \item \textbf{F2. Pooling distorts within-reference evaluation, even without collisions} (Section~\ref{sec:aggregation}).
+    Insight: \tbd{the estimand, not only the labels, can flip which generator and metric look best}.
+    Field gain: \tbd{report $\SMC$ beside pooled MC for degradation benchmarks}.
+    Scope: \tbd{RoSE summarization; which generators}.
+  \item \textbf{F3. MC is fragile to the metric suite} (Section~\ref{subsec:conceal}).
+    Insight: \tbd{one MC number depends on which metric families are included}.
+    Field gain: \tbd{report LOFO ranges; treat the suite as part of the claim}.
+  \item \textbf{F4. A small human budget helps only under conditions} (Section~\ref{sec:calibration}).
+    Insight: \tbd{power-tuned calibration cuts error with strong judges (MOCHA) but not with weak 7B--8B judges on summarization; intervals under-cover}.
+    Field gain: \tbd{when a few human labels are worth collecting, and when not to trust the intervals}.
+\end{itemize}
+\textbf{Overall contribution (2--3 sentences):} \tbd{from ``trust the agreement score'' to ``audit the assumptions behind it''; the protocol in Section~\ref{sec:reliable} is the reusable artifact}.
+
+\textbf{Open problems / future work:} \tbd{repairing (not only detecting) bad labels; more generation protocols and languages; better judges for Stage II}.
+
+\textbf{Check:} each F$_i$ supports a contribution C$_j$ from the Introduction; Conclusion, Abstract and Introduction use the same claim strength.
+\end{outlineph}
+
 High agreement between synthetic and human metric rankings is not sufficient evidence of benchmark validity.
 Across released synthetic sets and controlled interventions, two failure modes emerge: (1) byte-identical label collisions in short-text QA (14.3--76.1\%, driven mainly by the generator) move MC either way in exploratory injections, and dropping colliding rows reliably lowers only the top generator (0.872 to 0.632); (2) even at 0--1\% collisions on RoSE, pooling distorts within-reference sensitivity (0.091 pooled vs.\ 0.825 stratified for Qwen3-30B zs, while two generators drop reliably and all decreases persist with a matched human side).
 Compounding both, MC shows severe metric-suite fragility (LOFO swings up to 0.567; \pxNTwoSurvive{} of \pxNTwoTot{} headline contrasts survives family resampling), while power-tuned human calibration cuts error on MOCHA (16.7--28.2\%) but gives no reliable gain on summarization with 7B--8B judges and under-covers.
