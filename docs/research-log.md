@@ -1082,3 +1082,12 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives** — Keep one active checklist. Preserve earlier decisions and point readers to historical material without presenting the old deadlines or build claims as current. Include the previously logged scripts, demo template and aggregate pilot CSV referenced by the review and proposals. The generated deck stays local.
 - **AI Usage Disclosure** — The user requested consistent names, documentation cleanup and publication. AI organized the files, updated the text and checked the staged changes.
 - **Verification** — Checked local links against the Git index, compared the PDF contents and decision rows, verified the prior log remains an unchanged prefix and parsed the supporting Python scripts. No new experiment or change to the manuscript or protocol. Pending human review.
+
+---
+
+### 2026-12-17 — AI-Assisted — Organize the ACL review skills
+
+- **What happened / Artifacts** — Indexed the twelve existing project checklists under `.agents/skills/` in `AGENTS.md` by review task. Read the experiments, reproducibility and review-process guides for this review.
+- **Rationale & Alternatives** — Keep skill folders discoverable under their existing names. Use the guides for questions to check against evidence. Venue dates and policy claims need current confirmation.
+- **AI Usage Disclosure** — The user requested regular ACL reviews and a versioned skill set. AI grouped the existing files and added directions for future reviews.
+- **Verification** — Checked the twelve folder names against skill metadata and inspected the file list. No study or protocol change. Pending human review.

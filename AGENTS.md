@@ -2,6 +2,19 @@
 
 This repository holds an empirical NLP meta-evaluation study targeting ACL Rolling Review (ARR). All AI agents and contributors operating in this workspace must follow these rules to maintain scientific rigor, reproducibility, and compliance with ACL/ARR policies on AI assistance in research.
 
+## ACL review skills
+
+The [project skills](.agents/skills/) are reusable review checklists. For paper reviews, read the relevant `SKILL.md` files and apply their checks to the current manuscript, evidence and code. Start with experiments and reproducibility for numerical claims. Cite the actual files behind each finding and separate confirmed errors, differences in definitions and unresolved questions. Verify time-sensitive requirements with the current venue before relying on them.
+
+| Task | Skills |
+| --- | --- |
+| Choose a contribution and plan the work | [Topic selection](.agents/skills/acl-topic-selection/SKILL.md), [Workflow](.agents/skills/acl-workflow/SKILL.md) |
+| Check claims and evidence | [Experiments](.agents/skills/acl-experiments/SKILL.md), [Reproducibility](.agents/skills/acl-reproducibility/SKILL.md) |
+| Review citations and prose | [Related work](.agents/skills/acl-related-work/SKILL.md), [Writing style](.agents/skills/acl-writing-style/SKILL.md) |
+| Package code and supporting material | [Artifact evaluation](.agents/skills/acl-artifact-evaluation/SKILL.md), [Supplementary material](.agents/skills/acl-supplementary/SKILL.md) |
+| Prepare for submission and review | [Submission](.agents/skills/acl-submission/SKILL.md), [Review process](.agents/skills/acl-review-process/SKILL.md) |
+| Respond and revise | [Author response](.agents/skills/acl-author-response/SKILL.md), [Camera-ready](.agents/skills/acl-camera-ready/SKILL.md) |
+
 ## 1. Mandatory Research & Decision Logging
 
 Every substantive research movement must be logged in [`docs/research-log.md`](docs/research-log.md).
