@@ -32,7 +32,7 @@ The core idea is good and timely: **agreeing with human rankings does not prove 
 
 **What to do:**
 - Rewrite every "2 of 6 / 4 of 6" sentence as: *"Collision filtering changes MC significantly for 1 of 6 generators (Qwen3-30B zs: −0.33); 2 are equivalent and 3 are inconclusive."* That is honest, and it is still a striking result.
-- Report H1, H2 and H3 **exactly as pre-registered**, in a small table (hypothesis → rule → outcome). Then label everything else **exploratory**. Log the H3 subset change and the RoSE→SummEval swap as **Protocol Deviations** in `research-log.md` before the Dec 16 freeze.
+- Report H1, H2 and H3 **exactly as pre-registered**, in a small table (hypothesis → rule → outcome). Then label everything else **exploratory**. Log the H3 subset change and the RoSE→SummEval swap as **Protocol Deviations** in `RESEARCH-LOG.md` before the Dec 16 freeze.
 - Reviewers *reward* honest pre-registration reporting. Right now it looks like quiet cherry-picking, which is far worse.
 
 ### F3. The RW-MC "neutralizes noise" result is circular

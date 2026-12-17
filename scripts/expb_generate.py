@@ -1,5 +1,5 @@
 """Exp B: frontier-model perturbation generation on a fixed random sample of MOCHA references
-(pre-registration: docs/expb_prereg_draft.md, to be copied into docs/protocol.md before any API call).
+(pre-registration: notes/expb_prereg_draft.md, to be copied into docs/protocol.md before any API call).
 
 Two generators (claude-opus-5-5, gemini-4-carbon) x two prompt conditions:
   baseline       the baseline's exact MOCHA zero-shot system prompt + user template, one call per damage level 0-5

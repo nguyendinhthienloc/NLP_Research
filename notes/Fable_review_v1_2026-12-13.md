@@ -43,7 +43,7 @@ In released data, byte-identical "collisions" violate A1, and pooling versus str
 - `paper/main.tex` macros;
 - `results/e1/{rsyn,rhum}.csv`, `results/e2/intersection_mc.csv`, `results/phase2/ppi_unified_all.csv`, `results/revised_x/{x1_noise_injection_r200,x8_table17_api_ppi}.csv`;
 - `docs/protocol.md` (status lines);
-- `docs/research-log.md` (tail).
+- `docs/RESEARCH-LOG.md` (tail).
 
 **Not found:** a Responsible NLP checklist form, and any prior reviews.
 

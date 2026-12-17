@@ -1,0 +1,7 @@
+setting,abstain,short_span_only,strict_word
+llama4scout_few_shot,38,3,0
+llama4scout_zero_shot,28,5,0
+llama70b_few_shot,12,2,0
+llama70b_zero_shot,13,1,0
+qwen3_30b_few_shot,51,15,1
+qwen3_30b_zero_shot,35,6,2

@@ -17,7 +17,7 @@ The [project skills](.agents/skills/) are reusable review checklists. For paper 
 
 ## 1. Mandatory Research & Decision Logging
 
-Every substantive research movement must be logged in [`docs/research-log.md`](docs/research-log.md).
+Every substantive research movement must be logged in [`docs/RESEARCH-LOG.md`](docs/RESEARCH-LOG.md).
 
 - **Append-only:** Never silently delete or rewrite prior entries. If a decision, hypothesis, or claim changes, append a new entry explaining what changed and why.
 - **When to log:** Append an entry whenever you:
@@ -37,12 +37,12 @@ Every substantive research movement must be logged in [`docs/research-log.md`](d
 
 - **Human authorship & accountability:** Each paper section (`paper/sections/*.tex`) has one human owner named on line 1. Edit only your assigned section or coordinate first. AI agents may assist with code, refactoring, diagramming, and language polishing, but **human authors remain solely responsible for all scientific claims, interpretations, and final text**.
 - **No fabrication:** Never invent numbers, statistics, experiment outputs, quotes, or citations. If a fact or citation is not verified against primary sources or repo outputs, mark it `\todo{...}` / `\tbd{...}` or `VERIFY` in `paper/custom.bib`.
-- **Disclosure readiness:** Keep `docs/research-log.md` current so the team has an auditable record for the ACL/ARR Responsible NLP Checklist and AI assistance disclosure statement.
+- **Disclosure readiness:** Keep `docs/RESEARCH-LOG.md` current so the team has an auditable record for the ACL/ARR Responsible NLP Checklist and AI assistance disclosure statement.
 - **Git commit convention:** Commit messages carry **no** AI-tool attribution lines (per `README.md`).
 
 ## 3. Reproducibility & Scientific Integrity
 
 - **No hand-typed numbers:** Numbers in `paper/` and `slides/` must come from scripts in `scripts/` or `src/` (e.g., `slides/generated/e1_numbers.tex`), never typed by hand from memory.
-- **Pre-registration integrity:** [`docs/protocol.md`](docs/protocol.md) becomes the pre-registration at the Dec 16 freeze. Never silently alter hypotheses, equivalence margins, or filtering rules after freeze; log any post-freeze change as an explicit **Protocol Deviation** in `docs/research-log.md`.
+- **Pre-registration integrity:** [`docs/protocol.md`](docs/protocol.md) becomes the pre-registration at the Dec 16 freeze. Never silently alter hypotheses, equivalence margins, or filtering rules after freeze; log any post-freeze change as an explicit **Protocol Deviation** in `docs/RESEARCH-LOG.md`.
 - **Pin and verify:** Record seeds, data splits, model IDs/revisions, and sanity-gate outcomes (e.g., Gate G1) for every experiment run. Do not report claims from runs that fail sanity gates.
 - **No silent cherry-picking:** Report all generators, conditions, and inconclusive outcomes as pre-specified in `docs/protocol.md`, not only striking subsets.

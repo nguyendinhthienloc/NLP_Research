@@ -1,6 +1,6 @@
 # Exp B pre-registration (DRAFT): frontier-model perturbation generation on MOCHA
 
-**On hold.** This is the December 14 draft. The team has yet to approve the plan and budget. References below to a pre-freeze design describe the original proposal only. Any change to the frozen protocol must be recorded as a Protocol Deviation in the [research log](research-log.md). The generation script checks the committed [protocol](protocol.md) for the marker below before making paid calls.
+**On hold.** This is the December 14 draft. The team has yet to approve the plan and budget. References below to a pre-freeze design describe the original proposal only. Any change to the frozen protocol must be recorded as a Protocol Deviation in the [research log](../docs/RESEARCH-LOG.md). The generation script checks the committed [protocol](../docs/protocol.md) for the marker below before making paid calls.
 
 All numbers in this draft come from script outputs:
 - `scripts/expb_generate.py --dry-run`: `results/expb/dry_run_estimate.csv`, `results/expb/sample_300.csv`;
@@ -173,7 +173,7 @@ Anything else counts as a parse failure for that reference.
    - it stops if the amount spent plus that reserve would exceed $50;
    - the amount spent is the sum of costs computed from the usage each API response reports.
 7. **Retries:** retryable errors (HTTP 408/409/429/5xx/529, network errors) are retried up to 5 times with exponential backoff. Any other error stops the run. Every attempt is cached in `results/expb/raw/<model>.jsonl` with the raw response, the returned model ID, usage (including thinking and visible tokens), latency and cost. A rerun resumes from the cache.
-8. **Only one key available:** if only one provider's key ever arrives, the run uses that model only (`--models claude` or `--models gemini`, for the pilot and the full run). The missing model is logged in `docs/research-log.md` as a Protocol Deviation, and HB1/HB2 are reported for the available model only.
+8. **Only one key available:** if only one provider's key ever arrives, the run uses that model only (`--models claude` or `--models gemini`, for the pilot and the full run). The missing model is logged in `docs/RESEARCH-LOG.md` as a Protocol Deviation, and HB1/HB2 are reported for the available model only.
 9. **If the hard stop still fires** (backstop only). The completed prefix is the leading references, in draw order, for which every model has all 7 calls.
    - If the stop fires after at least 150 references (possible only when n = 300 was chosen), the analysis uses the first 150, the pre-registered fallback n.
    - If it fires before 150 references, the run is reported as **incomplete**. All analyses are descriptive, every hypothesis is labelled "incomplete: no verdict", and HB1/HB2 are not declared supported or unsupported.
@@ -285,7 +285,7 @@ All generators and both conditions are reported, including null and inconclusive
 
 ## 12. What counts as a protocol deviation
 
-The decoding in §3 and the budget rule in §6 are part of the pre-registered design, not deviations. Each of the following is logged as a Protocol Deviation in `docs/research-log.md`:
+The decoding in §3 and the budget rule in §6 are part of the pre-registered design, not deviations. Each of the following is logged as a Protocol Deviation in `docs/RESEARCH-LOG.md`:
 - prompt edits after the parse gate;
 - a model ID that changes or is retired before the run;
 - a missing key or model;

@@ -6,7 +6,7 @@
 
 - Work on cached data only; no GPU and no paid API calls (Task C writes a script but never runs it with a key).
 - Seeds are fixed; outputs are CSVs produced by scripts (no hand-typed numbers, per `AGENTS.md`).
-- Append one `docs/research-log.md` entry per task.
+- Append one `docs/RESEARCH-LOG.md` entry per task.
 - Do not edit `paper/` (only Task G does, after A, B and E finish).
 - Commit nothing; the human reviews first.
 
@@ -14,7 +14,7 @@
 |---|---|---|---|
 | A. New checks on cached data | — | `scripts/run_revision_extra.py`, `results/revision/extra_*` | B, C, D, E, F |
 | B. Known-truth simulation | — | `scripts/sim_known_truth.py`, `results/revision/sim_*` | all |
-| C. Exp B preparation | human approval of the protocol text | `scripts/expb_*.py`, `docs/expb_prereg_draft.md` | all |
+| C. Exp B preparation | human approval of the protocol text | `scripts/expb_*.py`, `notes/expb_prereg_draft.md` | all |
 | D. Literature: who uses MC-style validation | web | `notes/lit_mc_practice.md` | all |
 | E. Section 7 ranking-recovery target | — | `scripts/ppi_ranking_recovery.py`, `results/revision/ppi_rank_*` | all |
 | F. Housekeeping prep | — | `scripts/build_anon_archive.py`, `notes/housekeeping_report.md` | all |
@@ -60,7 +60,7 @@
 
 **Goal:** be ready to run the moment the human approves the pre-registration and sets the keys.
 
-1. **`docs/expb_prereg_draft.md`:**
+1. **`notes/expb_prereg_draft.md`:**
    - design: 300 fixed MOCHA references, seed stated; 2 frontier models from different companies, plus optionally 1 open model; 2 prompt conditions (the baseline's exact prompts with one call per level, and one anti-collision prompt that generates all 6 levels at once);
    - hypotheses with numeric decision rules;
    - planned analyses: collision rate, near-duplicate rate, collisions by length bin, MC_all, row-drop and Strat-MC with paired CIs against the 6 existing generators on the same 300 references;

@@ -3,7 +3,7 @@
 % Prepared for owner D and Hoang Loc. Pending human review.
 % MOCHA validation, Qwen3-30B zero-shot, source_index 531 (Figure 1).
 % Uses the existing generated macros and citation keys in paper/main.tex.
-% Recheck the RoSE sentence after reconciling the lexical scores with Table 6.
+% Proposed method framing. Replace prospective language only after evaluation.
 
 ``\figdExQuestion'' The reference answer in Figure~\ref{fig:teaser} is
 ``\figdExReference'' Asked to paraphrase the answer, introduce surface
@@ -13,7 +13,12 @@ scores for these rewrites asks a metric to distinguish identical answers
 to the same question. Any deterministic metric given the same inputs
 must tie them.
 
-We study whether synthetic tests can support the choice of an evaluation metric.
+For a benchmark builder, the practical question is what to do with this
+example. Dropping it removes a question from the test. Asking for different
+wording may yield two equally good answers. We ask whether a failed comparison
+can be repaired so that an independent reader can recover the intended
+difference in quality from the passage.
+
 Human-rated benchmarks such as MOCHA and RoSE let us measure how closely
 metrics track readers' judgments \citep{chen-etal-2020-mocha,liu-etal-2023-revisiting}.
 Collecting comparable judgments for each new task is costly.
@@ -26,9 +31,9 @@ The Spearman correlation between the two rankings is called
 The generator and prompt setting in Figure~\ref{fig:teaser} achieve
 an overall MC of \figdMCall{} on MOCHA. How can the rankings agree so
 closely when some of the requested distinctions disappear? We examine
-two assumptions behind the use of MC to validate a synthetic test.
+the failure, its consequences for metric choice, and a way to repair it.
 
-\paragraph{A1. Does the text realize the requested ordering?}
+\paragraph{Which comparisons fail?}
 When distinct levels yield identical text for the same input, a strict
 ordering is impossible for that pair. We call this a \emph{collision}.
 The text alone cannot tell us which label to keep. On MOCHA, retaining
@@ -38,24 +43,31 @@ on the same answers (Table~\ref{tab:app-keepone}). This comparison
 measures sensitivity to a labeling choice. Establishing whether distinct
 answers convey different meanings requires further evidence.
 
-\paragraph{A2. Which comparisons should the metric get right?}
+\paragraph{Why can a failed comparison go unnoticed?}
 A metric can order rewrites of each summary correctly while assigning
 different baseline scores to different summaries. Pooling all scores
 then compares rewrites of unrelated summaries as well. Prior work shows
 that grouping changes metric rankings \citep{gao-etal-2025-analyzing}
 and evaluates local comparisons between outputs for the same input
 \citep{hu-etal-2025-dual}. We ask how much this choice changes the
-agreement used to validate a synthetic test. On RoSE, even with no exact
-collisions for \GenQwen{} zero-shot, pooling and averaging within-reference
-correlations select different metrics from the lexical suite
-(Section~\ref{sec:aggregation}).
+agreement used to validate a synthetic test. In our lexical evaluation
+on RoSE, the choice of aggregation changes agreement even when exact
+collisions are rare (Section~\ref{sec:aggregation}).
 
-We trace these decisions through released question answering and
-summarization benchmarks. We quantify conflicting labels, compare ways
-of handling repeated text, and test how the conclusions change with
-the comparison unit and the metric families included. These checks
-help benchmark builders identify which claims their data can support
-(Section~\ref{sec:reliable}). Finally, we ask a separate practical question.
-When a small human sample is available, how well can proxy scores help
-estimate each metric's correlation with human judgments on real outputs
-(Section~\ref{sec:calibration})?
+\paragraph{Can a reader recover the error?}
+We propose a test for repairs to repeated answers. We keep one copy
+unchanged and edit a short phrase in the other to introduce a factual
+error. Two readers each see the question, passage and just one version
+of the answer. Each reader can keep the answer, correct it using evidence
+from the passage, or flag uncertainty. A proposed repair passes the first
+check when one reader retains the unchanged answer and the other
+independently restores it. This check can flag changes in wording that preserve meaning and cases
+where the original answer was already wrong.
+We leave unresolved cases in the count of attempts.
+
+% Evaluation plan, not a result. Keep the denominators and independent
+% downstream test explicit even if the method fails.
+The practical test is whether this procedure yields more human-confirmed
+comparisons per attempt than simply generating another answer at the
+same cost, and whether the resulting test selects metrics that better
+match human judgments on unseen examples.

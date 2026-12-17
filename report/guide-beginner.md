@@ -3,7 +3,7 @@
 **Bản thảo ACL** · [Agreement Is Not Validity: Label Collisions and Aggregation Mislead Synthetic Data Evaluation](../paper/main.tex)
 **Thư mục Drive tổng hợp (PDF, slides, bảng kết quả & Literature Review):** [`NLP_MetaEval`](https://drive.google.com/drive/folders/1FZddIohJf_7Rpi1NxTMeIKSRpYa7rL-l)
 
-Cẩm nang này dùng cho bài thuyết trình và báo cáo môn học. Phần tiếng Việt vẫn có trong báo cáo và slide. Bản thảo ACL tập trung vào cách kiểm tra dữ liệu tổng hợp. Xem [kế hoạch nhóm](plan.md) để biết những việc còn đang thảo luận.
+Cẩm nang này dùng cho bài thuyết trình và báo cáo môn học. Phần tiếng Việt vẫn có trong báo cáo và slide. Bản thảo ACL tập trung vào cách kiểm tra dữ liệu tổng hợp. Xem [kế hoạch nhóm](../docs/plan.md) để biết những việc còn đang thảo luận.
 
 ---
 
@@ -83,7 +83,7 @@ Mỗi cách dưới đây trả lời một câu hỏi riêng. Ví dụ, phát h
 | `results/e1..e6/` & `results/phase2/` | Bảng kết quả `.csv` và tóm tắt `.md` do code tự sinh ra (không bao giờ gõ tay số!) | Mở đọc `ppi_unified_all.csv` hoặc `summary.md` |
 | `slides/slides.tex` & `slides/script.md` | Slide thuyết trình + kịch bản nói tiếng Anh kèm hướng dẫn phát âm | `cd slides; latexmk` $\to$ ra `slides/build/slides.pdf` |
 | `paper/main.tex` & `paper/sections/` | Bản thảo bài báo ACL | `cd paper; latexmk` $\to$ ra `paper/build/main.pdf` |
-| `docs/plan.md`, `protocol.md`, `research-log.md` | Kế hoạch nhóm, đặc tả thí nghiệm (pre-registration), và nhật ký nghiên cứu | Cập nhật mỗi khi chạy thí nghiệm hoặc đổi quyết định |
+| `docs/plan.md`, `docs/protocol.md`, `docs/RESEARCH-LOG.md` | Kế hoạch nhóm, đặc tả thí nghiệm (pre-registration), và nhật ký nghiên cứu | Cập nhật mỗi khi chạy thí nghiệm hoặc đổi quyết định |
 
 ---
 

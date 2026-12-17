@@ -2,7 +2,7 @@
 
 **Internal ACL-style review. Major revision.** My confidence is high in the MOCHA audit and lower in the claimed benefit of changing the scoring rule. The paper asks a useful question for anyone building a test without fresh human judgments. The strongest result holds the answers fixed and changes which label survives. Lead with that comparison. A credible analysis paper can report that no single scoring rule wins.
 
-See the [team tasks](../TODO.md), [proposed introduction](../docs/motivation-draft.tex) and [partial-order study](../docs/partial-order-research.md). This review covers the active manuscript at `2f2ba51`, the appendix, generated tables, analysis code, cached scores and selected primary sources. It does not certify every citation, license or model run.
+See the [team tasks](../TODO.md), [proposed introduction](motivation-draft.tex) and [partial-order study](partial-order-research.md). This review covers the active manuscript at `2f2ba51`, the appendix, generated tables, analysis code, cached scores and selected primary sources. It does not certify every citation, license or model run.
 
 ## Revision checklist
 

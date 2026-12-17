@@ -1,47 +1,73 @@
-# Does rewriting a duplicate restore a useful test?
+# C3 · Repair by correction
 
-## Offline pilot · MOCHA validation
+**Can a reader fix a hidden error using only the passage?** We test this by giving two readers different versions of the same answer. Neither sees the other version, the reference answer or the requested damage level.
 
-**Start here.** Run `python -B scripts/repair_pilot.py` with the E1 and X7 caches, then `python -B scripts/test_repair_pilot.py`. The [pilot](../scripts/repair_pilot.py) needs pandas, SciPy, NumPy and a Parquet reader. It does not call any model. The original X7 sample comes from `data/interim/x7_matched_500/mocha_500.parquet`.
+The pilot uses human readers. The proposed pipeline gives each version to an independent LLM in a separate session. Dashed boxes show the evaluation steps still to come.
 
-1. The pilot checks five Colab judges against human scores for their original answers. It keeps any question or passage seen in that sample, the demo or the X10 sample out of this comparison.
-2. For each repeated pair, keep the first answer and try the next level from the same model's other prompt. Compare this with replacing both answers from that prompt. If the answers still match, record the failed attempt. Neither approach establishes which answer is better.
-3. Open `build/repair-pilot/reader-1.html` and `reader-2.html` separately, one per reader. Review independently. Each reader sees the same 36 pairs in shuffled order with randomized sides. Read the passage, compare accuracy and completeness, and choose A, B, equal quality or cannot tell. Download the JSON before closing. Keep the entire folder private, especially `private-key.json`. Anyone with the source data and seed can reconstruct the key.
-4. Run `python -B scripts/repair_pilot.py --score first.json second.json` with the two downloaded files. The script reverses the shuffles and reports exact agreement, confirmed directions, reversals, ties, unclear cases and disagreements. Keep `votes.csv` local. Separate this exercise from X10 and the protocol's external human evaluation.
+```mermaid
+flowchart TD
+    A["Question, passage and generated answers"] --> B{"Same answer at two levels?"}
+    B -->|No| C["Leave unchanged<br/>Sample for hidden errors later"]
+    B -->|Yes| D["Keep one copy<br/>Edit a short phrase in the other"]
+    D -->|No suitable edit| U["Record as unresolved"]
+    D -->|Edit available| E["Hide labels and separate versions<br/>Readers now · independent LLM planned"]
+    E --> F["Check the original alone"]
+    E --> G["Check the edited answer alone"]
+    F --> H{"Original kept and edit reversed<br/>with quotes from the passage?"}
+    G --> H
+    H -->|No or unclear| U
+    H -->|Yes| I["Keep a candidate pair for independent review"]
+    I --> J{"Evidence supports the correction<br/>and readers confirm the order?"}
+    J -->|No or unclear| U
+    J -->|Yes| K["Use the pair to compare metrics"]
+    K --> L["Check the chosen metric against fresh human ratings"]
+    U --> M["Count all attempts, including failures"]
+    K --> M
+    classDef future fill:#fff4dc,stroke:#a06816,color:#563708,stroke-dasharray: 5 3
+    class C,J,K,L future
+```
 
-**Interpretation.** Each arm has two pairs per generator and prompt setting. The replacement arms sample different sources from cases where both methods produce distinct options. The third arm contains already distinct original pairs. This small, balanced exercise checks the review procedure. It cannot estimate population success or the effect of a targeted rewrite. See the [numerical follow-up](../notes/Astra_review_v2_2026-12-17.md) for counts. Before a larger study, agree on the rubric, consent, cost and independent evaluation sample.
+| Stage | Working today | Still to build or test |
+|---|---|---|
+| Find and edit | Python finds exact repeats and borrows a word or phrase from a saved answer. | Detect equivalent paraphrases and generate a targeted factual edit when the cache has no candidate. |
+| Verify | Two private forms collect independent corrections. Python checks that each quote appears in the passage and compares the corrected text with the original. | Run an independent LLM on each version in isolation. Measure how often it accepts a bad edit or changes a correct answer. |
+| Evaluate | The pilot records proposals and skipped attempts. | Have independent readers check a sample, then test whether the repaired benchmark helps choose better metrics. |
 
-The script saves aggregate [judge comparisons](../results/revision/repair_judges.csv) and [candidate counts](../results/revision/repair_availability.csv) in the repository. Only the private build directory contains cards, keys and individual votes.
+**Why both versions matter.** If a reader keeps “retrieve the disc” because it means the same thing as “retrieve the frisbee,” changing the word failed to create a useful comparison. If the reader changes the original too, the original may already be wrong. Both cases need review.
 
-## Practice demo with feedback
+The [earlier 36-pair exercise and practice demo](../notes/repair-pilots.md) use different examples and are separate from this test.
 
-Run `python -B scripts/build_repair_demo.py` from the repository root with the E1 cache. Open `build/repair-demo/index.html` locally. It works offline. Keep this file private because it embeds benchmark text. The Python builder and HTML template contain no benchmark excerpts.
+## How the method fits the paper
 
-The team is considering [targeted repair](plan.md#decision-log) for section 7. The demo below only finds alternative pairs in saved answers.
+**Can a benchmark builder turn a failed comparison into a test that helps choose a metric?** The key evidence is whether an independent reader can undo the intended factual edit without access to the original answer. A difference in wording alone is cheap to produce.
 
-## What you can try
+| Part of the paper | Question | Evidence |
+|---|---|---|
+| 1. Diagnose | Which requested distinctions are impossible? | The same question and identical answer receive different labels. |
+| 2. Explain | How can the benchmark still look good? | Keep the texts fixed and vary which label survives. Use aggregation as a sensitivity check. |
+| 3. Repair | Can a reader independently recover the intended difference, and does the repaired test help select a metric? | Blind correction, independent pair judgments and evaluation against fresh human ratings. All three still need evidence. |
 
-1. Read the question, passage and reference. Pick the better answer, equal quality, or cannot tell.
-2. Reveal the requested order and whether the pair is original or a proposed replacement.
-3. Download the practice judgments as JSON before refreshing. The deck includes feedback, so use it for design discussions only. Keep it separate from X10.
+The current calibration section addresses estimating correlations on a different pool of real answers. If repair works, move calibration and its negative results to the appendix. If it fails, report the failure as a boundary of the audit. Keep the Colab judge results as evidence about how often a judge ties answers that people distinguish.
 
-## What the code does
+## Run the 22-question development test
 
-It checks neighboring levels within each source, model and prompt. If both answers are identical, the pipeline looks for a different pair at the same two levels in the other prompt setting of that model. When that fails, it tries the other models in a fixed order. It replaces **both** answers together and records their origin. It never consults the metrics being evaluated. The first different pair is a candidate for review. If all candidates fail, the pair stays unresolved.
+Run `python -B scripts/repair_by_correction.py` with the E1 and X7 caches. Use `python -B scripts/test_repair_pilot.py` to check the generated files. The [prototype](../scripts/repair_by_correction.py) runs locally without model calls. Keep everything in `build/repair-correction/` private. Each reader should open only their assigned HTML file.
 
-The unit is one comparison. Independently replacing neighboring pairs can assign different answers to a shared level. Do not concatenate them into a repaired six-level benchmark.
+1. **Propose a contrast.** For a repeated answer, borrow a substitution from another answer by the same model for the same question under its other prompt. First try one word supported by both the passage and reference. If that fails, try changing up to three words, keeping some surrounding text fixed and requiring partial overlap with the passage or reference. Record the donor and original labels for audit. The resulting candidate has no verified severity label.
+2. **Check each version separately.** Give one person `editor-1.html` and the other `editor-2.html`. For each question one sees the unchanged answer, the other the edited answer. Roles vary and the order is shuffled. They see neither the reference nor the edit. Each can keep, correct or flag uncertainty. Keeping or correcting requires an exact source quote.
+3. **Check the correction.** Download both files and run `python -B scripts/repair_by_correction.py --score first.json second.json`. The automatic check requires the original to be kept and the edited answer to be corrected back to the original, ignoring case and whitespace. This conservative rule can miss valid paraphrases. A literal quote alone cannot establish entailment. An independent reviewer must inspect the evidence and judge the direction before treating a pair as valid.
+4. **Keep failures visible.** Report how many sources and comparisons were attempted, skipped, reviewed and confirmed. A confirmed pair supports only a local comparison. Never join the pairs into a six-level scale or choose edits with a metric under test.
 
-## Feasibility on existing outputs
+**Feasibility so far.** On 104 MOCHA validation sources outside the earlier exercises, the strict rule proposed three edits on a single passage. The short-span fallback added 32 proposals. Of 212 repeated adjacent comparisons, 177 remained unresolved. Selecting one per distinct question and passage yielded 22 cases for review. The [six-setting counts](../results/revision/repair_correction_counts.csv) measure proposal coverage. These hand-designed rules were developed on this split. No editor responses have been collected.
 
-The script writes counts to `build/repair-demo/counts.csv` locally. They cover 43,080 adjacent comparisons over six settings. Of 4,427 identical pairs, 2,761 had a different pair available from the same model under another prompt, 1,654 required a different model, and 12 stayed unresolved. Counts span repeated sources. They measure availability of different strings only.
+## What would earn section 7?
 
-## Where a paper could contribute
+Freeze the method before using new sources. Compare dropping failures, random retry, verification alone, editing alone and editing with blind correction under the same total budget, including verification time. Include meaning-preserving rewrites and already distinct answers to measure false alarms. Use separate people for final pair judgments. For all arms, report verified comparisons per 100 attempts, ties, abstentions, costs and paired uncertainty by source.
+
+For the decisive test, let each benchmark choose a metric from the same fixed list. On separate human-rated outputs, measure how far that choice falls below the best available metric. Claim a benefit to metric choice only if this gap improves against cheap alternatives. A gain in verified pairs alone supports a narrower benchmark-quality claim.
+
+**Novelty boundary.** [Alberti et al.](https://aclanthology.org/P19-1620/) already filter generated QA data by round-trip consistency, and [Thorne and Vlachos](https://aclanthology.org/2021.acl-long.256/) study evidence-based factual correction. The proposed research question is whether recovering a hidden edit while preserving an unchanged control predicts the usefulness of a synthetic comparison for metric selection. Priority remains unverified.
+
+## Related work on comparison design
 
 [Eigler et al.](https://aclanthology.org/2026.acl-srw.125/) request graded rewrites. [Hu et al., §4.3](https://aclanthology.org/2025.acl-long.1327.pdf#page=6) construct quality sequences through successive error insertion. [Deutsch et al.](https://aclanthology.org/2023.emnlp-main.798/) show why ties matter. Our proposed question is whether a pipeline can tell when rewriting a failed comparison restores a human-visible difference and when the proposed contrast should be dropped. Priority remains unverified.
-
-**Next experiment.** Compare the original, a cosmetic rewrite that preserves meaning, a different-wording retry, and a targeted edit. For each targeted edit require a source quote, the particular fact being changed and an explanation of the expected error. A separate reviewer sees the passage and randomized answers without those hints and tries to identify the error. If the question cannot support the requested difference, let the pipeline abstain.
-
-- Use unseen sources, randomize answer order and hide model, condition and expected direction. Collect independent human judgments without immediate feedback. Separate equally good answers from incomparable or unclear pairs.
-- Start with same-model retries. Analyze other-model substitutions separately to expose style effects. Match the generation budget and report unresolved cases. Include already distinct pairs to estimate hidden failures.
-- Count independently confirmed contrasts per 100 original attempts, including failures. Report accuracy among accepted pairs, coverage, cost, and whether selected metrics better match held-out human judgments. Compare against dropping duplicates and random retries. Never select replacements with the metric being tested.
-- A useful negative result would be a large decrease in visible duplicates alongside little improvement in human-confirmed comparisons. The existing demo cannot establish either semantic improvement or ACL novelty.

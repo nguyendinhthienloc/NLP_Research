@@ -1128,3 +1128,42 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives** — Multiple source IDs can share a passage or question. Before collecting any responses, also excluded exact passage and question matches to the blocked X7, demo and X10 reference groups. Balanced the two candidate arms and one control arm across all six settings. The final development pool has 202 sources and 536 repeated pairs. There were 337 single replacements and 348 whole-pair candidates, including 212 with both available and different. See `results/revision/repair_availability.csv`. The reader decks and key stay under ignored `build/repair-pilot/`.
 - **AI Usage Disclosure** — AI wrote, ran and checked the sampler, interface and response decoder. Test choices were simulated for software testing only.
 - **Verification** — Rechecked adjacent collision counts, deck hash stability, source uniqueness, hidden fields, side reversal, missing/duplicate responses and invalid choices. Both tests in `scripts/test_repair_pilot.py` passed. A Node smoke test advanced through both decks without feedback. No human judgments or repair success estimates. Pending human review.
+
+---
+
+### 2026-12-17 — Audit — Run the original RoSE lexical evaluation on CPU
+
+- **What happened / Artifacts** — After pushing 4dc3d36 and 53f46ff, checked out eiglerl/meta-judge at b320b0ba822d2ad4f3105d8c612a6ccc488e6fb5 under ignored build/rose-original. Ran scripts/rose_upstream.py in envs/eval-torch with --smoke, then --workers 3, then --summarize on the completed score files. See results/revision/rose_upstream.csv. RoSE CNNDM test, 500 sources × six levels for each combination of Llama 4 Scout, Llama 3.3 70B and Qwen3 30B with zero/few-shot prompts. Fixed released outputs, no sampling, no new model calls. Generator revisions beyond the release are unknown.
+- **Rationale & Alternatives** — Run the authors' ProcessedDataset.load, eval_dataset, hf_metrics wrappers and hf_metrics_corr directly. Use the default batch size 32, no length filter and negative damage as in Eq. 2. No 28-metric claim. Disabled CUDA and provided import placeholders for unused BLEURT, COMET and BERTScore. Initial Windows torch import and device checks failed before scoring. Importing torch first and setting CUDA_VISIBLE_DEVICES to -1 resolved both.
+- **AI Usage Disclosure** — The user requested an original-code test. AI inspected the release, wrote the runner, executed the CPU jobs and checked the results.
+- **Verification** — Clean source revision, matching Git blob IDs fb89215072945071938cb219976a12a0f1cb7793 (rose.zip) and 0d31b7ca678821d496526d15010bc70b781bd25e (correlations.zip), matching Evaluate module hashes for BLEU, chrF and ROUGE. CPU smoke and full run passed, all six complete 3,000-row sets and labels checked. Pending human review.
+
+### 2026-12-17 — Finding — Separate upstream reproduction from the published table
+
+- **What happened / Artifacts** — The 72 lexical correlations matched the prior library rerun to within 5e-11. 66 differed from the rounded paper values by more than 0.001. The Llama 3.3 few-shot BLEU-4 result was 0.275812 versus 0.209 published. Updated notes/Astra_review_v2_2026-12-17.md.
+- **Rationale & Alternatives** — The default upstream code on released files does not resolve the discrepancy. An exploratory sweep of the optional maximum prediction length could not fit all four ROUGE rows within 0.001 in any setting. No fitted cutoff was adopted. Avoid claiming exact replication. Preserve the local aggregation sensitivity comparison.
+- **AI Usage Disclosure** — AI compared the Table 6 extraction and library outputs against the original CPU run.
+- **Verification** — Repeated the cutoff check from raw upstream scores after an initial screen on the cached ROUGE scores. Smallest maximum error across settings and cutoffs exceeded 0.008. The original paper-time environment and inputs remain unconfirmed. Pending human review.
+
+### 2026-12-17 — Decision — Test blind correction as the third contribution
+
+- **What happened / Artifacts** — Prioritized the method in TODO.md and docs/plan.md. Revised docs/motivation-draft.tex and docs/repair-pipeline.md around failed comparisons, sensitivity to labels and verification by independent correction. The owned manuscript and protocol are unchanged.
+- **Rationale & Alternatives** — A reader seeing both answers can copy the difference. Assign each version to a different reader, require passage evidence and allow uncertainty. Preserve blind pair judgments and held-out metric selection as independent outcomes before claiming an improvement. Calibration remains in the current manuscript until the authors decide.
+- **AI Usage Disclosure** — The user asked to strengthen the third contribution. AI used the ACL topic-selection and writing guides, checked earlier round-trip QA filtering and factual correction work, and drafted the proposal. Priority unverified.
+- **Verification** — Compared the framing with Figure 1 and the existing research plan. This is exploratory work after the freeze, without changes to the registered tests. Pending human review.
+
+### 2026-12-17 — Experiment — Generate blind correction packets on MOCHA development data
+
+- **What happened / Artifacts** — Ran python -B scripts/repair_by_correction.py. Used the same six E1 MOCHA validation generator/prompt settings and X7 checks as the earlier offline pilot. Excluded exposed questions and passages including the 36-pair pilot (seed 20261217). Packet assignment seed 20261218. No paid calls or new inference. See results/revision/repair_correction_counts.csv and scripts/correction_editor.html.
+- **Rationale & Alternatives** — On 104 remaining sources, the first strict one-word rule proposed only three of 212 repeated comparisons, all from one passage. A substitution of disc for frisbee illustrates a potential paraphrase. After inspecting this development result, added a short-span fallback requiring overlap with the passage or reference. This exploratory change added 32 proposals and left 177 abstentions. Keep both counts and require a fresh evaluation before any performance claim.
+- **AI Usage Disclosure** — AI implemented candidate selection, private editor forms and response checks. No real reader decisions were supplied or simulated as research results.
+- **Verification** — 22 distinct passages, one version per editor. Four Python tests passed including the prior 36-pair deck and negative checks on quotes, missing IDs and reused forms. Node smoke-tested both new forms with temporary test choices. Generated texts, keys and individual responses stay under ignored build/. No semantic success rate established. Pending human review.
+
+---
+
+### 2026-12-17 — AI-Assisted — Draw the repair pipeline and organize documentation
+
+- **What happened / Artifacts** — Added the Mermaid flowchart to docs/repair-pipeline.md. The four active documents are the pipeline, plan, protocol and this log, renamed from docs/research-log.md. Moved the Colab guide to notebooks/e1_colab.md and the course guide to report/guide-beginner.md. Moved the motivation draft, partial-order study, paused experiment draft and earlier repair exercises to notes/. Updated links, instructions and the E1 bundle script.
+- **Rationale & Alternatives** — Keep the working method easy to find while preserving earlier drafts and pilot instructions. The diagram separates the current blind reader exercise from the proposed automated verification and downstream evaluation. No protocol or results changed.
+- **AI Usage Disclosure** — The user requested the diagram, document cleanup and uppercase log name. AI drew the flowchart, organized the files and checked references.
+- **Verification** — Checked case-sensitive local links, parsed the Mermaid flowchart syntax and built a temporary E1 archive containing the relocated guide. Preserved the previous log content byte for byte before this entry. Pending human review.

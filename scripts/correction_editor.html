@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOCHA · Source check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#172f2a;font:16px/1.5 system-ui}
+main{max-width:1040px;margin:auto;padding:28px}header,footer,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header{font-weight:650}small,p{color:#48615a}progress{width:100%;accent-color:#156452;height:8px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:20px 0}
+article,form{padding:22px;background:white;border:1px solid #d6ded6;border-radius:16px;min-width:0}
+h1{font:26px/1.2 Georgia,serif;margin:8px 0}h2,label{font-weight:650;font-size:15px;display:block}
+#passage,#answer{white-space:pre-wrap;overflow-wrap:anywhere}#passage{margin:16px 0;max-height:55vh;overflow:auto}
+#answer{font:21px/1.4 Georgia,serif;padding:14px;border-left:4px solid #156452;background:#f1f6f0}
+select,textarea,button{font:inherit;color:inherit;padding:10px;border-radius:8px;border:1px solid #9aad9e;background:white}
+textarea,select{width:100%;margin:6px 0 14px}button{cursor:pointer}button:hover{border-color:#156452}
+button.primary{background:#125843;color:white}button:disabled{opacity:.45;cursor:default}
+#error{color:#933f21}footer{margin-top:16px}mark{background:#ffe798}
+@media(max-width:750px){main{padding:14px}section{grid-template-columns:1fr}#passage{max-height:32vh}}
+</style></head>
+<body><main>
+<header><span>MOCHA &nbsp; / &nbsp; Source check</span><span id="progress"></span></header>
+<progress id="bar"></progress>
+<p>Work alone. Keep a correct answer even if you would phrase it differently. Fix only a clear factual error. If the passage leaves room for doubt, choose “Unclear”.</p>
+<section>
+<article><small>QUESTION</small><h1 id="question"></h1><h2>Passage</h2><div id="passage"></div>
+<button type="button" id="copy">Use selected passage as evidence</button></article>
+<form id="review">
+<small>ANSWER TO CHECK</small><p id="answer"></p>
+<label for="decision">What would you do?</label>
+<select id="decision" required><option value="">Choose a decision</option>
+<option value="keep">Keep the answer</option><option value="correct">Correct a factual error</option>
+<option value="unclear">Unclear or insufficient evidence</option></select>
+<div id="fix" hidden><label for="correction">Full corrected answer, with the smallest possible edit</label>
+<textarea id="correction" rows="3"></textarea></div>
+<div id="evidence"><label for="quote">Exact quote from the passage</label>
+<textarea id="quote" rows="3"></textarea></div>
+<div id="error" role="alert"></div>
+<footer><button id="back" type="button">Back</button><button class="primary" id="next">Save and continue</button></footer>
+</form></section>
+<div class="actions"><small id="status">Private session · Download before closing. Refreshing clears your work.</small>
+<button id="download" disabled>Download responses</button></div>
+</main>
+<script>
+const cards=__FORM__;
+const el=id=>document.getElementById(id), votes=new Map();
+let index=0;
+function update(){
+  el('fix').hidden=el('decision').value!=='correct';
+  el('evidence').hidden=el('decision').value==='unclear';
+  el('error').textContent='';
+}
+function render(){
+  const c=cards[index],vote=votes.get(c.id)||{};
+  for(const k of ['question','answer','passage'])el(k).textContent=c[k];
+  for(const k of ['decision','correction','quote'])el(k).value=vote[k]||'';
+  el('progress').textContent='Item '+(index+1)+' of '+cards.length;
+  el('bar').max=cards.length;el('bar').value=votes.size;
+  el('back').disabled=index===0;
+  el('next').textContent=index===cards.length-1?'Save last answer':'Save and continue';
+  el('passage').scrollTop=0;update();
+}
+el('copy').onmousedown=e=>e.preventDefault();
+el('copy').onclick=()=>{
+  const s=window.getSelection(),q=s.toString().trim();
+  if(q && el('passage').contains(s.anchorNode) && el('passage').contains(s.focusNode)){
+    el('quote').value=q;el('error').textContent='';
+  }else el('error').textContent='Select a sentence in the passage first, or paste the quote below.';
+};
+el('decision').onchange=update;
+el('back').onclick=()=>{if(index>0){index--;render()}};
+el('review').oninput=()=>{el('download').disabled=true;el('error').textContent=''};
+el('review').onsubmit=e=>{
+  e.preventDefault();
+  const c=cards[index],decision=el('decision').value;
+  const quote=decision==='unclear'?'':el('quote').value.trim();
+  const correction=decision==='correct'?el('correction').value.trim():'';
+  if(decision!=='unclear'&&(!quote||!c.passage.includes(quote))){
+    el('error').textContent='Use an exact quote from this passage.';return;
+  }
+  if(decision==='correct'&&(!correction||correction===c.answer)){
+    el('error').textContent='Write the full corrected answer.';return;
+  }
+  votes.set(c.id,{id:c.id,decision,quote,correction});
+  if(index<cards.length-1){index++;render();window.scrollTo(0,0)}
+  if(votes.size===cards.length){
+    el('bar').value=votes.size;el('status').textContent='Complete. Download your responses before closing.';
+    el('download').disabled=false;
+  }
+};
+el('download').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify([...votes.values()],null,2)],{type:'application/json'}));
+  link.download='corrections-'+cards[0].id+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+render();
+</script></body></html>

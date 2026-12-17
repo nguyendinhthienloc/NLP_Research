@@ -1,0 +1,73 @@
+setting,metric,published,upstream,library,difference
+dataset_rose_cnndm_test_llama4scout_few_shot,Order 1,0.4090000000,0.3693880110,0.3693880110,-0.0396119890
+dataset_rose_cnndm_test_llama4scout_few_shot,Order 2,0.4290000000,0.3892625264,0.3892625264,-0.0397374736
+dataset_rose_cnndm_test_llama4scout_few_shot,Order 3,0.4290000000,0.3946248583,0.3946248583,-0.0343751417
+dataset_rose_cnndm_test_llama4scout_few_shot,Order 4,0.4260000000,0.3931745731,0.3931745731,-0.0328254269
+dataset_rose_cnndm_test_llama4scout_few_shot,"c: 4, w: 0",0.5110000000,0.4727643302,0.4727643302,-0.0382356698
+dataset_rose_cnndm_test_llama4scout_few_shot,"c: 4, w: 2",0.5010000000,0.4612573853,0.4612573853,-0.0397426147
+dataset_rose_cnndm_test_llama4scout_few_shot,"c: 6, w: 0",0.5160000000,0.4794448805,0.4794448805,-0.0365551195
+dataset_rose_cnndm_test_llama4scout_few_shot,"c: 6, w: 2",0.5070000000,0.4698493366,0.4698493366,-0.0371506634
+dataset_rose_cnndm_test_llama4scout_few_shot,ROUGE-1,0.4800000000,0.4370630038,0.4370630038,-0.0429369962
+dataset_rose_cnndm_test_llama4scout_few_shot,ROUGE-2,0.4490000000,0.4229562228,0.4229562228,-0.0260437772
+dataset_rose_cnndm_test_llama4scout_few_shot,ROUGE-4,0.3310000000,0.3308200613,0.3308200613,-0.0001799387
+dataset_rose_cnndm_test_llama4scout_few_shot,ROUGE-L,0.4580000000,0.4170252091,0.4170252091,-0.0409747909
+dataset_rose_cnndm_test_llama4scout_zero_shot,Order 1,0.3310000000,0.3339585704,0.3339585704,0.0029585704
+dataset_rose_cnndm_test_llama4scout_zero_shot,Order 2,0.3540000000,0.3600034177,0.3600034177,0.0060034177
+dataset_rose_cnndm_test_llama4scout_zero_shot,Order 3,0.3580000000,0.3645341187,0.3645341187,0.0065341187
+dataset_rose_cnndm_test_llama4scout_zero_shot,Order 4,0.3580000000,0.3645223990,0.3645223990,0.0065223990
+dataset_rose_cnndm_test_llama4scout_zero_shot,"c: 4, w: 0",0.4210000000,0.4214346471,0.4214346471,0.0004346471
+dataset_rose_cnndm_test_llama4scout_zero_shot,"c: 4, w: 2",0.4190000000,0.4197416283,0.4197416283,0.0007416283
+dataset_rose_cnndm_test_llama4scout_zero_shot,"c: 6, w: 0",0.4320000000,0.4350567325,0.4350567325,0.0030567325
+dataset_rose_cnndm_test_llama4scout_zero_shot,"c: 6, w: 2",0.4280000000,0.4299141314,0.4299141314,0.0019141314
+dataset_rose_cnndm_test_llama4scout_zero_shot,ROUGE-1,0.3960000000,0.3931993029,0.3931993029,-0.0028006971
+dataset_rose_cnndm_test_llama4scout_zero_shot,ROUGE-2,0.3880000000,0.3913896648,0.3913896648,0.0033896648
+dataset_rose_cnndm_test_llama4scout_zero_shot,ROUGE-4,0.3030000000,0.3142456326,0.3142456326,0.0112456326
+dataset_rose_cnndm_test_llama4scout_zero_shot,ROUGE-L,0.3830000000,0.3797866731,0.3797866731,-0.0032133269
+dataset_rose_cnndm_test_llama70b_few_shot,Order 1,0.2570000000,0.2984704640,0.2984704640,0.0414704640
+dataset_rose_cnndm_test_llama70b_few_shot,Order 2,0.2370000000,0.2921051632,0.2921051632,0.0551051632
+dataset_rose_cnndm_test_llama70b_few_shot,Order 3,0.2220000000,0.2840315704,0.2840315704,0.0620315704
+dataset_rose_cnndm_test_llama70b_few_shot,Order 4,0.2090000000,0.2758118247,0.2758118247,0.0668118247
+dataset_rose_cnndm_test_llama70b_few_shot,"c: 4, w: 0",0.3000000000,0.3683608404,0.3683608404,0.0683608404
+dataset_rose_cnndm_test_llama70b_few_shot,"c: 4, w: 2",0.2800000000,0.3478082655,0.3478082655,0.0678082655
+dataset_rose_cnndm_test_llama70b_few_shot,"c: 6, w: 0",0.2890000000,0.3609899681,0.3609899681,0.0719899681
+dataset_rose_cnndm_test_llama70b_few_shot,"c: 6, w: 2",0.2780000000,0.3488598628,0.3488598628,0.0708598628
+dataset_rose_cnndm_test_llama70b_few_shot,ROUGE-1,0.3050000000,0.3560153082,0.3560153082,0.0510153082
+dataset_rose_cnndm_test_llama70b_few_shot,ROUGE-2,0.2430000000,0.3117121771,0.3117121771,0.0687121771
+dataset_rose_cnndm_test_llama70b_few_shot,ROUGE-4,0.1360000000,0.2214247285,0.2214247285,0.0854247285
+dataset_rose_cnndm_test_llama70b_few_shot,ROUGE-L,0.2730000000,0.3366739661,0.3366739661,0.0636739661
+dataset_rose_cnndm_test_llama70b_zero_shot,Order 1,0.3960000000,0.3871756904,0.3871756904,-0.0088243096
+dataset_rose_cnndm_test_llama70b_zero_shot,Order 2,0.4130000000,0.4229442913,0.4229442913,0.0099442913
+dataset_rose_cnndm_test_llama70b_zero_shot,Order 3,0.4100000000,0.4280744890,0.4280744890,0.0180744890
+dataset_rose_cnndm_test_llama70b_zero_shot,Order 4,0.4040000000,0.4255397019,0.4255397019,0.0215397019
+dataset_rose_cnndm_test_llama70b_zero_shot,"c: 4, w: 0",0.4200000000,0.4198054994,0.4198054994,-0.0001945006
+dataset_rose_cnndm_test_llama70b_zero_shot,"c: 4, w: 2",0.4260000000,0.4384250363,0.4384250363,0.0124250363
+dataset_rose_cnndm_test_llama70b_zero_shot,"c: 6, w: 0",0.4330000000,0.4485711715,0.4485711715,0.0155711715
+dataset_rose_cnndm_test_llama70b_zero_shot,"c: 6, w: 2",0.4330000000,0.4532625653,0.4532625653,0.0202625653
+dataset_rose_cnndm_test_llama70b_zero_shot,ROUGE-1,0.4340000000,0.4334306770,0.4334306770,-0.0005693230
+dataset_rose_cnndm_test_llama70b_zero_shot,ROUGE-2,0.4250000000,0.4470784615,0.4470784615,0.0220784615
+dataset_rose_cnndm_test_llama70b_zero_shot,ROUGE-4,0.3520000000,0.3755834940,0.3755834940,0.0235834940
+dataset_rose_cnndm_test_llama70b_zero_shot,ROUGE-L,0.4350000000,0.4473171333,0.4473171333,0.0123171333
+dataset_rose_cnndm_test_qwen3_30b_few_shot,Order 1,0.5560000000,0.5450132629,0.5450132629,-0.0109867371
+dataset_rose_cnndm_test_qwen3_30b_few_shot,Order 2,0.5950000000,0.6020799369,0.6020799369,0.0070799369
+dataset_rose_cnndm_test_qwen3_30b_few_shot,Order 3,0.5990000000,0.6166533226,0.6166533226,0.0176533226
+dataset_rose_cnndm_test_qwen3_30b_few_shot,Order 4,0.5930000000,0.6142324622,0.6142324622,0.0212324622
+dataset_rose_cnndm_test_qwen3_30b_few_shot,"c: 4, w: 0",0.6190000000,0.6038052837,0.6038052837,-0.0151947163
+dataset_rose_cnndm_test_qwen3_30b_few_shot,"c: 4, w: 2",0.6280000000,0.6298464037,0.6298464037,0.0018464037
+dataset_rose_cnndm_test_qwen3_30b_few_shot,"c: 6, w: 0",0.6410000000,0.6429178983,0.6429178983,0.0019178983
+dataset_rose_cnndm_test_qwen3_30b_few_shot,"c: 6, w: 2",0.6400000000,0.6500440140,0.6500440140,0.0100440140
+dataset_rose_cnndm_test_qwen3_30b_few_shot,ROUGE-1,0.6130000000,0.6118137595,0.6118137595,-0.0011862405
+dataset_rose_cnndm_test_qwen3_30b_few_shot,ROUGE-2,0.6280000000,0.6403303292,0.6403303292,0.0123303292
+dataset_rose_cnndm_test_qwen3_30b_few_shot,ROUGE-4,0.5220000000,0.5053935099,0.5053935099,-0.0166064901
+dataset_rose_cnndm_test_qwen3_30b_few_shot,ROUGE-L,0.6330000000,0.6500350386,0.6500350386,0.0170350386
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,Order 1,0.6580000000,0.6237492008,0.6237492008,-0.0342507992
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,Order 2,0.7090000000,0.6941553912,0.6941553912,-0.0148446088
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,Order 3,0.7190000000,0.7137431021,0.7137431021,-0.0052568979
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,Order 4,0.7180000000,0.7171235273,0.7171235273,-0.0008764727
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,"c: 4, w: 0",0.6830000000,0.6542901786,0.6542901786,-0.0287098214
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,"c: 4, w: 2",0.7100000000,0.6934236389,0.6934236389,-0.0165763611
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,"c: 6, w: 0",0.7190000000,0.7060378747,0.7060378747,-0.0129621253
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,"c: 6, w: 2",0.7270000000,0.7181994904,0.7181994904,-0.0088005096
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,ROUGE-1,0.6980000000,0.6762388918,0.6762388918,-0.0217611082
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,ROUGE-2,0.7330000000,0.7277588530,0.7277588530,-0.0052411470
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,ROUGE-4,0.6590000000,0.6401898222,0.6401898222,-0.0188101778
+dataset_rose_cnndm_test_qwen3_30b_zero_shot,ROUGE-L,0.7310000000,0.7247340502,0.7247340502,-0.0062659498

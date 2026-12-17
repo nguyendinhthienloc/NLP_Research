@@ -3,7 +3,7 @@
 Designed for Colab (or any CUDA machine). Resumable via the scores manifest, and it saves after
 every config, so a disconnect loses at most one config. BLEURT runs separately (scripts/e1_score_bleurt.py).
 
-Colab:  see docs/e1_colab.md.   Local:  uv sync --project envs/eval-torch --extra gpu
+Colab:  see notebooks/e1_colab.md.   Local:  uv sync --project envs/eval-torch --extra gpu
 Run:    python scripts/e1_score_gpu.py [--families bertscore comet] [--limit N] [--batch 64]
 """
 from __future__ import annotations

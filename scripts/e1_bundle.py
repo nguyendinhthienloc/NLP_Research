@@ -17,7 +17,7 @@ from mcaudit.paths import ROOT
 from mcaudit.store import E1_DIR, MANIFEST, SCORES_DIR
 
 BUNDLE = ROOT / "build" / "e1_gpu_bundle.zip"
-CODE = ["pyproject.toml", "scripts/e1_score_gpu.py", "scripts/e1_score_bleurt.py", "docs/e1_colab.md"]
+CODE = ["pyproject.toml", "scripts/e1_score_gpu.py", "scripts/e1_score_bleurt.py", "notebooks/e1_colab.md"]
 
 
 def make() -> None:

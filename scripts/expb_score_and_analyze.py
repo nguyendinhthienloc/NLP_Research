@@ -1,7 +1,7 @@
 """Exp B analysis: collisions (HB1), anti-collision effect (HB2), near-duplicates, length bins and MC variants on the
 300-reference MOCHA sample, for the frontier generators and the 6 existing generators restricted to the same refs.
 
-Definitions (docs/expb_prereg_draft.md):
+Definitions (notes/expb_prereg_draft.md):
   collision        reference has >=1 byte-identical pair among its 6 level texts (mcaudit.collisions, primary rule)
   HB1 (per model)  baseline-prompt collision rate, Wilson 95% CI lower bound >= 0.10
   HB2 (per model)  anti-collision prompt vs baseline prompt, same refs: exact two-sided McNemar p < 0.05 and fewer

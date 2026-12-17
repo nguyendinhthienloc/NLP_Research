@@ -133,17 +133,23 @@ def make_deck(chosen, sources, rng):
     return cards, key
 
 
-def build():
-    sources, grid, rows, _ = load_candidates()
-    checks, blocked = judge_check(sources)
-    print(checks.to_string(index=False))
-    print("X7 sources", len(blocked))
+def exclude_exposed(sources, rows, blocked):
+    blocked = set(blocked)
     blocked.update(r["source"] for r in demo_cards(rows, random.Random(DEMO_SEED)))
     x10 = pd.read_csv(X / "x10_manual_sample_50.csv")
     blocked.update(sources.index[sources.reference.isin(x10.reference)])
     # A passage can have several different source IDs. Exclude them together.
     seen = sources.loc[sorted(blocked)]
     blocked.update(sources.index[sources.context.isin(seen.context) | sources.input.isin(seen.input)])
+    return blocked
+
+
+def build():
+    sources, grid, rows, _ = load_candidates()
+    checks, blocked = judge_check(sources)
+    print(checks.to_string(index=False))
+    print("X7 sources", len(blocked))
+    blocked = exclude_exposed(sources, rows, blocked)
     print("Eligible development sources", len(sources) - len(blocked))
     rng = random.Random(SEED)
     chosen, availability = select(rows, grid, sources, blocked, rng)
