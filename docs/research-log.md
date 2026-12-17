@@ -1091,3 +1091,40 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Rationale & Alternatives** — Keep skill folders discoverable under their existing names. Use the guides for questions to check against evidence. Venue dates and policy claims need current confirmation.
 - **AI Usage Disclosure** — The user requested regular ACL reviews and a versioned skill set. AI grouped the existing files and added directions for future reviews.
 - **Verification** — Checked the twelve folder names against skill metadata and inspected the file list. No study or protocol change. Pending human review.
+
+---
+
+### 2026-12-17 — Audit — Recheck apparent numerical contradictions
+
+- **What happened / Artifacts** — At base `2d3cc50`, traced MOCHA Qwen zero-shot in `results/e1/mc.csv`, `results/e2/intersection_mc.csv`, `results/revision/extra_rowdrop_variants.csv` and X5. Ran both modes of `scripts/check_rose_scores.py` on Eigler et al. Table 6 and RoSE CNNDM test. Saved `results/revision/rose_scorer_check.csv` and [Astra v2](../notes/Astra_review_v2_2026-12-17.md). The six released settings are Llama 4 Scout, Llama 3.3 70B and Qwen3 30B, each few-shot and zero-shot. No new model or sampling. Upstream revisions unverified. The local rose.zip SHA-256 is `06dd8ebbb1bfba55630b745dc3f1008868e26dfa2876cc5090077d22c1887513`.
+- **Rationale & Alternatives** — Separate different filtering populations from differences in scorers or source data. Rescore the same 18,000 rows with the local pipeline and cached Evaluate BLEU (13a), SacreBLEU 2.4.3 and rouge-score 0.1.2. Keep the original paper cache intact.
+- **AI Usage Disclosure** — The user requested a recheck. AI inspected the paper, release files and code, wrote the offline comparison and interpreted the output.
+- **Verification** — All 500 six-level groups per setting were complete. Original, processed and explicit damage labels agreed. Both local correlation columns matched the saved results within 1e-10 for every setting. Human correlations matched Table 6 to rounding. No rerun of G1 or change to the protocol. Pending human review.
+
+### 2026-12-17 — Finding — Local reproduction and external agreement are separate questions
+
+- **What happened / Artifacts** — MOCHA MC values 0.632, 0.541 and 0.508 correspond to dropping colliding rows, filtering whole references and using a shared clean intersection. On RoSE, 67 of 72 local synthetic cells and 66 library cells differed from Table 6 by more than 0.001. Llama 3.3 few-shot BLEU-4 moved from 0.303 to 0.276 versus 0.209 published.
+- **Rationale & Alternatives** — A scorer change alone did not reconcile the values. The Qwen zero-shot increase survives, but the pooled winner depends on the scorer. Exact upstream files, exclusions and software versions remain open. Treat the comparison as a local sensitivity result.
+- **AI Usage Disclosure** — AI summarized the numerical audit for the authors.
+- **Verification** — Checked the extracted table against the PDF layout, reviewed all six settings and checked for corresponding generated test records in the local correlations archive. No evidence of fabrication from these differences. Pending human review.
+
+### 2026-12-17 — Experiment — Reuse the Colab judges on original MOCHA answers
+
+- **What happened / Artifacts** — `python -B scripts/repair_pilot.py` joined the saved MOCHA validation X7 subset (seed 202612137) to E1 and the five local judge files by ID. See `results/revision/repair_judges.csv` and `results/revised_x/x7_judges/gpu_run_metadata.csv` for IDs and precision. Qwen/Qwen2.5-7B-Instruct, NousResearch/Meta-Llama-3.1-8B-Instruct, unsloth/gemma-2-27b-it-bnb-4bit, mistralai/Mistral-Small-24B-Instruct-2501 and openai/gpt-oss-20b were reused as saved. Model revisions were not independently verified.
+- **Rationale & Alternatives** — Check within-question decisions on already scored answers before considering a judge for repairs. No old score was assigned to a new comparison.
+- **AI Usage Disclosure** — The user requested a no-spend start. AI wrote and ran the audit.
+- **Verification** — All five valid counts and Spearman correlations reproduced X7 within 1e-12. The 500 items covered 433 questions, with 70 within-question pairs and 18 human ties. The remaining 52 include 14–19 judge ties per model. Descriptive only, some answers recur. Pending human review.
+
+### 2026-12-17 — Decision — Develop cached substitutions before any generation
+
+- **What happened / Artifacts** — Started a separate exploratory pilot on MOCHA validation, documented in `docs/plan.md`, `docs/repair-pipeline.md` and `TODO.md`. Keep one original answer or replace the whole pair with the same model's alternate prompt. Include original distinct pairs as controls. No new model calls or authorized paid experiment.
+- **Rationale & Alternatives** — Test whether the procedure supports independent judgments before trying targeted rewrites. A changed string alone provides no semantic evidence. This is development work outside the frozen tests. No new confirmatory claim, change to H1–H3 or adoption of a new section 7.
+- **AI Usage Disclosure** — The user directed the pilot. AI proposed the sampling and evaluation procedure and prepared the code and documentation.
+- **Verification** — Reviewed scope against the existing proposal. Pending human review.
+
+### 2026-12-17 — Experiment — Offline blind review rehearsal
+
+- **What happened / Artifacts** — Built `scripts/repair_pilot.py` using the grid in `scripts/build_repair_demo.py` and `scripts/repair_demo.html`. Seed 20261217, demo seed 20261216, MOCHA validation, the same six generator/prompt settings as E1. No new inference. The initial source-ID exclusion left 968 sources, 3,054 repeated adjacent pairs, 1,895 single and 1,916 whole-pair candidates (1,053 different alternatives in common).
+- **Rationale & Alternatives** — Multiple source IDs can share a passage or question. Before collecting any responses, also excluded exact passage and question matches to the blocked X7, demo and X10 reference groups. Balanced the two candidate arms and one control arm across all six settings. The final development pool has 202 sources and 536 repeated pairs. There were 337 single replacements and 348 whole-pair candidates, including 212 with both available and different. See `results/revision/repair_availability.csv`. The reader decks and key stay under ignored `build/repair-pilot/`.
+- **AI Usage Disclosure** — AI wrote, ran and checked the sampler, interface and response decoder. Test choices were simulated for software testing only.
+- **Verification** — Rechecked adjacent collision counts, deck hash stability, source uniqueness, hidden fields, side reversal, missing/duplicate responses and invalid choices. Both tests in `scripts/test_repair_pilot.py` passed. A Node smoke test advanced through both decks without feedback. No human judgments or repair success estimates. Pending human review.

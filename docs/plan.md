@@ -6,7 +6,7 @@
 
 The paper asks when synthetic tests give misleading evidence about evaluation metrics. It examines identical answers with different labels and the effect of pooling scores across sources. The Vietnamese case study stays in the course report and slides.
 
-- Follow the [team checklist](../TODO.md) for the January 4, 2027 submission target. The [paper review](../notes/Astra_review_v1_2026-12-16.md) explains the open questions, including the RoSE score discrepancy.
+- Follow the [team checklist](../TODO.md) for the January 4, 2027 submission target. See the [paper review](../notes/Astra_review_v1_2026-12-16.md) and [numerical follow-up](../notes/Astra_review_v2_2026-12-17.md).
 - Keep section 7 on calibration while the team considers [verification and repair](repair-pipeline.md). The [paid experiment](expb_prereg_draft.md) remains on hold.
 - Use the [protocol](protocol.md) for the planned tests and the [research log](research-log.md) for what was run, what changed and how it was checked.
 
@@ -73,3 +73,4 @@ The paper asks when synthetic tests give misleading evidence about evaluation me
 | 2026-12-14 | Say in the report and slides that the paper drops VI | **Report (Setup) and slide 4b (+ script) now state that the team ran SEAHORSE VI itself and that the ARR paper leaves it out**; the report gives both calibration counts (paper macros `\nv...`) | Leave the difference unstated |
 | 2026-12-14 | Name of the main problem (team) | **Synthetic data evaluation**: whether LLM-generated evaluation data is valid evidence for validating metrics and LLM judges. LLM-as-a-judge is context, not the main problem. Renamed in slides (subtitle, problem slide, search keywords), script, report title, paper intro, README and the Drive sheet (file and main tab). Paper title then changed (same day) to *"Agreement Is Not Validity: Label Collisions and Aggregation Mislead Synthetic Data Evaluation"*. |
 | 2026-12-17 | Proposed scope change, pending team review | Evaluate blind verification and targeted repair as a possible replacement for main-text PPI++. Require human-confirmed gains over simple retries at comparable cost and check held-out metric selection. Otherwise retain the audit framing. Preserve all calibration results and H1–H3. No protocol change. | Adding a fourth contribution would dilute the label-validity question. |
+| 2026-12-17 | Offline development pilot | Test the Colab judges on the original MOCHA answers. Prepare a separate blind comparison of cached substitutions. Preserve failed attempts in the counts. No paid runs, approved paper pivot or change to the frozen tests. | Reusing a judge score for a changed answer would invalidate the comparison. |

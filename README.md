@@ -4,7 +4,7 @@ Can a synthetic test rank metrics like a human benchmark while assigning differe
 
 ## Start here
 
-- [Team checklist](TODO.md) and [latest paper review](notes/Astra_review_v1_2026-12-16.md)
+- [Team checklist](TODO.md), [paper review](notes/Astra_review_v1_2026-12-16.md) and [numerical follow-up](notes/Astra_review_v2_2026-12-17.md)
 - [Team plan and decisions](docs/plan.md), [study protocol](docs/protocol.md) and [research log](docs/research-log.md)
 - [Proposed introduction](docs/motivation-draft.tex), [partial-order analysis](docs/partial-order-research.md) and [repair proposal](docs/repair-pipeline.md)
 
@@ -34,6 +34,7 @@ Use `Reviewer_review_vN_YYYY-MM-DD.md` for reviews and `authorYYYY-short-title.p
 
 | Review | Date |
 |---|---|
+| [Astra v2 · numerical follow-up](notes/Astra_review_v2_2026-12-17.md) | 2026-12-17 |
 | [Astra v1](notes/Astra_review_v1_2026-12-16.md) | 2026-12-16 |
 | [Opus v2](notes/Opus_review_v2_2026-12-14.md) | 2026-12-14 |
 | [Opus v1](notes/Opus_review_v1_2026-12-13.md) | 2026-12-13 |

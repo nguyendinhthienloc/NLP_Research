@@ -2,18 +2,18 @@
 
 ## Next up
 
-- [ ] Decide whether to try the [repair plan](docs/repair-pipeline.md).
 - [ ] Keep the [paid experiment](docs/expb_prereg_draft.md) on hold until the team approves the plan and budget.
-- [ ] Check why our RoSE scores differ from the published results.
+- [ ] Check which RoSE files and scoring settings the original authors used for [Table 6](notes/Astra_review_v2_2026-12-17.md).
 - [ ] Review the new papers in the reading list and rewrite the introduction with Hoang Loc.
 - [ ] Send Triet the latest sheet and guide. Remove the old copy from Drive.
 - [ ] Check the same 50 pairs independently. Keep the answer keys private.
 - [ ] Compare the two sets of answers and add the results to the appendix.
 
-## If we try the repair plan
+## Repair pilot
 
-- [ ] Start with saved Colab results. Agree on the budget and set aside new examples for testing.
-- [ ] Find repeated answers, rewrite them and ask readers which answer is better. Hide the labels.
+- [ ] Have two readers check the [36 practice pairs](docs/repair-pipeline.md) independently.
+- [ ] Compare their choices. Look at ties and disagreements before writing new answers.
+- [ ] Set aside fresh examples and agree on the budget before a larger test.
 - [ ] Compare the results with simply trying again at the same cost.
 - [ ] Decide whether the repair results are strong enough to replace section 7.
 

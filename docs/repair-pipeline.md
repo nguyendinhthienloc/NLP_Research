@@ -1,6 +1,20 @@
 # Does rewriting a duplicate restore a useful test?
 
-**Prototype · MOCHA validation · exploratory**
+## Offline pilot · MOCHA validation
+
+**Start here.** Run `python -B scripts/repair_pilot.py` with the E1 and X7 caches, then `python -B scripts/test_repair_pilot.py`. The [pilot](../scripts/repair_pilot.py) needs pandas, SciPy, NumPy and a Parquet reader. It does not call any model. The original X7 sample comes from `data/interim/x7_matched_500/mocha_500.parquet`.
+
+1. The pilot checks five Colab judges against human scores for their original answers. It keeps any question or passage seen in that sample, the demo or the X10 sample out of this comparison.
+2. For each repeated pair, keep the first answer and try the next level from the same model's other prompt. Compare this with replacing both answers from that prompt. If the answers still match, record the failed attempt. Neither approach establishes which answer is better.
+3. Open `build/repair-pilot/reader-1.html` and `reader-2.html` separately, one per reader. Review independently. Each reader sees the same 36 pairs in shuffled order with randomized sides. Read the passage, compare accuracy and completeness, and choose A, B, equal quality or cannot tell. Download the JSON before closing. Keep the entire folder private, especially `private-key.json`. Anyone with the source data and seed can reconstruct the key.
+4. Run `python -B scripts/repair_pilot.py --score first.json second.json` with the two downloaded files. The script reverses the shuffles and reports exact agreement, confirmed directions, reversals, ties, unclear cases and disagreements. Keep `votes.csv` local. Separate this exercise from X10 and the protocol's external human evaluation.
+
+**Interpretation.** Each arm has two pairs per generator and prompt setting. The replacement arms sample different sources from cases where both methods produce distinct options. The third arm contains already distinct original pairs. This small, balanced exercise checks the review procedure. It cannot estimate population success or the effect of a targeted rewrite. See the [numerical follow-up](../notes/Astra_review_v2_2026-12-17.md) for counts. Before a larger study, agree on the rubric, consent, cost and independent evaluation sample.
+
+The script saves aggregate [judge comparisons](../results/revision/repair_judges.csv) and [candidate counts](../results/revision/repair_availability.csv) in the repository. Only the private build directory contains cards, keys and individual votes.
+
+## Practice demo with feedback
+
 Run `python -B scripts/build_repair_demo.py` from the repository root with the E1 cache. Open `build/repair-demo/index.html` locally. It works offline. Keep this file private because it embeds benchmark text. The Python builder and HTML template contain no benchmark excerpts.
 
 The team is considering [targeted repair](plan.md#decision-log) for section 7. The demo below only finds alternative pairs in saved answers.

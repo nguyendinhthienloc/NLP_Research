@@ -10,7 +10,7 @@ OUT = ROOT / "build" / "repair-demo"
 SEED = 20261216
 
 
-def main():
+def load_candidates():
     df = pd.read_parquet(ROOT / "data/interim/e1/synthetic.parquet")
     fields = ["input", "context", "reference"]
     assert not df[fields + ["prediction"]].isna().any().any()
@@ -49,7 +49,11 @@ def main():
         lo, hi = map(int, row.pair.split("="))
         if hi == lo + 1:
             assert (grid[row.set, lo] == grid[row.set, hi]).sum() == row.refs
-    rng = random.Random(SEED)
+    return sources, grid, rows, counts
+
+
+def demo_cards(rows, rng):
+    rows = list(rows)
     # First card is a worked example. Remaining cards are a demo, not a representative sample.
     cards = [next(r for r in rows if (r["source"], r["base"], r["level"]) ==
                   (531, "qwen3_30b_zero_shot", 1))]
@@ -67,6 +71,13 @@ def main():
     rest = cards[1:]
     rng.shuffle(rest)
     cards = cards[:1] + rest
+    return [dict(row) for row in cards]
+
+
+def main():
+    sources, _, rows, counts = load_candidates()
+    rng = random.Random(SEED)
+    cards = demo_cards(rows, rng)
     for row in cards:
         row.update(sources.loc[row["source"]].to_dict())
         row["better"] = rng.randrange(2)  # intended by the generator prompt, not verified

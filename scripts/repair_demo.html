@@ -51,25 +51,37 @@ footer{margin-top:24px;border-top:1px solid #cedad1;padding:14px 0}
 </section>
 <footer><small id="count"></small><button id="next" hidden>Next pair →</button>
 <button id="save" disabled>Download reviews</button></footer>
-<small>Local practice deck · First pair is a worked example. Choices stay in this tab until downloaded. Refreshing resets the session. Intended quality labels may be wrong.</small>
+<small id="instructions">Local practice deck · First pair is a worked example. Choices stay in this tab until downloaded. Refreshing resets the session. Intended quality labels may be wrong.</small>
 </main>
 <script>
 const cards=__CARDS__;
 const el=id=>document.getElementById(id), buttons=[...document.querySelectorAll('.choices button')];
 let idx=0;
 const reviews=[];
+const blind=Object.hasOwn(cards[0],'id');
+if(blind) el('instructions').textContent='Independent review · Read the passage first. Work alone. Download the completed file before closing this tab. Refreshing resets the session.';
 el('bar').max=cards.length;
 const name=s=>s.replaceAll('_',' ');
 function render(){
   const c=cards[idx];
   el('step').textContent='Pair '+(idx+1)+' of '+cards.length;
   for(const [id,value] of Object.entries({question:c.input,reference:c.reference,passage:c.context,a:c.pair[0],b:c.pair[1]}))el(id).textContent=value;
-  el('context').open=false;
+  el('context').open=blind;
   el('result').hidden=el('next').hidden=true;
   for(const button of buttons){button.disabled=false;button.classList.remove('picked')}
   el('count').textContent=reviews.length+' reviewed';
 }
 function choose(n){
+  if(blind){
+    const c=cards[idx];
+    reviews[idx]={id:c.id,choice:['A','B','equal','unclear'][n]};
+    buttons.forEach((btn,i)=>btn.classList.toggle('picked',n===i));
+    el('bar').value=reviews.length;
+    el('next').hidden=reviews.length===cards.length;
+    el('save').disabled=reviews.length!==cards.length;
+    el('count').textContent=reviews.length===cards.length?'Complete · Download your reviews':reviews.length+' reviewed';
+    return;
+  }
   if(reviews.length!==idx)return;
   const c=cards[idx], intended=['A','B'][c.better];
   buttons.forEach((btn,i)=>{btn.disabled=true;btn.classList.toggle('picked',n===i)});
@@ -90,7 +102,7 @@ el('next').onclick=()=>{if(idx+1<cards.length){idx++;render();window.scrollTo(0,
 el('save').onclick=()=>{
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(reviews,null,2)],{type:'application/json'}));
-  link.download='mocha-practice-reviews.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  link.download=blind?'reviews-'+cards[0].id+'.json':'mocha-practice-reviews.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
 render();
 </script>
