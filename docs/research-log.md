@@ -994,3 +994,91 @@ Append-only chronological log of research decisions, experiments, findings, pivo
 - **Prior work and protocol** — Retain Colab outputs, judge runs, Vietnamese analyses, PPI++ coverage results and all H1–H3 outcomes. Reuse scores only for matching inputs and configurations. New texts require fresh scoring. No scope pivot has been adopted, no hypotheses or filtering rules changed, and no new runs or API spending were authorized by this proposal. Record any adopted post-freeze protocol change explicitly as a Protocol Deviation.
 - **AI Usage Disclosure** — The user requested a concrete pipeline proposal and asked to preserve the value of the Colab work. AI drafted the checklist and summarized the tradeoffs. The authors retain responsibility for the design and final paper.
 - **Verification** — Cross-checked the proposal against the existing protocol, experiment backlog and calibration records. Documentation only. No new experiment or model call. Pending human review.
+
+---
+
+### 2026-12-16 — AI-Assisted: added SummEval and RoSE rows to the Drive literature-review sheet
+
+- **What happened / Artifacts:** Follows the entry above. On the user's request, rows #75 (SummEval) and #76 (RoSE) from `notes/lit/new_rows_2026-12-16.tsv` were typed into sheet rows 77–78 of "Papers: Synthetic data evaluation (literature review)", tab `Synthetic data evaluation`, through the user's Chrome (Claude in Chrome). No other cells were changed. The sheet now lists 76 papers.
+- **AI Usage Disclosure:** AI agent entered the rows in the browser; content as drafted in the entry above.
+- **Verification:** Re-exported the tab as CSV through the Drive connector; both new rows match the TSV cell for cell. **Pending human review** of group, rank and summary wording.
+
+---
+
+### 2026-12-16 — Audit — ACL review of the released-score analyses
+
+- **What happened / Artifacts** — Reviewed the active LaTeX inputs at `2f2ba51`, generated assets, `docs/protocol.md`, E1/E3/E6 and revision, X1–X12 and calibration code paths. Used read-only Python with SciPy 1.16.3, NumPy 2.3.5 and pandas 2.3.3 to independently rank cached MOCHA validation scores and RoSE CNN/DM test tensors. Covered Qwen3-30B, Llama 3.3 70B and Llama 4 Scout, both few-shot and zero-shot. No model inference, changed filters, stochastic runs, paid calls or protocol changes. Inputs retain the original release and score manifest provenance.
+- **Rationale & Alternatives** — Check numerical agreement within this repository separately from agreement with the baseline publication. Recommendations in `TODO.md` and `docs/acl-review.md` await author decisions.
+- **AI Usage Disclosure** — The authors requested a review. AI inspected code, checked the saved results and ran deterministic rank, duplicate and source-join diagnostics.
+- **Verification** — MOCHA G1 passed. Maximum absolute differences were 0.000219 for 28 human correlations and 0.000550 for 168 synthetic correlations. All six pooled and row-drop MCs matched `results/revision/rev1_unified_table1.csv`. All 1,436 reference/question/context triples matched each human and synthetic source set. Independent RoSE pooled and within-reference correlations matched `results/revision/rev2_rose_per_config.csv` to numerical precision. Original bootstrap draws and model scoring were not rerun. Pending human review.
+
+### 2026-12-16 — Finding — unresolved RoSE discrepancy and exploratory metric-selection check
+
+- **What happened / Artifacts** — Compared the RoSE half of [Eigler et al., Table 6](https://aclanthology.org/2026.acl-srw.125.pdf#page=10) against `rev2_rose_per_config.csv` in the published metric order (BLEU, chrF, ROUGE, four configurations each), with few-shot then zero-shot columns for Scout, Llama 3.3 and Qwen. Human values matched to rounding. Of 72 pooled synthetic correlations, 67 differed by more than 0.001, with a maximum of 0.09432 for Llama 3.3 few-shot BLEU-4. Checked all six raw RoSE test JSONL files for level counts, missing predictions and agreement of original scores with requested levels. Each had 500 items per level, no empty predictions and matching levels. Cause unresolved. Treat the RoSE comparison as provisional. The MOCHA G1 rule was not extended to RoSE.
+- **Rationale & Alternatives** — A change in MC alone cannot tell us whether the best-scoring metric is useful. Added a descriptive in-sample check of the gap to the highest pooled human correlation using all settings in `results/revised_x/x6_decision_stability.csv`. No change to hypotheses or the original estimates.
+- **AI Usage Disclosure** — AI wrote `scripts/review_metric_selection.py`, compared published values and interpreted the exploratory check for author review.
+- **Verification** — Ran `python -B scripts/review_metric_selection.py` and checked against an independent CSV join using `results/e1/rhum.csv` and `results/revision/rev2_rose_per_config.csv`. Stratified versus pooled gaps were smaller/equal/larger in 1/5/0 MOCHA and 1/2/3 RoSE settings. Deterministic, no sampling or new model revisions. These counts are descriptive and carry no inferential claim. Pending human review.
+
+### 2026-12-16 — AI-Assisted — literature review and proposed motivation
+
+- **What happened / Artifacts** — Added a prioritized ACL review to `TODO.md`, source-linked notes in `docs/acl-review.md` and an introduction proposal for D and Hoàng Lộc in `docs/motivation-draft.tex`. Checked primary papers on Meta-Judge, DHP, local comparison, grouping, diagnostic tests and prediction-powered evaluation. Used MOCHA validation Qwen zero-shot source 531 and the existing generated keep-low and keep-high macros. Kept the owned sections, team checklist items and protocol intact.
+- **Rationale & Alternatives** — Start with a real repeated answer and show the sensitivity to retaining different labels. Keep the proposed framing separate until the section owner reviews it.
+- **AI Usage Disclosure** — Human-directed paper critique and motivation request. AI conducted targeted literature searches, checked citations, drafted prose and compiled a local preview. No Drive data were accessed.
+- **Verification** — All 45 original citation keys occur in `paper/custom.bib`. Key claims were checked against selected primary sources, not the entire bibliography. LuaLaTeX and BibTeX produced `paper/build/motivation-review/preview.pdf` with the proposed introduction substituted in a disposable copy. Confirmed the example, generated estimates and resolved references. The draft still has outlines in §§6 and 8 and conclusion text on page 9. Pending human review.
+
+---
+
+### 2026-12-16 — AI-Assisted — prior art and research proposal for partial orders
+
+- **What happened / Artifacts** — Added `docs/partial-order-research.md` and linked it from `TODO.md`. Reviewed NLG meta-evaluation, partial ranking and abstention, incomplete preferences, minimax regret, performance bounds, and benchmark robustness via ACL Anthology, arXiv and primary publications. Semantic Scholar search was rate limited. This was a targeted novelty review.
+- **Rationale & Alternatives** — The requested feasibility assessment distinguishes a deterministic sensitivity audit from semantic relabeling and a trained preference model. Evaluation design and scope remain proposals. No changes to H1–H3, the protocol, decision log or manuscript.
+- **AI Usage Disclosure** — User requested deep research, novelty assessment, implementation and evaluation advice. AI searched sources, drafted the assessment and proposed a blinded, held-out evaluation.
+- **Verification** — Linked primary papers for each line of work. No priority claim. Pending human review.
+
+### 2026-12-16 — Experiment — exploratory duplicate-resolution sensitivity on MOCHA validation
+
+- **What happened / Artifacts** — At base `2f2ba51`, ran `python -B scripts/audit_partial_orders.py` against E1 cached validation data (1,436 references per setting, six requested levels, 28 configurations, 4,009 human-rated outputs used for G1 only). Used the released Qwen3-30B, Llama 3.3 70B and Llama 4 Scout zero- and few-shot outputs from `data/raw/meta-judge/mocha.zip` via E1. Existing source checksums and score manifest apply. No new inference, model revisions, random sampling or paid calls. Saved stdout in `results/revision/partial_order_mocha_pilot.csv`.
+- **Rationale & Alternatives** — Compare choosing one observed level for each distinct answer against all strict extensions of the interval order. Measure worst-case differences on equal-reference pairwise accuracy, with half credit for metric ties and single-answer references omitted from the distinct-pair score. Added an exploratory worst-case test allowing arbitrary strict orders at a limited number of references. No change to the main analysis.
+- **AI Usage Disclosure** — AI designed, coded and ran the deterministic pilot and verification checks for the requested assessment.
+- **Verification** — Both MOCHA G1 thresholds passed across all configurations. Compared choice and extension sets against independent enumeration for every nontrivial partition of six positions (203 total including the single-group skip). Tested the unrestricted margin formula against exhaustive permutations for 500 tied-score examples per size 2–6, NumPy seed 20261216. The second run preserved all original pilot fields after adding the stress test. Pending human review.
+
+### 2026-12-16 — Finding — duplicate prevalence and winner sensitivity differ
+
+- **What happened / Artifacts** — In the exploratory pilot, Qwen zero-shot has 844 references with collisions and 142 with more than one ordering. Four settings have a weak winner under every allowed completion. Neither Scout setting has one. The few-shot and zero-shot Llama 3.3 winners can be strictly beaten after freeing 32 and 1 reference orders respectively. Full six-setting outcomes and uncertainty assumptions are recorded in `docs/partial-order-research.md`.
+- **Rationale & Alternatives** — These results concern a fixed synthetic pairwise decision. They cannot establish semantic validity, improved human agreement, or robustness of pooled MC.
+- **AI Usage Disclosure** — AI interpreted the complete pilot grid for the team.
+- **Verification** — Checked both completion sets and all model/prompt settings against the pilot CSV. Pending human review.
+
+---
+
+### 2026-12-16 — AI-Assisted — offline pipeline for reviewing proposed replacements
+
+- **What happened / Artifacts** — The user requested a practical pipeline direction. AI checked related work, drafted `docs/repair-pipeline.md`, and built `scripts/build_repair_demo.py` and `scripts/repair_demo.html`. Local outputs are ignored under `build/repair-demo/` to keep benchmark text out of the distributable template.
+- **Rationale & Alternatives** — Demonstrate how a visible duplicate can disappear without restoring a quality difference. Reuse cached pairs without querying models. This is a design proposal with no change to the manuscript, existing annotation study or protocol.
+- **AI Usage Disclosure** — Human-directed ideation. AI drafted the implementation, evidence summary and test plan. No human judgments were collected.
+- **Verification** — Simulated all 24 card interactions and JSON export in Node with a mock DOM, covering all four responses and distinct sources. No visual browser inspection. Pending human review.
+
+### 2026-12-16 — Experiment — availability of alternative adjacent MOCHA pairs
+
+- **What happened / Artifacts** — Ran `python -B scripts/build_repair_demo.py` on E1 MOCHA validation at base `2f2ba51`, 1,436 sources, Qwen3-30B, Llama 3.3 70B and Llama 4 Scout, zero- and few-shot released outputs. Same E1 archive and revisions, no new inference. All adjacent pairs counted deterministically. Seed 20261216 controls only practice deck sampling and display order. Source 531 is the fixed opening example. Results in `build/repair-demo/counts.csv`.
+- **Rationale & Alternatives** — Prefer an alternate prompt, then another model for the entire pair. Select by text inequality without consulting scores. This tests candidate availability and does not judge severity.
+- **AI Usage Disclosure** — AI ran and interpreted the exploratory audit. No paid calls or model training.
+- **Verification** — Checked grid completeness, matching context, question and reference, and adjacent pair counts against `results/e1/collision_pairs.csv`. Of 43,080 source-setting comparisons, 4,427 were identical. Of those, 2,761 had a different pair under the other prompt, 1,654 required another model and 12 stayed unresolved. No MC or human validation claims. Pending human review.
+
+---
+
+### 2026-12-17 — AI-Assisted — Separate the paper review from the team checklist
+
+- **What happened / Artifacts** — Moved the reviewer checklist and detailed paper edits to `docs/acl-review.md`. Shortened `TODO.md` and updated the checklist link in `docs/plan.md`.
+- **Rationale & Alternatives** — Keep the team's immediate tasks easy to scan while retaining the evidence and technical advice in the review. The repair proposal remains open and paid runs remain on hold.
+- **AI Usage Disclosure** — The user requested the separation and plain wording. AI reorganized and edited the documents.
+- **Verification** — Checked local links and the nine review actions against the previous checklist. No change to the protocol, manuscript or results. Pending human review.
+
+---
+
+### 2026-12-17 — AI-Assisted — Standardize review names and refresh the project guide
+
+- **What happened / Artifacts** — Updated the README, checklist, team plan, Vietnamese guide and draft status. The review formerly at `docs/acl-review.md` is now [Astra v1](../notes/Astra_review_v1_2026-12-16.md). Fable and Astra follow the Opus filename pattern. The three PDFs moved from `notes/papers/` to `references/`. The [plan](plan.md) links to the earlier schedule and Triet's baseline review at `572f6db`. The earlier December 16 entries above were appended from the local research notes after the published December 17 decision.
+- **Rationale & Alternatives** — Keep one active checklist. Preserve earlier decisions and point readers to historical material without presenting the old deadlines or build claims as current. Include the previously logged scripts, demo template and aggregate pilot CSV referenced by the review and proposals. The generated deck stays local.
+- **AI Usage Disclosure** — The user requested consistent names, documentation cleanup and publication. AI organized the files, updated the text and checked the staged changes.
+- **Verification** — Checked local links against the Git index, compared the PDF contents and decision rows, verified the prior log remains an unchanged prefix and parsed the supporting Python scripts. No new experiment or change to the manuscript or protocol. Pending human review.

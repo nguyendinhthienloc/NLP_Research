@@ -1,6 +1,6 @@
 # Revision tasks after Review v2 (2026-12-14)
 
-Source: `notes/Opus_review_v2_2026-12-14.md`.
+**Archived instructions.** These tasks followed the [second Opus review](Opus_review_v2_2026-12-14.md). Use the [team checklist](../TODO.md) for current work.
 
 **Rules for every task:**
 

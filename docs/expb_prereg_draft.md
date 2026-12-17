@@ -1,6 +1,6 @@
 # Exp B pre-registration (DRAFT): frontier-model perturbation generation on MOCHA
 
-Status: **draft for the team meeting, 2026-12-14**. Before the Dec 16 freeze and before any paid API call, a human author copies the text from "Marker" to the end into `docs/protocol.md` and commits it. `scripts/expb_generate.py` refuses to make any real call until `HEAD:docs/protocol.md` contains the marker line below.
+**On hold.** This is the December 14 draft. The team has yet to approve the plan and budget. References below to a pre-freeze design describe the original proposal only. Any change to the frozen protocol must be recorded as a Protocol Deviation in the [research log](research-log.md). The generation script checks the committed [protocol](protocol.md) for the marker below before making paid calls.
 
 All numbers in this draft come from script outputs:
 - `scripts/expb_generate.py --dry-run`: `results/expb/dry_run_estimate.csv`, `results/expb/sample_300.csv`;

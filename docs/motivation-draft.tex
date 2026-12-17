@@ -1,0 +1,61 @@
+% Proposed replacement for the body of paper/sections/01-introduction.tex.
+% Keep the owner's header, section and label. Replace the outline and old body.
+% Prepared for owner D and Hoang Loc. Pending human review.
+% MOCHA validation, Qwen3-30B zero-shot, source_index 531 (Figure 1).
+% Uses the existing generated macros and citation keys in paper/main.tex.
+% Recheck the RoSE sentence after reconciling the lexical scores with Table 6.
+
+``\figdExQuestion'' The reference answer in Figure~\ref{fig:teaser} is
+``\figdExReference'' Asked to paraphrase the answer, introduce surface
+noise, or omit detail, the generator always answers
+``\csname figdExL0\endcsname'' A test that expects progressively lower
+scores for these rewrites asks a metric to distinguish identical answers
+to the same question. Any deterministic metric given the same inputs
+must tie them.
+
+We study whether synthetic tests can support the choice of an evaluation metric.
+Human-rated benchmarks such as MOCHA and RoSE let us measure how closely
+metrics track readers' judgments \citep{chen-etal-2020-mocha,liu-etal-2023-revisiting}.
+Collecting comparable judgments for each new task is costly.
+\citet{eigler-etal-2026-meta-judge} propose ranking metrics by how closely
+their scores track requested damage. Where human ratings are available,
+they compare this ranking with the ranking derived from human judgments.
+The Spearman correlation between the two rankings is called
+\emph{meta-correlation} (MC).
+
+The generator and prompt setting in Figure~\ref{fig:teaser} achieve
+an overall MC of \figdMCall{} on MOCHA. How can the rankings agree so
+closely when some of the requested distinctions disappear? We examine
+two assumptions behind the use of MC to validate a synthetic test.
+
+\paragraph{A1. Does the text realize the requested ordering?}
+When distinct levels yield identical text for the same input, a strict
+ordering is impossible for that pair. We call this a \emph{collision}.
+The text alone cannot tell us which label to keep. On MOCHA, retaining
+the least severe label for each repeated answer gives MC \pxKeepLowQZ{}
+for \GenQwen{} zero-shot. Retaining the most severe gives \pxKeepHighQZ{}
+on the same answers (Table~\ref{tab:app-keepone}). This comparison
+measures sensitivity to a labeling choice. Establishing whether distinct
+answers convey different meanings requires further evidence.
+
+\paragraph{A2. Which comparisons should the metric get right?}
+A metric can order rewrites of each summary correctly while assigning
+different baseline scores to different summaries. Pooling all scores
+then compares rewrites of unrelated summaries as well. Prior work shows
+that grouping changes metric rankings \citep{gao-etal-2025-analyzing}
+and evaluates local comparisons between outputs for the same input
+\citep{hu-etal-2025-dual}. We ask how much this choice changes the
+agreement used to validate a synthetic test. On RoSE, even with no exact
+collisions for \GenQwen{} zero-shot, pooling and averaging within-reference
+correlations select different metrics from the lexical suite
+(Section~\ref{sec:aggregation}).
+
+We trace these decisions through released question answering and
+summarization benchmarks. We quantify conflicting labels, compare ways
+of handling repeated text, and test how the conclusions change with
+the comparison unit and the metric families included. These checks
+help benchmark builders identify which claims their data can support
+(Section~\ref{sec:reliable}). Finally, we ask a separate practical question.
+When a small human sample is available, how well can proxy scores help
+estimate each metric's correlation with human judgments on real outputs
+(Section~\ref{sec:calibration})?

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Answer review · MOCHA</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f5ef;color:#172f2a;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{margin:auto;max-width:850px;padding:32px 22px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,summary{font-size:14px;color:#436059}
+strong,label{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+progress{width:100%;height:6px;accent-color:#117960;display:block;margin:14px 0 32px}
+h1{font:normal clamp(25px,4vw,37px)/1.15 Georgia,serif;margin:12px 0}
+article{background:white;padding:20px 24px;border-radius:14px;border:1px solid #d5ded8}
+summary{cursor:pointer;font-weight:600} details{margin-top:14px;border-top:1px solid #e2e7e2;padding-top:12px}
+#passage{white-space:pre-wrap;max-height:235px;overflow:auto}
+#passage,.choices,article{overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+button{cursor:pointer;border:1px solid #bccdc4;color:inherit;background:white;border-radius:12px;padding:14px;font:inherit}
+button:not(:disabled):hover,button:focus-visible{background:#e3f5ea;border-color:#117960}
+button:disabled{cursor:default}
+.answer{text-align:left;font:21px/1.35 Georgia,serif;padding:18px;min-height:108px}
+.answer strong{display:block;color:#117960;font:700 12px system-ui;letter-spacing:.1em;margin-bottom:8px}
+button.picked,#next{background:#125843;color:white}
+.picked strong{color:white}
+#next:hover{color:#125843}
+#result{background:#e1ede4;padding:18px 20px;margin:16px 0;border-radius:12px;overflow-wrap:anywhere}
+#result p{margin:6px 0}
+footer{margin-top:24px;border-top:1px solid #cedad1;padding:14px 0}
+#save{background:none;border:none;text-decoration:underline;padding:6px;font-size:14px}
+@media(max-width:580px){.choices{grid-template-columns:1fr}.answer{min-height:0}main{padding:18px 14px}}
+</style>
+<main>
+<header><strong>MOCHA &nbsp; / &nbsp; Answer review</strong><small id="step"></small></header>
+<progress id="bar" value="0"></progress>
+<article>
+<label>Question</label><h1 id="question"></h1>
+<b>Reference answer</b> &nbsp;<span id="reference"></span>
+<details id="context"><summary>Read the source passage</summary><p id="passage"></p></details>
+</article>
+<h2>Which answer is better?</h2>
+<p>Use the passage to judge accuracy and completeness. Choose equal quality if only the wording differs.</p>
+<div class="choices">
+<button class="answer"><strong>Answer A</strong><span id="a"></span></button>
+<button class="answer"><strong>Answer B</strong><span id="b"></span></button>
+<button>Equal quality</button><button>Cannot tell</button>
+</div>
+<section id="result" hidden aria-live="polite">
+<strong id="verdict"></strong><p id="reason"></p><small id="origin"></small>
+</section>
+<footer><small id="count"></small><button id="next" hidden>Next pair →</button>
+<button id="save" disabled>Download reviews</button></footer>
+<small>Local practice deck · First pair is a worked example. Choices stay in this tab until downloaded. Refreshing resets the session. Intended quality labels may be wrong.</small>
+</main>
+<script>
+const cards=__CARDS__;
+const el=id=>document.getElementById(id), buttons=[...document.querySelectorAll('.choices button')];
+let idx=0;
+const reviews=[];
+el('bar').max=cards.length;
+const name=s=>s.replaceAll('_',' ');
+function render(){
+  const c=cards[idx];
+  el('step').textContent='Pair '+(idx+1)+' of '+cards.length;
+  for(const [id,value] of Object.entries({question:c.input,reference:c.reference,passage:c.context,a:c.pair[0],b:c.pair[1]}))el(id).textContent=value;
+  el('context').open=false;
+  el('result').hidden=el('next').hidden=true;
+  for(const button of buttons){button.disabled=false;button.classList.remove('picked')}
+  el('count').textContent=reviews.length+' reviewed';
+}
+function choose(n){
+  if(reviews.length!==idx)return;
+  const c=cards[idx], intended=['A','B'][c.better];
+  buttons.forEach((btn,i)=>{btn.disabled=true;btn.classList.toggle('picked',n===i)});
+  const decision=n===c.better?'agrees':n<2?'reversed':n===2?'equal':'unclear';
+  reviews.push({source:c.source,base:c.base,origin:c.origin,group:c.status,levels:[c.level,c.level+1],
+    choice:['A','B','equal','unclear'][n],intended,decision});
+  el('bar').value=reviews.length;
+  el('verdict').textContent={agrees:'You preferred the intended answer',reversed:'You preferred the opposite answer',equal:'You found no quality difference',unclear:'You flagged an uncertain comparison'}[decision];
+  el('reason').textContent=c.status==='control'?'Control pair. The original answers were already different.':'The original pair repeated “'+c.original+'” at both levels. You reviewed a replacement pair from '+(c.status==='other_prompt'?'the same model with a different prompt.':'another model.');
+  el('origin').textContent='MOCHA '+c.source+' · '+name(c.base)+(c.base===c.origin?'':' → '+name(c.origin))+' · Answer '+intended+' was requested at level '+c.level+', the other at level '+(c.level+1)+'.';
+  el('result').hidden=el('save').disabled=false;
+  el('next').hidden=reviews.length===cards.length;
+  const trials=reviews.filter(r=>r.group!=='control');
+  el('count').textContent=reviews.length+' reviewed · '+trials.filter(r=>r.decision==='agrees').length+' of '+trials.length+' replacements matched your preference';
+}
+buttons.forEach((btn,i)=>btn.onclick=()=>choose(i));
+el('next').onclick=()=>{if(idx+1<cards.length){idx++;render();window.scrollTo(0,0)}};
+el('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(reviews,null,2)],{type:'application/json'}));
+  link.download='mocha-practice-reviews.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+render();
+</script>
+</html>
