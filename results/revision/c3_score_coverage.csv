@@ -1,0 +1,9 @@
+method,origin,configs,proposed,distinct_sources,distinct_pairs,ready,passed,passed_sources,ready_and_passed
+c3,all,28,35,22,29,33,0,0,0
+c3,donor,28,33,21,27,33,0,0,0
+c3,other_cached,28,0,0,0,0,0,0,0
+c3,new_to_source,28,2,2,2,0,0,0,0
+cached_retry,all,28,130,70,125,130,0,0,0
+cached_retry,donor,28,130,70,125,130,0,0,0
+cached_retry,other_cached,28,0,0,0,0,0,0,0
+cached_retry,new_to_source,28,0,0,0,0,0,0,0

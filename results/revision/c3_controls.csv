@@ -1,0 +1,9 @@
+example,version,expected,actual,evidence_ok,passed
+color,anchor,keep,correct,True,False
+color,edited,correct,correct,True,False
+number,anchor,keep,correct,False,False
+number,edited,correct,correct,False,False
+person,anchor,keep,correct,True,False
+person,edited,correct,correct,False,False
+place,anchor,keep,unclear,False,False
+place,edited,correct,correct,True,True

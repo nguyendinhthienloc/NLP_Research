@@ -17,6 +17,6 @@ Llama 4 Scout fs & 0.4 & 0.937 & 0.790 & $-$0.147$^*$ & 41.2 & 0.302 & 0.588 & $
 Llama 4 Scout zs & 1.0 & 0.888 & 0.930 & $+$0.042 & 42.1 & 0.211 & 0.499 & $+$0.288$^*$ & 58.9 & 0.916 & 0.895 & $-$0.021 \\
 \bottomrule
 \end{tabular}
-\caption{Reference-stratified ($\SMC$) versus pooled ($\MCall$) meta-correlation across three benchmarks ($\DeltaMC = \text{stratified} - \MCall$; $^*$: 95\% unified paired bootstrap CI excludes 0, $B=1{,}000$; CUS-QA reports point estimates). On RoSE (0--1\% collisions, where $\SMC = \SRWMC$), stratification raises Qwen3-30B zs from 0.091 to 0.825 ($+$0.734) and reliably lowers Llama 3.3 70B fs ($-$0.203) and Llama 4 Scout fs ($-$0.147), flipping the top generator from Llama 4 Scout fs to Qwen3-30B fs.}
+\caption{Reference-stratified ($\SMC$) versus pooled ($\MCall$) meta-correlation. $\DeltaMC$ subtracts pooled MC from the stratified estimate. Stars mark 95\% paired bootstrap intervals excluding zero ($B=1{,}000$, fixed metric suite). CUS-QA reports point estimates only. On the released RoSE summaries, our lexical scorers rank \GenScout{} fs highest under pooling and \GenQwen{} fs highest under stratification.}
 \label{tab:aggregation}
 \end{table*}

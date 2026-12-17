@@ -2,11 +2,13 @@
 
 ## First priority · Build and test repair by correction
 
+- [x] Run the [first automatic check](docs/repair-pipeline.md) on saved answers.
+- [ ] Fix the checker. It often rewrites correct answers. Test it on fresh examples first.
 - [ ] Run the [22-question test](docs/repair-pipeline.md). Give each reader one answer per question.
 - [ ] Check whether one reader keeps the original and the other can correct the edit.
 - [ ] Check their evidence. Count unclear cases and failed attempts.
 - [ ] Improve the editor so it changes one fact without giving away the answer.
-- [ ] Have an AI check each answer separately. Compare its decisions with the readers’ choices.
+- [ ] Compare the checker’s answers with the readers’ choices.
 - [ ] Compare repair with dropping pairs and trying again at the same cost.
 - [ ] Test whether it helps us choose a better metric on fresh human ratings.
 
@@ -27,7 +29,8 @@
 ## Paper · January 4, 2027
 
 - [ ] Assign each section to one author and work through the [paper review](notes/Astra_review_v1_2026-12-16.md).
-- [ ] Label the [RoSE results](notes/Astra_review_v2_2026-12-17.md) clearly and review the new papers on the reading list.
+- [x] Clarify the [RoSE results](notes/Astra_review_v2_2026-12-17.md) in the [abstract](paper/sections/00-abstract.tex) and [Section 5](paper/sections/05-finding-aggregation.tex).
+- [ ] Review the new papers on the reading list.
 - [ ] Move calibration to the appendix if repair earns section 7.
 - [ ] Check whether the findings hold on another task.
 - [ ] Read the full paper together. Check the numbers, page count and references.

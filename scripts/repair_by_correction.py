@@ -167,7 +167,8 @@ def score(forms, key):
     return results
 
 
-def build():
+def development_inputs():
+    """Recreate the same source exclusions for the manual and automated checks."""
     sources, grid, rows, _ = load_candidates()
     _, x7 = judge_check(sources)
     blocked = exclude_exposed(sources, rows, x7)
@@ -176,12 +177,17 @@ def build():
     seen = sources.loc[[r["source"] for r in used]]
     blocked.update(sources.index[sources.context.isin(seen.context) | sources.input.isin(seen.input)])
     records = list(generate(sources, grid, rows, blocked))
+    return sources, records, len(sources) - len(blocked), grid
+
+
+def build():
+    sources, records, eligible, _ = development_inputs()
     counts = pd.crosstab([r["base"] for r in records], [r["status"] for r in records])
     counts.index.name = "setting"
     counts.to_csv(ROOT / "results/revision/repair_correction_counts.csv")
     forms, key = packets(records, sources, random.Random(SEED + 1))
     print(counts.to_string())
-    print("Sources", len(sources) - len(blocked), "attempts", len(records),
+    print("Sources", eligible, "attempts", len(records),
           "proposals", sum(r["status"] != "abstain" for r in records),
           "distinct passages", len(forms[0]))
     WORK.mkdir(parents=True, exist_ok=True)

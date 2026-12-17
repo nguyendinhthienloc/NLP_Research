@@ -18,12 +18,19 @@ In a stress test adding zero-mean Gaussian reference offsets ($s=2.0\times\mathr
 \subsection{Empirical Divergence Across Benchmarks}
 \label{subsec:evidence}
 
-On RoSE summarization, where exact collisions are 0.0--1.0\%, aggregation alone transforms benchmark conclusions (Table~\ref{tab:aggregation}).
-For \GenQwen{} zs (0.0\% collisions), switching from pooled $\MCall$ to reference-stratified $\SMC$ moves MC from 0.091 to 0.825, a $+0.734$ shift on the exact same texts, metrics, and human scores (with metric families also resampled, this shift is no longer reliable; Table~\ref{tab:app-twolevel-deltas}).
-\GenQwen{} fs rises from 0.476 to 0.937 ($+0.462$).
+We rescored the released RoSE CNN/DailyMail summaries with our implementations of \figdRoseK{} BLEU, chrF and ROUGE configurations (Table~\ref{tab:aggregation}).
+For \GenQwen{} zs, no texts collide, yet MC rises from \figdRosePooled{} to \figdRoseStrat{} when we change only how we aggregate synthetic scores.
+The paired bootstrap interval for this increase excludes zero with the metric suite fixed but includes zero when we also resample metric families (\pxTwoRoseQZ{}, Table~\ref{tab:app-twolevel-deltas}).
 
-Stratification does not merely inflate scores: it lowers MC for three of six RoSE generators, with two decreases exceeding unified paired bootstrap noise (\GenLlama{} fs: 0.762 to 0.559, $\Delta=-0.203$; \GenScout{} fs: 0.937 to 0.790, $\Delta=-0.147$; \GenLlama{} zs: 0.580 to 0.483, not reliable).
-Consequently, the top-ranked RoSE generator flips from \GenScout{} fs (0.937 pooled) to \GenQwen{} fs (0.937 stratified).
+Stratification lowers MC for both \GenLlama{} settings and for \GenScout{} fs. The fixed-suite intervals exclude zero for both few-shot decreases.
+
+\paragraph{Sensitivity to scoring implementations.}
+Rescoring the same summaries with Evaluate BLEU, SacreBLEU chrF and \texttt{rouge-score} also raises MC for \GenQwen{} zs under stratification (from \roseLibraryPooled{} to \roseLibraryStrat{}).
+With these libraries, \GenScout{} zs leads under pooling, while our implementations favor \GenScout{} fs. Both rank \GenQwen{} fs first under stratification.
+The released human correlations match the published values to rounding \citep[Table~6]{eigler-etal-2026-meta-judge}. For pooled synthetic correlations, the libraries match our rerun of the authors' code, but both differ from the published table.
+We report only point estimates for this check.
+
+\paragraph{Other benchmarks and robustness checks.}
 On MOCHA, $\SMC$ reliably raises three generators and lowers \GenQwen{} zs ($-0.174$); on Czech CUS-QA (12 lexical configs), shifts stay within $\pm 0.042$.
 Because RoSE uses only 12 lexical configurations ($\rhum \in [0.466, 0.705]$), we check LOFO sensitivity (Table~\ref{tab:app-lofo}): for \GenQwen{} zs, stratified LOFO is narrower than pooled LOFO ([0.571, 0.881] vs.\ [$-0.095$, 0.476]).
 Adapted within-reference baselines from DHP \citep{wang-etal-2025-dhp} and Dual-Perspective \citep{hu-etal-2025-dual} likewise score \GenQwen{} zs high (0.895 and 0.795 vs.\ 0.091 pooled; Appendix~\ref{app:extended}).
@@ -36,9 +43,8 @@ Decomposing per-metric variance into its between-reference intraclass share ($\m
 By contrast, a generator's mean ICC alone ($N=12$) does not predict $|\DeltaMC|$ ($\rho=-0.329$, $p=0.30$), because metric-ranking flips depend on \emph{differential} cross-reference offsets across metric families rather than uniform offset magnitude.
 
 To verify that RoSE's decreases are not artifacts of pairing a stratified synthetic side with a pooled human side, we cross synthetic (pooled, stratified) with human (pooled, within-source) estimands on 1{,}215 MOCHA units and 500 RoSE documents (Table~\ref{tab:app-matched}, Appendix~\ref{app:robustness}).
-All three RoSE decreases \emph{persist} with a matched within-source human side (\GenLlama{} fs: $0.769 \to 0.552$; \GenScout{} fs: $0.958 \to 0.853$; \GenLlama{} zs: $0.594 \to 0.434$; \GenQwen{} zs: $0.077 \to 0.804$).
+With our scorers, all three RoSE decreases persist when we also compute human correlations within source. MC for \GenQwen{} zs still rises.
 
 \paragraph{Which estimand should practitioners use?}
-Unlike generic observational data where pooled and within-group correlations answer equally valid questions, synthetic degradation explicitly constructs severity levels \emph{within each reference}.
-Pooling therefore introduces nuisance variation from reference baseline difficulty.
-We recommend \textbf{reference-stratified $\SMC$ as the primary estimand} alongside $\MCall$: on RoSE \GenQwen{} zs, pooled MC selects ROUGE-2 (0/3 top-3 human overlap, 53.0\% pairwise metric concordance), whereas $\SMC$ selects chrF (3/3 top-3 human overlap, 83.3\% concordance).
+When the goal is to distinguish severity levels within a reference, we recommend reporting $\SMC$ as the primary estimand alongside $\MCall$.
+For RoSE \GenQwen{} zs, our pooled synthetic correlations rank ROUGE-2 first, while within-reference correlations rank chrF first. Only the latter ranking places the same three configurations at the top as the human correlations.

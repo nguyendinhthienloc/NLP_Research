@@ -1,0 +1,13 @@
+method,setting,attempts,no_edit,invalid_response,unclear,anchor_corrected,missed_edit,different_correction,provisional_pass,sample_pairs,sample_pass
+c3,llama4scout_few_shot,41,38,2,0,1,0,0,0,1,0
+c3,llama4scout_zero_shot,33,28,4,0,1,0,0,0,5,0
+c3,llama70b_few_shot,14,12,1,0,1,0,0,0,0,0
+c3,llama70b_zero_shot,14,13,1,0,0,0,0,0,1,0
+c3,qwen3_30b_few_shot,67,51,8,0,8,0,0,0,9,0
+c3,qwen3_30b_zero_shot,43,35,5,0,3,0,0,0,6,0
+cached_retry,llama4scout_few_shot,41,12,25,0,4,0,0,0,,
+cached_retry,llama4scout_zero_shot,33,12,17,0,4,0,0,0,,
+cached_retry,llama70b_few_shot,14,4,8,0,2,0,0,0,,
+cached_retry,llama70b_zero_shot,14,5,9,0,0,0,0,0,,
+cached_retry,qwen3_30b_few_shot,67,24,33,0,10,0,0,0,,
+cached_retry,qwen3_30b_zero_shot,43,25,13,0,5,0,0,0,,
